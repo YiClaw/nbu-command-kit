@@ -1,0 +1,2179 @@
+[
+ {
+  "code": "25",
+  "codes": [
+   "25"
+  ],
+  "title": "无法连接到套接字上",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "进程连接另一进程超时；或 bprd/bpdbm 未运行；或网络/服务器过载；或试用许可证失效。",
+  "causes": "最常见为**主机名解析问题**（nbjm 无法连 bpcd、nbpem 无法连 nbproxy、bptm 无法连 nbjm）；pbx_exchange 未运行；RHV 虚拟化服务器不可访问；VMware 启用 VIRTUALIZATION_HOSTS_SECURE_CONNECT_ENABLED 但 CA 证书未加入 ECA 信任存储区；8.0/8.1 NetBackup 主服务器信任建立后禁用不安全通信（A.I.R. 场景）。",
+  "steps": [
+   "验证 `bpcompatd`/`vnetd`/`PBX` 运行（参见\"解决 PBX 问题\"）；必要时停止重启 NetBackup（UNIX `bp.kill_all` + `bp.start_all`，Windows `bpdown` + `bpup`）。",
+   "验证 `bprd`/`bpdbm` 运行；核对服务器列表/NetBackup 主服务器正确；检查 `services` 文件 bpcd/bpdbm/bprd 条目。",
+   "安装有效基本许可证密钥并重启NetBackup 后台驻留程序。",
+   "VMware：`VIRTUALIZATION_HOSTS_SECURE_CONNECT_ENABLED` 场景下将 vCenter/ESX/ESXi 证书与 CRL 加入 ECA 信任存储区/CRL 路径（PEM 或 Windows 信任存储区，不支持 P7b/DER）。",
+   "Nutanix AHV：将 CA 加入信任存储区。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": "中–高（NetBackup 后台驻留程序停摆会阻断所有备份）"
+ },
+ {
+  "code": "40",
+  "codes": [
+   "40"
+  ],
+  "title": "网络连接断开",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "客户端与服务器连接断开；NetBackup 主服务器与NetBackup 介质服务器连接断开亦会出现。",
+  "causes": "连接断开/网络问题；服务器列表设置不正确；操作员拒绝装入请求；nbjm 无法连 bpbrm 或 bpmount。",
+  "steps": [
+   "`ping` 客户端查连接；验证客户端/服务器服务器列表（含NetBackup 介质服务器）；改列表后重启 `bprd`/`bpdbm`（Windows 重启相应服务）；检查 nbjm 统一日志(117)或 `bpbrm`/`bpmount` 旧式日志。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "41",
+  "codes": [
+   "41"
+  ],
+  "title": "网络连接超时",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "服务器长时间未收到客户端信息；或启快速备份(FSCP)文件过多；或云(Amazon S3 兼容)返回 503 SlowDown；或NetBackup 主服务器与 NAT 客户端连接失败。",
+  "causes": "bpbkar 扫描大量未修改文件未在 `CLIENT_READ_TIMEOUT` 内响应（默认 300）；UNIX/Linux bpbkar 在强制锁定文件上挂起；NAT 客户端订户服务未连 nbmqbroker；增强身份验证单边配置不一致。",
+  "steps": [
+   "在\"NetBackup 主服务器属性 > 通用设置\"增大\"客户端读取超时\"（如 4000）及\"文件浏览超时\"；UNIX/Linux 客户端 `bp.conf` 加 `VERBOSE`、以 root 跑 `touch /usr/openv/netbackup/bpbkar_path_tr` 并重试；强制锁定文件设 `LOCKED_FILE_ACTION = SKIP`；数据库扩展产品主/介质/客户端 `CLIENT_READ_TIMEOUT` 须一致；Amazon S3 兼容云：配置带宽限制/减少读写缓冲区/联系云厂商提并发限制；NAT 确保客户端订户服务运行并连 nbmqbroker。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "42",
+  "codes": [
+   "42"
+  ],
+  "title": "网络读取失败",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "尝试从套接字读取数据失败。",
+  "causes": "客户端/服务器不可操作或网络通信问题。",
+  "steps": [
+   "验证客户端与服务器可操作；解决网络通信问题；查\"问题\"报告。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "46",
+  "codes": [
+   "46"
+  ],
+  "title": "服务器不允许访问",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "服务器访问客户端被阻止。",
+  "causes": "服务器未列在客户端有效服务器中；客户端要求加密但策略未选加密；Encryption 试用许可证失效而客户端要求加密；为远程主机注册外部证书的服务端未列在其 SERVER 配置。",
+  "steps": [
+   "将服务器加入客户端服务器列表（Windows 下拉 / UNIX/Linux `bp.conf` 加 `SERVER`）；客户端 `CRYPT_OPTION` 设为 allowed/denied；购买并添加永久加密许可证；正确配置名称解析（正向/反向一致）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "47",
+  "codes": [
+   "47"
+  ],
+  "title": "主机不可访问",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "尝试连接另一台计算机失败。",
+  "causes": "名称服务配置无法解析对端主机名。",
+  "steps": [
+   "验证客户端与服务器各自名称服务能解析对端；互 ping；仍有问题见\"解决网络通信问题\"。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "48",
+  "codes": [
+   "48"
+  ],
+  "title": "找不到客户端主机名",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "`gethostbyname()` 未找到客户端主机名。",
+  "causes": "客户端名在策略/SERVER 配置/客户端属性/bp.conf 中不正确；名称服务未正确解析。",
+  "steps": [
+   "核对NetBackup 主服务器策略配置、客户端\"常规\"选项卡、UNIX/Linux bp.conf；验证客户端主机名在 `/etc/hosts`/YP/NIS 中正确。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "50",
+  "codes": [
+   "50"
+  ],
+  "title": "客户端进程被中止",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "客户端备份异常终止（主/NetBackup 介质服务器关机重启）、管理员 kill 活动进程、K8s/AKS 节点 pod 数或 vnet IP 不足等。",
+  "causes": "Kubernetes 部署时\"每个节点最大 pod 数 = RAM*2 + 10 + 节点数 + 2\"，vnet 需足够可用 IP。",
+  "steps": [
+   "启用详细调试日志；建 `bpbkar`/`bpcd` 调试日志目录；UNIX bp.conf 加 `VERBOSE`；查 nbjm(117) 统一日志；用 `sum` 校验 bpcd/bpbkar/tar 二进制是否损坏并重装；K8s 检查挂起 pod 并按公式重建节点池、确保足够可用 IP。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "54",
+  "codes": [
+   "54"
+  ],
+  "title": "连接到客户端时超时",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "服务器未完成到客户端连接，accept/Winsock 60 秒超时；第三方个人防火墙可能影响 TCP/IP 栈/SO_REUSEADDR。",
+  "causes": "bpcd 二进制缺失/大小不对；inetd.conf 中 bpcd 路径错；客户端名未在NetBackup 主服务器 /etc/hosts；第三方软件包干扰。",
+  "steps": [
+   "见\"解决网络通信问题\"；UNIX 验证 `/usr/openv/netbackup/bin/bpcd` 存在且大小正确；检查 `/etc/inetd.conf` 的 bpcd 条目；确保客户端名在NetBackup 主服务器 /etc/hosts；完全卸载导致失败的第三方软件或联系厂商。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "55",
+  "codes": [
+   "55"
+  ],
+  "title": "rcmd 期间权限被客户端拒绝",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "UNIX/Linux 客户端 `/.rhosts` 中无该服务器名。",
+  "causes": "rhosts 配置缺失。",
+  "steps": [
+   "将服务器名加入 UNIX/Linux 客户端 `/.rhosts`。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "57",
+  "codes": [
+   "57"
+  ],
+  "title": "客户端连接被拒绝",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "客户端拒绝 bpcd 端口连接（无进程监听或连接数超 listen() 处理上限）。",
+  "causes": "bpcd 端口无监听进程；连接数超过网络子系统 listen() 处理量。",
+  "steps": [
+   "Windows 确保装客户端软件、bpcd/bprd 端口号与客户端匹配、NetBackup 客户端服务运行，用 `bpclntcmd -pn` 验证；UNIX 确保装客户端软件、bpcd 端口（NIS 或 /etc/services）与客户端匹配。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "58",
+  "codes": [
+   "58"
+  ],
+  "title": "无法连接到客户端",
+  "group": "网络与进程通信类",
+  "risk": "high",
+  "meaning": "服务器无法连接客户端；或 tpconfig 提供 Hadoop/HBase 凭据时应用服务器端口未正确指定。",
+  "causes": "网络通信问题；Hadoop/HBase 应用服务器端口配置错误。",
+  "steps": [
+   "解决网络通信问题；Hadoop/HBase 用 `tpconfig` 验证应用服务器端口号正确更新。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "59",
+  "codes": [
+   "59"
+  ],
+  "title": "不允许访问客户端",
+  "group": "网络与进程通信类",
+  "risk": "high",
+  "meaning": "主/NetBackup 介质服务器访问客户端被拒（客户端未将其识别为有效服务器）；Enterprise Vault Agent 未在所有NetBackup 介质服务器名中指定。",
+  "causes": "服务器不在客户端服务器列表；EV Agent 配置遗漏。",
+  "steps": [
+   "将服务器加入客户端服务器列表（Windows 下拉 / UNIX bp.conf `SERVER`），改后重启 `bprd`/`bpdbm`；Windows 启用 bpinetd 调试日志、所有客户端启用 bpcd 调试日志（`VERBOSE`）；查 bpcd 日志比对服务器对等名与服务器列表条目；多 NIC NetBackup 介质服务器须各接口名出现在客户端 bp.conf；正确配置名称解析（正向/反向一致）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "23",
+  "codes": [
+   "23"
+  ],
+  "title": "套接字读取失败",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "从套接字读取操作失败。",
+  "causes": "二进制文件损坏；Sun Solaris 未装 OS 补丁；Windows 未装推荐 SP；NetBackup 8.0 及更早版本主机禁用不安全通信时连接被拒。",
+  "steps": [
+   "检查\"问题\"报告/建调试日志；从安装介质加载全新 bptm；Solaris/Windows 验证补丁；启用不安全通信（`nbseccmd -setsecurityconfig -insecurecommunication on`）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "24",
+  "codes": [
+   "24"
+  ],
+  "title": "套接字写入失败",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "写入套接字操作失败。",
+  "causes": "网络负荷太高；Solaris/Windows 补丁/SP 缺失。",
+  "steps": [
+   "查\"问题\"报告/建调试日志；Solaris/Windows 验证补丁。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "21",
+  "codes": [
+   "21"
+  ],
+  "title": "打开套接字相关错误",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "打开套接字时出现的通信错误（与码 22 对应，属套接字开/关类）。",
+  "causes": "网络通信初始化失败。",
+  "steps": [
+   "【待确认】官方状态码参考按套接字开/关归类，具体原因/解决见\"解决网络通信问题\"章节。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "22",
+  "codes": [
+   "22"
+  ],
+  "title": "关闭套接字相关错误",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "关闭套接字时出现的通信错误。",
+  "causes": "网络通信收尾失败。",
+  "steps": [
+   "【待确认】参见\"解决网络通信问题\"章节。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "26",
+  "codes": [
+   "26"
+  ],
+  "title": "客户端/服务器握手失败",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "与对端主机建立连接后的握手过程失败（通信握手类）。",
+  "causes": "版本/安全配置不匹配。",
+  "steps": [
+   "【待确认】核对版本与安全通信配置（含增强身份验证）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "27 / 63",
+  "codes": [
+   "27",
+   "63"
+  ],
+  "title": "子进程被信号终止",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "27/63 表示 NetBackup 子进程被信号异常终止。",
+  "causes": "系统资源不足、信号干扰。",
+  "steps": [
+   "【待确认】查系统日志与核心文件，确认子进程退出信号。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "28 / 29",
+  "codes": [
+   "28",
+   "29"
+  ],
+  "title": "派生命令失败",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "28/29 表示 NetBackup 派生命令（fork/exec）失败。",
+  "causes": "资源或权限问题。",
+  "steps": [
+   "【待确认】查系统资源与命令路径。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "30",
+  "codes": [
+   "30"
+  ],
+  "title": "密码信息错误",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "与密码/凭据信息相关的通信错误。",
+  "causes": "凭据配置错误。",
+  "steps": [
+   "【待确认】核对相关凭据配置。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "33",
+  "codes": [
+   "33"
+  ],
+  "title": "邮件发送失败",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "NetBackup 发送邮件通知失败。",
+  "causes": "邮件配置或 SMTP 不可达。",
+  "steps": [
+   "【待确认】检查邮件服务器配置与可达性。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "34",
+  "codes": [
+   "34"
+  ],
+  "title": "等待子进程失败",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "父进程等待子进程完成失败。",
+  "causes": "子进程挂起或资源问题。",
+  "steps": [
+   "【待确认】查进程与资源状态。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "35",
+  "codes": [
+   "35"
+  ],
+  "title": "建立目录失败",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "NetBackup 无法创建所需目录。",
+  "causes": "权限不足或文件系统满。",
+  "steps": [
+   "【待确认】验证目录权限与空间。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "36",
+  "codes": [
+   "36"
+  ],
+  "title": "分配内存失败",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "系统内存分配失败。",
+  "causes": "内存/虚拟内存不足。",
+  "steps": [
+   "释放内存或增加交换空间。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "37",
+  "codes": [
+   "37"
+  ],
+  "title": "无效服务器请求的操作",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "无效NetBackup 介质服务器或 Windows 远程管理控制台向 bprd/bpdbm 发出请求。",
+  "causes": "服务器未在NetBackup 主服务器服务器列表中；VMware 无代理还原时备份与还原 OS 不匹配。",
+  "steps": [
+   "查\"所有日志条目\"；验证NetBackup 介质服务器存储单元已定义且其在NetBackup 主服务器有服务器列表条目；UNIX/Linux 在 bp.conf 加 `SERVER = media_server_name`，Windows 在\"NetBackup 主服务器属性 > 服务器\"添加；改列表后重启 bprd/bpdbm；VMware 选与备份 VM 相同 OS 的还原 VM。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "38 / 39",
+  "codes": [
+   "38",
+   "39"
+  ],
+  "title": "组/客户端名相关错误",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "38/39 与客户端名或组名配置相关。",
+  "causes": "名称配置不一致。",
+  "steps": [
+   "【待确认】核对客户端名/组名配置。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "43",
+  "codes": [
+   "43"
+  ],
+  "title": "意外消息",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "收到非预期的协议消息。",
+  "causes": "版本/通信不匹配。",
+  "steps": [
+   "【待确认】核对 NetBackup 版本一致性。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "44",
+  "codes": [
+   "44"
+  ],
+  "title": "网络写入失败",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "网络写入对端失败。",
+  "causes": "网络负荷/连接问题。",
+  "steps": [
+   "【待确认】见\"解决网络通信问题\"。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "45",
+  "codes": [
+   "45"
+  ],
+  "title": "非预定端口",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "连接使用了非预定端口。",
+  "causes": "服务/端口配置错误。",
+  "steps": [
+   "【待确认】核对 services 文件端口配置。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "49",
+  "codes": [
+   "49"
+  ],
+  "title": "客户端未启动",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "客户端 NetBackup 服务未运行。",
+  "causes": "客户端服务未启动或崩溃。",
+  "steps": [
+   "【待确认】确认客户端 NetBackup 服务运行（用 `sum` 校验二进制）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "56",
+  "codes": [
+   "56"
+  ],
+  "title": "无法访问客户端网络",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "服务器无法访问客户端网络。",
+  "causes": "路由/网络隔离。",
+  "steps": [
+   "【待确认】检查网络路由与防火墙。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "60",
+  "codes": [
+   "60"
+  ],
+  "title": "读取装入表失败",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "读取装入/配置文件表失败。",
+  "causes": "配置文件损坏/缺失。",
+  "steps": [
+   "【待确认】检查 NetBackup 配置文件。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "61",
+  "codes": [
+   "61"
+  ],
+  "title": "vnetd 代理错误",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "vnetd 通信代理相关错误。",
+  "causes": "vnetd 服务异常。",
+  "steps": [
+   "【待确认】验证 vnetd 运行与 PBX。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "64–68",
+  "codes": [
+   "64",
+   "68"
+  ],
+  "title": "各类等待/读取文件列表超时",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "64–68 为等待客户端发送文件列表或读取文件列表的各类超时。",
+  "causes": "网络慢、客户端忙、文件列表过大。",
+  "steps": [
+   "【待确认】增大超时或减小文件列表规模。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "69–70",
+  "codes": [
+   "69",
+   "70"
+  ],
+  "title": "文件列表问题",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "69–70 与文件列表生成/读取相关。",
+  "causes": "【待确认】。",
+  "steps": [
+   "【待确认】。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "73–77",
+  "codes": [
+   "73",
+   "77"
+  ],
+  "title": "bpstart/bpend_notify 及系统命令",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "73–77 与 bpstart_notify / bpend_notify 脚本及其中调用的系统命令执行相关。",
+  "causes": "通知脚本返回非零或命令失败。",
+  "steps": [
+   "【待确认】检查通知脚本与其调用的命令。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "189",
+  "codes": [
+   "189"
+  ],
+  "title": "服务器写客户端文件系统被拒",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "服务器向客户端文件系统写入被拒绝（权限/安全类）。",
+  "causes": "客户端安全/权限配置阻止写入。",
+  "steps": [
+   "【待确认】核对客户端安全配置与权限。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "1",
+  "codes": [
+   "1"
+  ],
+  "title": "请求的操作部分成功",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "normal",
+  "meaning": "执行过程中检测到可能需要更正操作的问题。",
+  "causes": "文件路径超 1023 字符（Snapshot Client 快照路径最长 1000）；文件无法打开/被锁；UNIX 下无法获取链接名/处理稀疏文件/lstat 失败/强制锁定文件无法锁；文件读取错误；文件类型未知或隐藏；合成备份终止（实际码 607/136/79）；BMR 保存配置出错；多脚本策略中部分脚本返回失败；WOFB 卷快照启用失败（bpfis 日志）；Exchange 部分数据库未备份；GRT 第二阶段失败；VMware 快照清理/合并失败；NDMP 加速器时钟差异等。",
+  "steps": [
+   "查看\"所有日志条目\"报告与进度日志；依上述各项针对性排查；Snapshot 失败参见状态码 156 的推荐操作。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "11",
+  "codes": [
+   "11"
+  ],
+  "title": "系统调用失败",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "normal",
+  "meaning": "普通系统调用故障（无独立状态码时）。",
+  "causes": "服务器文件系统已满（bpdbm 调试日志 `db_FLISTsend failed: system call failed (11)`）；虚拟内存耗尽；UNIX 信号资源不足（Solaris + ORACLE）；NetApp 快照目录未设为可见/自动删旧快照被禁用。",
+  "steps": [
+   "查\"所有日志条目\"与\"问题\"报告；UNIX 对 `/usr/openv/netbackup/db/error/` 下文件 grep `system call failed`；UNIX 跑 `df`；Windows 验证安装分区空间与虚拟内存；Solaris 改 `/etc/system` 增大 seminfo 参数后 `boot -r`；查 nbjm 统一日志(117)/nbproxy 旧式日志；NetApp 启用\".snapshot 可见\"并禁用\"自动删除旧快照副本\"。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "12",
+  "codes": [
+   "12"
+  ],
+  "title": "文件打开失败",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "normal",
+  "meaning": "无法打开某个文件。",
+  "causes": "磁盘存储单元试图在根设备/根文件系统写入；文件权限问题；Snapshot Client 的 3pc.conf 缺失/错位；FlashBackup 的 CACHE 条目顺序错误。",
+  "steps": [
+   "若需在根文件系统，勾选存储单元\"该目录可存在于根文件系统或系统磁盘上\"；验证路径是否在已装入文件系统；为相关进程建调试日志目录并重试；FlashBackup 将 CACHE 条目置于源数据条目之前。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "13",
+  "codes": [
+   "13"
+  ],
+  "title": "文件读取失败",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "normal",
+  "meaning": "无法读取某个文件或套接字。",
+  "causes": "主/NetBackup 介质服务器/客户端网络通信问题；文件系统读取 I/O 错误；文件不完整/损坏；套接字读取失败；Snapshot Client 问题；双引导 VM 不支持\"启用从 VM 备份恢复文件\"；VMware VDDK 锁定超时导致 hotadd 并发备份失败。",
+  "steps": [
+   "检查\"问题\"报告；排查网络通信；FlashBackup 查 `/var/adm/messages` 缓存分区满；建调试日志目录；确保全双工 NIC、升级 NIC 驱动、增大 NIC 超时、停 NIC 合作；Snapshot Client 检查 IDE/SCSI 磁盘、文件系统已装入、增大客户端读取超时；防 VDDK 超时：减少并发 hotadd 或增大NetBackup 介质服务器客户端读取超时（≥15 分钟）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "14",
+  "codes": [
+   "14"
+  ],
+  "title": "文件写入失败",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "normal",
+  "meaning": "无法写入某个文件或套接字。",
+  "causes": "写入文件系统 I/O 错误；写入套接字失败（网络/读端进程问题）；向已满磁盘分区写入。",
+  "steps": [
+   "检查\"问题\"报告；建调试日志目录；确保路由器/网桥全双工；用嗅探器查重传包；Windows 客户端 bpbkar 日志 10054\"连接重置\"多由坏 NIC/路由器/网络障碍引起；Java 界面 bpjava 用尽 `user_ops` 所在文件系统空间时清空间。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "15",
+  "codes": [
+   "15"
+  ],
+  "title": "文件关闭失败",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "normal",
+  "meaning": "无法关闭某个文件或套接字。",
+  "causes": "关闭文件/套接字时出错。",
+  "steps": [
+   "检查\"问题\"报告定位；为返回此码的进程建调试日志目录并重试。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "71",
+  "codes": [
+   "71"
+  ],
+  "title": "文件列表中的文件都不存在",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "high",
+  "meaning": "文件列表与客户端任何文件不匹配；或单文件因 I/O 错误无法备份。",
+  "causes": "文件列表错误；Windows 客户端服务帐户无读权限/系统帐户无法访问网络驱动器或 UNC；NDMP 策略未加 NDMP 主机凭据。",
+  "steps": [
+   "验证文件列表正确；Windows 确认客户端服务帐户有读权限，网络驱动器/UNC 须以有权用户登录；查\"所有日志条目\"；建 bpbkar/bpcd 调试日志并重试；NDMP 策略确认已加 NDMP 主机凭据。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "104 / 105 / 106",
+  "codes": [
+   "104",
+   "105",
+   "106"
+  ],
+  "title": "文件路径名问题",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "normal",
+  "meaning": "104/105/106 与文件路径名过长或非法相关。",
+  "causes": "路径名超长或含非法字符。",
+  "steps": [
+   "【待确认】缩短路径或修正文件命名。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "141 / 142 / 143",
+  "codes": [
+   "141",
+   "142",
+   "143"
+  ],
+  "title": "路径/文件问题",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "normal",
+  "meaning": "141/142/143 与路径或文件处理相关错误。",
+  "causes": "【待确认】。",
+  "steps": [
+   "【待确认】。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "80",
+  "codes": [
+   "80"
+  ],
+  "title": "ltid 未活动",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "介质管理器设备NetBackup 后台驻留程序 ltid 未运行。",
+  "causes": "ltid 未启动。",
+  "steps": [
+   "启动 ltid（UNIX `/usr/openv/volmgr/bin/ltid -v`；Windows 设备管理器服务）；用 `vmps` 检查。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "81",
+  "codes": [
+   "81"
+  ],
+  "title": "vmd 未活动",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "卷管理器服务 vmd 未运行。",
+  "causes": "vmd 未启动。",
+  "steps": [
+   "启动 vmd（EMM NetBackup 后台驻留程序）；检查 EMM 服务状态。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "82",
+  "codes": [
+   "82"
+  ],
+  "title": "介质管理器被信号终止",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "介质管理器进程被信号异常终止。",
+  "causes": "资源/信号问题。",
+  "steps": [
+   "【待确认】查系统日志与核心文件。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "83",
+  "codes": [
+   "83"
+  ],
+  "title": "介质打开错误",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "high",
+  "meaning": "bptm/bpdm 未打开备份/还原所需设备或文件。",
+  "causes": "允许多进程同时开设备的驱动器配置问题（同一物理设备不同 /dev 主次号、允许访问驱动器的链接、改配置未重启 ltid）；Windows 改设备配置后未重启设备管理器服务；磁带写保护。",
+  "steps": [
+   "查\"问题\"报告/事件查看器/系统日志；为 bpdm(磁盘)或 bptm(磁带)建调试日志；UNIX `ltid -v` 详细重启或 vm.conf 加 `VERBOSE`；Windows vm.conf 加 `VERBOSE` 后重启设备管理器服务；查 errors 日志定位常错驱动器（UNIX `/usr/openv/netbackup/db/media/errors`，Windows `...\\db\\media\\errors`）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "84",
+  "codes": [
+   "84"
+  ],
+  "title": "介质写入错误",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "high",
+  "meaning": "写入可移动介质/磁盘文件时设备驱动返回 I/O 错误。",
+  "causes": "驱动器脏/缺陷、介质类型错、有缺陷介质、驱动器配置错（如固定模式应为可变模式）、磁盘片段超 OS 最大文件大小、GLACIER/LIFECYCLE 区域不支持或策略冲突。",
+  "steps": [
+   "查\"问题\"报告/系统日志/事件查看器；磁盘片段不超 OS 最大文件大小；磁带场景：清洁驱动器（`tpclean`）、验证介质类型、用 `bpmedia` 将有缺陷卷置 FROZEN、验证驱动器配置（固定/可变模式）；GLACIER/LIFECYCLE 用受支持区域存储桶重建磁盘池、删 NetBackup 未用策略；校验受影响映像用 `bpverify`。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "85",
+  "codes": [
+   "85"
+  ],
+  "title": "介质读取错误",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "high",
+  "meaning": "从磁带/磁盘文件读取时设备驱动返回 I/O 错误。",
+  "causes": "驱动器脏/缺陷、配置错（固定/可变模式）、有缺陷介质（可能无法恢复介质上所有数据）、介质类型错。",
+  "steps": [
+   "查\"问题\"报告/系统日志/事件查看器；清洁驱动器（`tpclean`）、验证驱动器配置、用 `bpmedia` 将缺陷卷置 FROZEN、验证介质类型匹配。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "86",
+  "codes": [
+   "86"
+  ],
+  "title": "介质定位错误",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "high",
+  "meaning": "NetBackup 定位磁带时设备驱动返回 I/O 错误。",
+  "causes": "驱动器脏/缺陷、配置错、有缺陷介质（可能会丢失一些数据）、介质类型错。",
+  "steps": [
+   "同 85 思路（查报告/日志、清洁 `tpclean`、验证配置、用 `bpmedia` 置 FROZEN、验证介质类型）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "87",
+  "codes": [
+   "87"
+  ],
+  "title": "介质关闭错误",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "high",
+  "meaning": "NetBackup 关闭磁带时设备驱动返回 I/O 错误。",
+  "causes": "驱动器脏/缺陷、有缺陷介质（可能丢失部分数据）。",
+  "steps": [
+   "查报告/日志；清洁 `tpclean`；用 `bpmedia` 置 FROZEN；用 Amazon AWS 云存储时验证启用 SSL 通信。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "88",
+  "codes": [
+   "88"
+  ],
+  "title": "OpenStorage WORM 锁定",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "与 OpenStorage WORM 锁定相关的介质错误。",
+  "causes": "WORM 锁定约束。",
+  "steps": [
+   "【待确认】核对 WORM 存储锁定策略。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "89",
+  "codes": [
+   "89"
+  ],
+  "title": "设置共享内存时遇到问题",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "初始化共享内存 API 出错（多路复用增大共享内存需求时常见）。",
+  "causes": "系统无法分配足够共享内存。",
+  "steps": [
+   "查共享内存问题；按平台厂商文档增大 System V 共享内存（Solaris 9 在 `/etc/system` 增 `shminfo_shmmax`/`shminfo_shmmni` 后 `boot -r`；不适用于 Solaris 10）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "90",
+  "codes": [
+   "90"
+  ],
+  "title": "介质管理器没有收到备份映像的数据",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "备份/存档/复制时 bptm/bpdm 未收到数据（增量式无更改文件时亦可能）。",
+  "causes": "驱动器未置可变模式、设备/策略存储单元配置不匹配、介质不正确、复制/保管库备用读取服务器无权访问源介质。",
+  "steps": [
+   "查\"所有日志条目\"；服务器建 bpdm/bptm 调试日志（Windows 客户端加 bpbkar）；查\"问题\"报告/系统日志/事件查看器；验证\"介质和设备管理\"与策略存储单元配置匹配、驱动器配置（可变模式）、介质正确；复制场景验证备用读取服务器可访问源介质。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "91",
+  "codes": [
+   "91"
+  ],
+  "title": "NB 介质 DB 致命错误",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "NetBackup 介质数据库致命错误。",
+  "causes": "介质数据库损坏/不可用。",
+  "steps": [
+   "【待确认】检查 EMM/NB 介质数据库状态。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "92",
+  "codes": [
+   "92"
+  ],
+  "title": "非 tar 映像",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "尝试操作的对象不是 tar 映像。",
+  "causes": "映像格式不匹配。",
+  "steps": [
+   "【待确认】确认映像类型。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "93",
+  "codes": [
+   "93"
+  ],
+  "title": "介质管理器/设备配置综合错误集合",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "介质管理器 / 设备配置 / NDMP / EMM / 机械手等子错误信息的集合（非单一消息，含 tpreq 访问模式等）。",
+  "causes": "综合配置/访问错误。",
+  "steps": [
+   "【待确认】（建议作为\"综合错误码\"单独处理，定位其子错误信息）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "94",
+  "codes": [
+   "94"
+  ],
+  "title": "无法定位映像",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "无法在介质/目录库中定位映像。",
+  "causes": "映像记录缺失或介质不可用。",
+  "steps": [
+   "【待确认】用 `bpimagelist`/`bpimmedia` 确认映像与介质。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "95",
+  "codes": [
+   "95"
+  ],
+  "title": "介质 ID 未分配 EMM",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "介质 ID 未在 EMM 中分配。",
+  "causes": "卷未初始化/分配。",
+  "steps": [
+   "【待确认】用 `vmquery`/`vmadd` 管理卷分配。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "96",
+  "codes": [
+   "96"
+  ],
+  "title": "无法分配用于备份的新介质",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "high",
+  "meaning": "nbrb 未分配新卷，存储单元卷池中没有其他指定用于此备份的可用卷。",
+  "causes": "卷池无可用卷；卷 FROZEN/SUSPENDED、失效或超最大装入数；EMM 数据库主机名不正确；多网络接口/反向寻址等网络配置导致进程无法确定请求主机名。",
+  "steps": [
+   "查\"问题\"报告定位缺介质的存储单元；机械手有空插槽则加卷（指定正确卷池）；无空插槽则移部分介质到非机械手位置再加卷；用 `available_media` 脚本跟踪可用卷；设临时卷池保留未分配磁带；确认卷非 FROZEN/SUSPENDED（用 `bpmedia` 解冻/取消暂停）；验证 EMM 主机名并重启 ltid（UNIX）或设备管理器服务（Windows）；新存储单元首次使用在NetBackup 主服务器重启 NetBackup；mds 统一日志(OID 143)显示介质选择过程。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "97",
+  "codes": [
+   "97"
+  ],
+  "title": "介质 ID 使用中",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "介质 ID 当前正被使用，无法执行所请求操作。",
+  "causes": "卷被占用/锁定。",
+  "steps": [
+   "【待确认】等作业完成或解除占用后重试。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "98",
+  "codes": [
+   "98"
+  ],
+  "title": "请求介质时 (tpreq) 出错",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "high",
+  "meaning": "bptm 向设备管理器服务(ltid)请求装入介质时收到错误。",
+  "causes": "最常见为 Windows 设备管理器服务或 UNIX ltid 未运行；复制/保管库时备用读取服务器无源磁带访问权限。",
+  "steps": [
+   "查\"问题\"报告（最常见原因：ltid/设备管理器服务未运行，必要时启动）；复制/保管库场景检查备用读取服务器对源磁带权限。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "99",
+  "codes": [
+   "99"
+  ],
+  "title": "NDMP 备份失败",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "high",
+  "meaning": "NDMP 策略文件列表路径未成功备份。",
+  "causes": "NDMP 主机上无该备份路径；NDMP 通配符指向文件而非路径。",
+  "steps": [
+   "查\"所有日志条目\"；从另一主/NetBackup 介质服务器跑 `# tpautoconf -verify ndmp_filer`、`# tpautoconf -probe ndmp_host`；在文件服务器验证 NDMP 服务运行（NetApp `ndmpd status`，否则 `ndmpd on`）；改 NDMP 通配符仅指定路径名（不可用同时匹配文件名的通配符）。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "129",
+  "codes": [
+   "129"
+  ],
+  "title": "磁盘存储单元已满",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "磁盘存储单元无剩余空间。",
+  "causes": "磁盘卷空间耗尽。",
+  "steps": [
+   "【待确认】清理磁盘卷或扩展存储单元。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "164",
+  "codes": [
+   "164"
+  ],
+  "title": "介质所在驱动器关闭",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "介质所在的驱动器处于关闭/不可用状态。",
+  "causes": "驱动器被操作员关闭。",
+  "steps": [
+   "【待确认】用 `vmoprcmd -up` 启动驱动器。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "165",
+  "codes": [
+   "165"
+  ],
+  "title": "映像 DB 不含片段",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "映像目录库不含所需片段。",
+  "causes": "片段丢失/未导入。",
+  "steps": [
+   "【待确认】确认片段完整性与导入状态。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "168",
+  "codes": [
+   "168"
+  ],
+  "title": "无法重写受保护介质",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "介质受保护，无法重写。",
+  "causes": "保留/保护策略阻止覆盖。",
+  "steps": [
+   "【待确认】核对保留级别与保护设置。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "169",
+  "codes": [
+   "169"
+  ],
+  "title": "介质 ID 失效/超装入数",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "介质 ID 已失效或超出最大装入次数。",
+  "causes": "卷达装入上限或失效。",
+  "steps": [
+   "【待确认】更换介质或调整装入限制。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "170",
+  "codes": [
+   "170"
+  ],
+  "title": "第三方复制备份失败",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "通过第三方机制进行的复制备份失败。",
+  "causes": "第三方复制链路/凭据问题。",
+  "steps": [
+   "【待确认】检查第三方复制配置。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "171–174",
+  "codes": [
+   "171",
+   "174"
+  ],
+  "title": "介质 ID/头/备份头问题",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "171–174 与介质 ID、介质头、备份头等信息不一致或错误相关。",
+  "causes": "介质标签/头信息损坏。",
+  "steps": [
+   "【待确认】用 `bplabel`/`vmquery` 校验介质标签。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "175",
+  "codes": [
+   "175"
+  ],
+  "title": "并非所有文件还原",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "还原操作未能还原全部文件。",
+  "causes": "部分文件不可用时延。",
+  "steps": [
+   "【待确认】查还原日志，重试失败文件。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "176",
+  "codes": [
+   "176"
+  ],
+  "title": "介质导入失败",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "介质导入操作失败。",
+  "causes": "介质/头信息不匹配。",
+  "steps": [
+   "【待确认】用 `bpimport` 重试并查日志。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "177",
+  "codes": [
+   "177"
+  ],
+  "title": "取消分配失败",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "取消分配介质操作失败。",
+  "causes": "卷仍被引用。",
+  "steps": [
+   "【待确认】用 `vmchange -deassignbyid` 谨慎处理。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "178 / 179 / 180",
+  "codes": [
+   "178",
+   "179",
+   "180"
+  ],
+  "title": "卷池/密度/tar 相关",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "178/179/180 与卷池、介质密度、tar 处理相关错误。",
+  "causes": "【待确认】。",
+  "steps": [
+   "【待确认】。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "190 / 191 / 192",
+  "codes": [
+   "190",
+   "191",
+   "192"
+  ],
+  "title": "无匹配映像/未处理映像/VxSS",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "190 无匹配映像或介质；191 未成功处理映像；192 要求 VxSS 但不可用。",
+  "causes": "映像/介质不匹配、VxSS 未配置。",
+  "steps": [
+   "【待确认】确认映像与 VxSS 配置。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "120",
+  "codes": [
+   "120"
+  ],
+  "title": "找不到 NB DB 备份配置记录",
+  "group": "Catalog / NetBackup 目录库类",
+  "risk": "normal",
+  "meaning": "未找到 NetBackup 目录库备份配置记录。",
+  "causes": "目录库备份未配置。",
+  "steps": [
+   "【待确认】配置目录库备份策略。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "121",
+  "codes": [
+   "121"
+  ],
+  "title": "未定义介质",
+  "group": "Catalog / NetBackup 目录库类",
+  "risk": "normal",
+  "meaning": "未定义所需介质。",
+  "causes": "介质未配置。",
+  "steps": [
+   "【待确认】检查存储单元/介质配置。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "122",
+  "codes": [
+   "122"
+  ],
+  "title": "设备路径不存在",
+  "group": "Catalog / NetBackup 目录库类",
+  "risk": "normal",
+  "meaning": "指定的设备路径不存在。",
+  "causes": "路径配置错误。",
+  "steps": [
+   "【待确认】验证设备路径。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "123",
+  "codes": [
+   "123"
+  ],
+  "title": "磁盘路径非目录",
+  "group": "Catalog / NetBackup 目录库类",
+  "risk": "normal",
+  "meaning": "指定的磁盘路径不是目录。",
+  "causes": "路径指向文件而非目录。",
+  "steps": [
+   "【待确认】修正磁盘路径。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "124",
+  "codes": [
+   "124"
+  ],
+  "title": "NB DB 备份失败",
+  "group": "Catalog / NetBackup 目录库类",
+  "risk": "normal",
+  "meaning": "NetBackup 目录库备份失败。",
+  "causes": "目录库备份作业错误。",
+  "steps": [
+   "【待确认】查目录库备份作业日志。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "125",
+  "codes": [
+   "125"
+  ],
+  "title": "目录库备份进行中",
+  "group": "Catalog / NetBackup 目录库类",
+  "risk": "normal",
+  "meaning": "目录库备份当前正在进行，无法执行冲突操作。",
+  "causes": "目录库备份作业占用。",
+  "steps": [
+   "【待确认】等待或错峰执行。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "126",
+  "codes": [
+   "126"
+  ],
+  "title": "头太大",
+  "group": "Catalog / NetBackup 目录库类",
+  "risk": "normal",
+  "meaning": "目录库头信息过大。",
+  "causes": "头数据超限。",
+  "steps": [
+   "【待确认】。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "127",
+  "codes": [
+   "127"
+  ],
+  "title": "无有效 NB DB 备份头",
+  "group": "Catalog / NetBackup 目录库类",
+  "risk": "normal",
+  "meaning": "未找到有效的目录库备份头。",
+  "causes": "目录库备份头缺失/损坏。",
+  "steps": [
+   "【待确认】确认目录库备份有效性。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "128",
+  "codes": [
+   "128"
+  ],
+  "title": "NB DB 恢复失败",
+  "group": "Catalog / NetBackup 目录库类",
+  "risk": "normal",
+  "meaning": "NetBackup 目录库恢复失败。",
+  "causes": "恢复作业错误/介质不可用。",
+  "steps": [
+   "【待确认】查 `bprecover` 日志。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "147",
+  "codes": [
+   "147"
+  ],
+  "title": "未找到必需副本",
+  "group": "Catalog / NetBackup 目录库类",
+  "risk": "normal",
+  "meaning": "未找到目录库操作所需的必需副本。",
+  "causes": "副本缺失。",
+  "steps": [
+   "【待确认】确认副本存在。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "166",
+  "codes": [
+   "166"
+  ],
+  "title": "备份不允许跨介质",
+  "group": "Catalog / NetBackup 目录库类",
+  "risk": "normal",
+  "meaning": "备份被配置为不允许跨介质。",
+  "causes": "策略/存储单元限制。",
+  "steps": [
+   "【待确认】调整跨介质设置。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "112",
+  "codes": [
+   "112"
+  ],
+  "title": "服务器列表无条目",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "服务器列表为空/无匹配条目。",
+  "causes": "服务器列表配置错误。",
+  "steps": [
+   "【待确认】核对服务器列表。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "114",
+  "codes": [
+   "114"
+  ],
+  "title": "未实现错误码",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "该错误码未实现（预留）。",
+  "causes": "保留码。",
+  "steps": [
+   "【待确认】。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "134",
+  "codes": [
+   "134"
+  ],
+  "title": "服务器资源繁忙",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "服务器资源繁忙，无法处理请求。",
+  "causes": "并发过高/资源紧张。",
+  "steps": [
+   "【待确认】降低负载或扩容。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "149",
+  "codes": [
+   "149"
+  ],
+  "title": "NetBackup 主服务器请求失败",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "向NetBackup 主服务器发出的请求失败。",
+  "causes": "NetBackup 主服务器不可达/繁忙。",
+  "steps": [
+   "【待确认】检查NetBackup 主服务器状态。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "150",
+  "codes": [
+   "150"
+  ],
+  "title": "管理员终止",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "作业被管理员终止。",
+  "causes": "人工取消。",
+  "steps": [
+   "无需处理（提示性）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "152",
+  "codes": [
+   "152"
+  ],
+  "title": "未设置必需值",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "所需配置值未设置。",
+  "causes": "配置不完整。",
+  "steps": [
+   "【待确认】补全必需配置。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "153",
+  "codes": [
+   "153"
+  ],
+  "title": "服务器不是NetBackup 主服务器",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "请求的目标服务器不是NetBackup 主服务器。",
+  "causes": "误将NetBackup 介质服务器当作NetBackup 主服务器。",
+  "steps": [
+   "【待确认】核对NetBackup 主服务器身份。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "154",
+  "codes": [
+   "154"
+  ],
+  "title": "存储单元特性不匹配",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "所选存储单元特性与请求不匹配。",
+  "causes": "存储单元类型/配置不符。",
+  "steps": [
+   "【待确认】调整存储单元或策略。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "155",
+  "codes": [
+   "155"
+  ],
+  "title": "磁盘已满",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "目标磁盘分区已满。",
+  "causes": "磁盘空间耗尽。",
+  "steps": [
+   "【待确认】清理或扩容磁盘。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "157",
+  "codes": [
+   "157"
+  ],
+  "title": "管理员暂停",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "作业被管理员暂停。",
+  "causes": "人工暂停。",
+  "steps": [
+   "无需处理（提示性）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "158",
+  "codes": [
+   "158"
+  ],
+  "title": "锁定文件失败",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "无法锁定所需文件。",
+  "causes": "文件被占用/权限不足。",
+  "steps": [
+   "【待确认】检查文件锁与权限。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "159",
+  "codes": [
+   "159"
+  ],
+  "title": "超出特许使用权",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "超出配置限制。",
+  "causes": "SAN NetBackup 介质服务器存储单元指定了非 SAN 介质的客户端（SAN NetBackup 介质服务器只能备自身）；未选中\"只根据要求\"导致 SAN NetBackup 介质服务器存储单元创建失败。",
+  "steps": [
+   "查\"所有日志条目\"与活动监视器详情；SAN NetBackup 介质服务器作业失败则策略仅指定本地客户端，或移除远程客户端改其他存储单元；要用 SAN NetBackup 介质服务器备远程客户端需购普通NetBackup 介质服务器许可证。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "195",
+  "codes": [
+   "195"
+  ],
+  "title": "未尝试客户端备份",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "未对客户端的备份进行尝试。",
+  "causes": "策略/客户端未配置激活。",
+  "steps": [
+   "【待确认】确认策略与客户端激活状态。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "196",
+  "codes": [
+   "196"
+  ],
+  "title": "因为备份时段已过，所以没有尝试进行客户端备份",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "排队的备份/存档因备份时段不再打开而未尝试。",
+  "causes": "备份时段已过。",
+  "steps": [
+   "延长该策略/日程表组合的备份时段；必要时用\"备份策略管理 > 策略 > 手动备份\"执行（手动备份忽略时段）。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "197",
+  "codes": [
+   "197"
+  ],
+  "title": "指定的策略中不存在指定的日程表",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "用户备份/存档指定的策略存在但不含该日程表。",
+  "causes": "策略/日程表指定错误。",
+  "steps": [
+   "查客户端进度日志确认策略/日程表；查NetBackup 主服务器配置确认日程表对该策略有效，必要时添加日程表或在客户端指定有效日程表。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "198",
+  "codes": [
+   "198"
+  ],
+  "title": "对于此客户端，没有任何活动策略包含请求类型的日程表",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "请求用户备份/存档，但客户端不在含用户备份/存档日程表的策略中。",
+  "causes": "客户端缺相应类型日程表或策略未活动。",
+  "steps": [
+   "确认客户端在含适当类型日程表的策略中且策略设为活动；否则向现有策略加日程表或建新策略。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "199",
+  "codes": [
+   "199"
+  ],
+  "title": "此时间段内不允许进行操作",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "请求用户备份/存档，但客户端策略中相应日程表未处于备份时段。",
+  "causes": "时段未打开。",
+  "steps": [
+   "备份时段打开时重试，或调整策略中日程表的备份时段。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "200",
+  "codes": [
+   "200"
+  ],
+  "title": "调度程序没有找到预定要运行的备份",
+  "group": "调度 / 作业 / 策略类",
+  "risk": "normal",
+  "meaning": "nbpem 检查策略/日程表时未找到要备份的客户端。",
+  "causes": "备份时段未打开；策略不活动；客户端刚备份未到频率；策略无任何客户端。",
+  "steps": [
+   "通常属提示性消息；疑为问题时查\"所有日志条目\"、查策略配置\"解释\"、用 `vxlogcfg` 提升 nbpem/nbjm/nbrb 统一日志级别并重试。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "116",
+  "codes": [
+   "116"
+  ],
+  "title": "VxSS 身份验证失败",
+  "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
+  "risk": "normal",
+  "meaning": "VxSS（身份验证服务）身份验证失败。",
+  "causes": "凭据过期/不匹配。",
+  "steps": [
+   "【待确认】用 `vssat`/`bpnbat -WhoAmI` 查凭据，`vssat setexpiryintervals` 续期。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "117",
+  "codes": [
+   "117"
+  ],
+  "title": "VxSS 访问被拒绝",
+  "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
+  "risk": "normal",
+  "meaning": "VxSS 授权访问被拒绝。",
+  "causes": "授权不足。",
+  "steps": [
+   "【待确认】检查 VxSS 授权配置。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "118",
+  "codes": [
+   "118"
+  ],
+  "title": "VxSS 授权失败",
+  "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
+  "risk": "normal",
+  "meaning": "VxSS 授权失败。",
+  "causes": "授权策略不匹配。",
+  "steps": [
+   "【待确认】检查授权策略。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "131",
+  "codes": [
+   "131"
+  ],
+  "title": "未验证客户端可否用服务器",
+  "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
+  "risk": "normal",
+  "meaning": "未验证客户端是否被允许使用服务器。",
+  "causes": "安全/证书校验失败。",
+  "steps": [
+   "【待确认】核对证书与主机映射。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "132",
+  "codes": [
+   "132"
+  ],
+  "title": "未验证用户",
+  "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
+  "risk": "normal",
+  "meaning": "用户身份验证未完成/失败。",
+  "causes": "用户凭据问题。",
+  "steps": [
+   "【待确认】重新验证用户凭据。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "135",
+  "codes": [
+   "135"
+  ],
+  "title": "客户端未通过验证，无法执行所请求的操作",
+  "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
+  "risk": "normal",
+  "meaning": "尝试的备用客户端还原非来自 UNIX root 或 Windows 管理员。",
+  "causes": "权限不足（非 root/管理员）。",
+  "steps": [
+   "在NetBackup 主服务器以 root(UNIX)/管理员(Windows) 重试；参见状态码 131。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "160",
+  "codes": [
+   "160"
+  ],
+  "title": "身份验证失败",
+  "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
+  "risk": "normal",
+  "meaning": "常规身份验证失败（增强身份验证/证书）。",
+  "causes": "证书/令牌失效或主机 ID 不匹配。",
+  "steps": [
+   "【待确认】用 `nbcertcmd` 检查/重新注册证书。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "5",
+  "codes": [
+   "5"
+  ],
+  "title": "还原完全失败",
+  "group": "快照 / Snapshot Manager / 云插件类",
+  "risk": "normal",
+  "meaning": "还原完全失败。",
+  "causes": "Azure vCPU 超阈值；EC2 副本还原到备用位置时源/目标密钥对名称须一致；云中删除源快照；粒度还原失败（LVM/LDM/存储池/FAT/无盘符卷不支持、目标空间不足、只读、路径无效、旧版 Snapshot Manager 不支持 vxms 索引）。",
+  "steps": [
+   "Azure 联系云厂商提高阈值；EC2 在目标区域建同名密钥对；保护计划中保留源快照至映像截止期限；粒度还原升级 Snapshot Manager 到 10.0、确保目标路径权限与空间；源主机提供每文件还原错误/警告报告（Windows `C:\\ProgramData\\Veritas\\CloudPoint\\restore\\<job-id>\\`、Linux `/root/veritas/<job-id>/`）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "6",
+  "codes": [
+   "6"
+  ],
+  "title": "用户备份失败",
+  "group": "快照 / Snapshot Manager / 云插件类",
+  "risk": "normal",
+  "meaning": "用户备份失败。",
+  "causes": "云提供商凭据未更新；磁盘快照还原到仍连接磁盘的实例导致失败；Snapshot Manager 与 Azure/Azure Stack 间 SSL 证书/CRL 问题（吊销、过期、CRL 无法加载、时钟不同步、缺少根/中间证书等）。",
+  "steps": [
+   "在 Web UI 用相应凭据配置插件并在更改后更新凭据；将磁盘从目标实例分离；按表处理 CRL/证书问题（复制最新 CRL 到 ECA_CRL_PATH、用 `docker exec -i flexsnap-certauth ... nbcertcmdtool -updateCRLCache` 更新 CRL 缓存、校正 ECA_TRUST_STORE_PATH、同步时钟等）。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "130",
+  "codes": [
+   "130"
+  ],
+  "title": "发生系统错误",
+  "group": "快照 / Snapshot Manager / 云插件类",
+  "risk": "normal",
+  "meaning": "错误使产品无法一贯运行，常与系统调用有关；NetBackup API 意外内部错误可能报告此码。",
+  "causes": "系统调用/内部错误；Snapshot Manager 策略验证失败（客户端证书不匹配、Snapshot Manager 不可访问）；VMware 无代理还原资产/工具暂存问题。",
+  "steps": [
+   "查\"问题\"报告与系统日志；NetBackup 主服务器建 bpdbm/bptm/bprd 调试日志并用 `vxlogcfg` 增大统一日志级别；策略验证失败则删 `install_location/var/global/cloudpoint/certificates` 下 Snapshot Manager CA 证书再验证；API 报错查 nbwebservice 统一日志；VMware 无代理还原确保分段位置存在、VM 凭据有 root/管理员权限、有 TMP/TEMP、装并运行最新 VMware Tools。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "156",
+  "codes": [
+   "156"
+  ],
+  "title": "遇到快照错误",
+  "group": "快照 / Snapshot Manager / 云插件类",
+  "risk": "high",
+  "meaning": "快照操作失败。",
+  "causes": "云提供商凭据未更新；超出云快照限制；无法访问 Snapshot Manager；WORM 存储上通用共享不支持带即时访问的 Oracle Copilot；新磁盘挂接未完成资产发现；卷影副本存储不在相应驱动程序；`asset hierarchy is incomplete`（ebsnvme-id 返回 /dev/sda 而非 sda）；资产已删除/正在更新；Snapshot Manager API 失败返回值 9126。",
+  "steps": [
+   "Web UI 用相应凭据配置插件并变更后更新；确保云快照限制足够；查 ncfnbcs 日志；为带即时访问的 Oracle Copilot 选其他存储；下一次发现周期或手动启动发现；重启卷影复制服务并配置其存储位置；保护计划取消订阅资产；见 9126 相关说明。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "227",
+  "codes": [
+   "227"
+  ],
+  "title": "没有找到实体",
+  "group": "快照 / Snapshot Manager / 云插件类",
+  "risk": "normal",
+  "meaning": "NetBackup 数据库中找不到为保护配置的资源。",
+  "causes": "对应资产未配置/未发现。",
+  "steps": [
+   "确保 Web UI 已配置相应插件；确保发现资产已完成且资产可在 Web UI 显示。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "249",
+  "codes": [
+   "249"
+  ],
+  "title": "文件列表不完整",
+  "group": "快照 / Snapshot Manager / 云插件类",
+  "risk": "normal",
+  "meaning": "服务器等待客户端发完文件列表时超时，或出现序列问题。",
+  "causes": "超时/序列问题。",
+  "steps": [
+   "先建调试日志再尝试重现——服务器建 bptm/bpbrm/bpdbm 调试日志；UNIX/Linux/Windows 客户端建 bpbkar，其他客户端建 bpcd。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "99",
+  "codes": [
+   "99"
+  ],
+  "title": "NDMP 备份失败（详见第三节介质类）",
+  "group": "NDMP 类",
+  "risk": "high",
+  "meaning": "",
+  "causes": "",
+  "steps": [],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "10",
+  "codes": [
+   "10"
+  ],
+  "title": "分配失败",
+  "group": "资源 / 系统类",
+  "risk": "normal",
+  "meaning": "系统内存不足导致分配失败。",
+  "causes": "进程过多、物理/虚拟内存不足。",
+  "steps": [
+   "终止不必要进程释放内存；增加交换空间或物理内存。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "148",
+  "codes": [
+   "148"
+  ],
+  "title": "NetBackup 后台驻留程序派生失败",
+  "group": "资源 / 系统类",
+  "risk": "normal",
+  "meaning": "NetBackup 服务因系统错误无法创建子进程（间歇性，取决于资源可用性）。",
+  "causes": "系统资源受限。",
+  "steps": [
+   "稍后重启服务，调查限制进程数的系统问题；Windows 查事件查看器应用/系统日志。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "800",
+  "codes": [
+   "800"
+  ],
+  "title": "资源请求失败",
+  "group": "资源 / 系统类",
+  "risk": "normal",
+  "meaning": "nbjm 无法获取作业所需资源，附 EMM 原因字符串（出现在活动监视器作业详情与 nbjm 调试日志）。",
+  "causes": "EMM 原因字符串确定失败的资源请求原因（如 `Disk volume is down`）。",
+  "steps": [
+   "找到 EMM 原因字符串，更正后重跑作业；通用字符串可用 `bperror` 或\"报告 > 磁盘报告 > 磁盘日志\"等生成报告定位。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ },
+ {
+  "code": "2",
+  "codes": [
+   "2"
+  ],
+  "title": "请求的文件都未备份",
+  "group": "存档类",
+  "risk": "normal",
+  "meaning": "备份/存档未备份文件列表中任何文件。",
+  "causes": "主要出现在 Lotus Notes / SQL Server 自动备份全部失败、或 Enterprise Vault 备份失败时；标准文件系统备份不会出现（若出现应开支持案例）。",
+  "steps": [
+   "Lotus Notes 需在 UNIX 启用存档式日志记录、且勿并行事务日志备份；参考《SQL Server》《Lotus Notes》《Enterprise Vault Agent》管理指南的故障排除章节。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "3",
+  "codes": [
+   "3"
+  ],
+  "title": "生成有效存档映像但未删文件",
+  "group": "存档类",
+  "risk": "normal",
+  "meaning": "存档的备份部分成功但删除部分未执行。",
+  "causes": "无删除权限（需文件属主/UNIX 超级用户/Windows 管理员）。",
+  "steps": [
+   "查客户端存档进度日志；若文件已备份，可手动删除；用客户端 UI 还原模式浏览验证已备份文件。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "4",
+  "codes": [
+   "4"
+  ],
+  "title": "存档文件删除失败",
+  "group": "存档类",
+  "risk": "normal",
+  "meaning": "存档备份成功但删除失败。",
+  "causes": "无删除权限；文件置只读标志；UNIX 无目录写权限。",
+  "steps": [
+   "验证删除权限与只读标志；备份已成功后由管理员手动删。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "7",
+  "codes": [
+   "7"
+  ],
+  "title": "存档未备份请求文件",
+  "group": "存档类",
+  "risk": "normal",
+  "meaning": "用户存档因错误失败，未能备份请求的文件。",
+  "causes": "无文件读权限。",
+  "steps": [
+   "验证文件读访问权限（Windows 确认启动 NetBackup 服务的账户有读权限）；查进度日志；更正后重试。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "161",
+  "codes": [
+   "161"
+  ],
+  "title": "软件试用期已过",
+  "group": "许可证 / 试用期类",
+  "risk": "normal",
+  "meaning": "NetBackup 软件试用期已过。",
+  "causes": "未安装有效许可证。",
+  "steps": [
+   "【待确认】安装有效许可证密钥。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "162",
+  "codes": [
+   "162"
+  ],
+  "title": "服务器平台对许可证不正确",
+  "group": "许可证 / 试用期类",
+  "risk": "normal",
+  "meaning": "服务器平台与许可证不匹配。",
+  "causes": "许可证平台类型错误。",
+  "steps": [
+   "【待确认】更换正确平台的许可证。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "0",
+  "codes": [
+   "0"
+  ],
+  "title": "请求的操作已成功完成",
+  "group": "其他重点码（综合/保管库）",
+  "risk": "normal",
+  "meaning": "所请求的操作未检测到任何问题。",
+  "causes": "无。",
+  "steps": [
+   "无需操作；但数据库扩展产品（如 NetBackup for Oracle / SQL Server）的数据库备份，代码 0 仅表示备份脚本运行正常，须按相应手册检查其他状态确认数据库是否真正备份成功。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "31",
+  "codes": [
+   "31"
+  ],
+  "title": "无法为进程设置用户 ID",
+  "group": "其他重点码（综合/保管库）",
+  "risk": "normal",
+  "meaning": "无法将进程用户 ID 设为请求用户。",
+  "causes": "NetBackup 以请求用户身份运行客户端进程失败。",
+  "steps": [
+   "查\"所有日志条目\"报告定位；为疑是进程建调试日志目录并重试。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "32",
+  "codes": [
+   "32"
+  ],
+  "title": "无法为进程设置组 ID",
+  "group": "其他重点码（综合/保管库）",
+  "risk": "normal",
+  "meaning": "无法将进程组 ID 设为请求用户组。",
+  "causes": "同上（组 ID）。",
+  "steps": [
+   "查\"所有日志条目\"报告；建调试日志目录并重试。"
+  ],
+  "source_page": "P.1-150",
+  "risk_note": ""
+ },
+ {
+  "code": "281",
+  "codes": [
+   "281"
+  ],
+  "title": "保管库核心错误",
+  "group": "其他重点码（综合/保管库）",
+  "risk": "normal",
+  "meaning": "发生内部保管库错误。",
+  "causes": "内部 Vault 错误。",
+  "steps": [
+   "联系客户支持并发送相应日志。"
+  ],
+  "source_page": "P.151-300",
+  "risk_note": ""
+ }
+]

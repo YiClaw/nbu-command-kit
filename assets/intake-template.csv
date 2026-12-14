@@ -1,0 +1,3 @@
+﻿系统编码,所属系统,资产编号,IP地址,新策略名称,模板策略名,旧客户端名
+SYS-A01,SYS-A01 示例官网系统,ASSET-A01,192.0.2.11,A_SYS-A01_ASSET-A01_192.0.2.11_lan_file_full,TPL-SYS_198.51.100.65_TPL-ASSET_aps_file_full,TPL-ASSET
+SYS-B01,SYS-B01 示例财务系统,ASSET-B01,198.51.100.11,A_SYS-B01_ASSET-B01_198.51.100.11_lan_db-postgresql_full,TPL-SYS_198.51.100.65_TPL-ASSET_aps_file_full,TPL-ASSET

@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""NetBackup 命令台离线检索工具。不联网、不连 NBU、只读本地 data/*.json。
+
+用法：
+  python3 scripts/nbu_lookup.py cmd bpbackup         # 查指定命令（含别名模糊）
+  python3 scripts/nbu_lookup.py code 58              # 查指定状态码
+  python3 scripts/nbu_lookup.py scene 重删           # 按关键词搜场景
+  python3 scripts/nbu_lookup.py search 磁带           # 全库搜索（命令+场景+状态码）
+  python3 scripts/nbu_lookup.py risk                 # 列出全部高危命令
+  python3 scripts/nbu_lookup.py risk --medium        # 含中危
+  python3 scripts/nbu_lookup.py group                # 列出命令分组与数量
+  python3 scripts/nbu_lookup.py group 存储            # 查某分组下的命令
+
+退出码：0 有结果；1 无结果；2 用法错误。
+"""
+import json
+import sys
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parent.parent / 'data'
+RISK_LABEL = {'high': '【高】', 'medium': '【中】', 'low': '', 'normal': ''}
+
+
+def load(name):
+    p = DATA / f'{name}.json'
+    if not p.exists():
+        sys.exit(f'数据文件缺失: {p}\n请确认 data/ 与 scripts/ 同在技能目录内。')
+    return json.loads(p.read_text(encoding='utf-8'))
+
+
+def fmt_cmd(c, verbose=True):
+    risk = RISK_LABEL.get(c['risk'], '')
+    lines = [f"{risk}{c['name']} — {c['purpose']}  [{c['group']}]"]
+    if not verbose:
+        return lines[0]
+    if c['aliases']:
+        lines.append(f"  别名: {', '.join(c['aliases'])}")
+    if c['syntax']:
+        lines.append(f"  语法: {c['syntax']}")
+    if c['options']:
+        lines.append(f"  常用选项: {c['options']}")
+    if c['example']:
+        lines.append(f"  示例: {c['example']}")
+    if c['source_page']:
+        lines.append(f"  来源: {c['source_page']}")
+    return '\n'.join(lines)
+
+
+def fmt_code(c):
+    risk = RISK_LABEL.get(c['risk'], '')
+    lines = [f"{risk}状态码 {c['code']} — {c['title']}  [{c['group']}]"]
+    if c['meaning']:
+        lines.append(f"  含义: {c['meaning']}")
+    if c['causes']:
+        lines.append(f"  常见原因: {c['causes']}")
+    if c['steps']:
+        lines.append('  排查步骤:')
+        for i, s in enumerate(c['steps'], 1):
+            lines.append(f"    {i}. {s}")
+    if c['risk_note']:
+        lines.append(f"  风险: {c['risk_note']}")
+    if c['source_page']:
+        lines.append(f"  来源: {c['source_page']}")
+    return '\n'.join(lines)
+
+
+def fmt_scene(s):
+    risk = '【高风险】' if s['risk'] == 'high' else ''
+    lines = [f"{risk}{s['id']}｜{s['title']}  [{s['group']}]"]
+    if s['scene']:
+        lines.append(f"  场景: {s['scene']}")
+    if s['components']:
+        lines.append(f"  组件: {s['components']}")
+    if s['commands']:
+        lines.append(f"  命令/路径: {s['commands']}")
+    if s['source']:
+        lines.append(f"  来源: {s['source']}")
+    return '\n'.join(lines)
+
+
+def cmd_by_name(key):
+    cmds = load('commands')
+    k = key.lower().lstrip('`')
+    exact = [c for c in cmds if c['name'].lower() == k or k in [a.lower() for a in c['aliases']]]
+    if exact:
+        return exact
+    # 模糊：包含关系
+    return [c for c in cmds if k in c['name'].lower() or any(k in a.lower() for a in c['aliases'])]
+
+
+def codes_by_key(key):
+    codes = load('status-codes')
+    key = key.replace('–', '-')
+    # 1) 精确匹配优先：58 不应命中 158
+    exact = [c for c in codes if key == c['code'] or key in c['codes']]
+    if exact:
+        return exact
+    # 2) 区间/列表形式（如 64-68、25/63），逐个成员匹配
+    parts = [p.strip() for p in key.replace('/', ',').split(',') if p.strip()]
+    hits = []
+    for c in codes:
+        if any(p in c['codes'] for p in parts):
+            hits.append(c)
+    if hits:
+        return hits
+    # 3) 兜底：子串匹配（用户可能只记得部分）
+    return [c for c in codes if key in c['code']]
+
+
+def search_all(kw):
+    kw_l = kw.lower()
+    cmds = load('commands')
+    codes = load('status-codes')
+    scenes = load('scenarios')
+    out = []
+
+    hit_c = [c for c in cmds if kw_l in json.dumps(c, ensure_ascii=False).lower()]
+    hit_s = [s for s in codes if kw_l in json.dumps(s, ensure_ascii=False).lower()]
+    hit_sc = [s for s in scenes if kw_l in json.dumps(s, ensure_ascii=False).lower()]
+
+    if hit_c:
+        out.append(f'== 命令 {len(hit_c)} 条 ==')
+        out.extend('  ' + fmt_cmd(c, verbose=False) for c in hit_c)
+    if hit_s:
+        out.append(f'== 状态码 {len(hit_s)} 条 ==')
+        out.extend(f"  {RISK_LABEL.get(s['risk'],'')}状态码 {s['code']} — {s['title']}" for s in hit_s)
+    if hit_sc:
+        out.append(f'== 场景 {len(hit_sc)} 条 ==')
+        out.extend(f"  {s['id']}｜{s['title']}  [{s['group']}]" for s in hit_sc)
+    if not out:
+        out.append(f'无匹配: {kw}')
+    return '\n'.join(out), len(hit_c) + len(hit_s) + len(hit_sc)
+
+
+def list_risk(include_medium=False):
+    cmds = load('commands')
+    codes = load('status-codes')
+    tiers = ['high'] + (['medium'] if include_medium else [])
+    lines = []
+    for t in tiers:
+        hs = [c for c in cmds if c['risk'] == t]
+        if hs:
+            lines.append(f'== 命令（{ "高" if t=="high" else "中" }危）{len(hs)} 条 ==')
+            lines.extend('  ' + fmt_cmd(c, verbose=False) for c in hs)
+    hc = [c for c in codes if c['risk'] == 'high']
+    if hc:
+        lines.append(f'== 高危状态码 {len(hc)} 条 ==')
+        lines.extend(f"  状态码 {c['code']} — {c['title']}" for c in hc)
+    return '\n'.join(lines)
+
+
+def list_groups():
+    cmds = load('commands')
+    counts = {}
+    for c in cmds:
+        counts.setdefault(c['group'], []).append(c)
+    lines = []
+    for g, items in counts.items():
+        h = sum(1 for x in items if x['risk'] == 'high')
+        lines.append(f'{g}：{len(items)} 条' + (f'（高危 {h}）' if h else ''))
+    return '\n'.join(lines)
+
+
+def usage():
+    print(__doc__)
+    return 2
+
+
+def main(argv):
+    if len(argv) < 2:
+        return usage()
+    action, args = argv[1], argv[2:]
+
+    if action == 'cmd':
+        if not args:
+            return usage()
+        hits = cmd_by_name(args[0])
+        if not hits:
+            print(f'未找到命令: {args[0]}')
+            return 1
+        print('\n\n'.join(fmt_cmd(c) for c in hits))
+        return 0
+
+    if action == 'code':
+        if not args:
+            return usage()
+        hits = codes_by_key(args[0])
+        if not hits:
+            print(f'未找到状态码: {args[0]}')
+            return 1
+        print('\n\n'.join(fmt_code(c) for c in hits))
+        return 0
+
+    if action == 'scene':
+        if not args:
+            return usage()
+        kw = args[0].lower()
+        hits = [s for s in load('scenarios') if kw in json.dumps(s, ensure_ascii=False).lower()]
+        if not hits:
+            print(f'未找到场景: {args[0]}')
+            return 1
+        print('\n\n'.join(fmt_scene(s) for s in hits))
+        return 0
+
+    if action == 'search':
+        if not args:
+            return usage()
+        text, n = search_all(args[0])
+        print(text)
+        return 0 if n else 1
+
+    if action == 'risk':
+        print(list_risk(include_medium='--medium' in args))
+        return 0
+
+    if action == 'group':
+        if args:
+            kw = args[0]
+            hits = [c for c in load('commands') if kw in c['group']]
+            if not hits:
+                print(f'未找到分组: {kw}')
+                return 1
+            print('\n'.join('  ' + fmt_cmd(c, verbose=False) for c in hits))
+            return 0
+        print(list_groups())
+        return 0
+
+    return usage()
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

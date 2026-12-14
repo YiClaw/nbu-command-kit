@@ -1,0 +1,842 @@
+[
+ {
+  "id": "S01",
+  "title": "日常文件系统备份作业配置",
+  "group": "日常备份与恢复",
+  "scene": "为客户端建立标准文件备份策略",
+  "components": "主服务器、客户端、存储单元",
+  "commands": "Web UI「保护 > 策略 > 添加」；策略存储；日程表",
+  "source": "/ 管理与配置；P.1309-1356",
+  "risk": "normal"
+ },
+ {
+  "id": "S02",
+  "title": "目录库（NBU-Catalog）自动备份",
+  "group": "日常备份与恢复",
+  "scene": "配置灾难恢复目录库备份，避免无 DR 包",
+  "components": "主服务器、目录库、DR 包",
+  "commands": "Web UI「保护 > 策略 > NBU-Catalog」；设 DR 路径用网络共享、发送 DR 邮件；须先设 DR 包密码",
+  "source": "P.1291、P.1309-1356",
+  "risk": "normal"
+ },
+ {
+  "id": "S03",
+  "title": "查看目录库备份是否成功",
+  "group": "日常备份与恢复",
+  "scene": "活动监视器中确认 NBU-Catalog 三作业（父+NBDB+映像）状态 0、.drpkg 已生成",
+  "components": "活动监视器、目录库",
+  "commands": "活动监视器；灾难恢复电子邮件/`.drpkg`",
+  "source": "P.1264-1266、P.794",
+  "risk": "normal"
+ },
+ {
+  "id": "S04",
+  "title": "MSDP 重删池容量日常管理",
+  "group": "日常备份与恢复",
+  "scene": "定期检查 MSDP 池 Use%、清理过期映像",
+  "components": "MSDP 存储服务器、磁盘池",
+  "commands": "`nbdevquery -listdv -stype PureDisk -U -dp <池>`；`nbdelete -allvolumes -force`",
+  "source": "P.2349-2379",
+  "risk": "normal"
+ },
+ {
+  "id": "S05",
+  "title": "VMware 虚拟机日常备份（智能策略）",
+  "group": "日常备份与恢复",
+  "scene": "用标签/查询自动选择 VM 备份",
+  "components": "VMware 备份主机、vCenter、NetBackup 策略",
+  "commands": "`nbdiscover` 测试查询规则；「测试查询」预览选中列表",
+  "source": "P.41-42、P.100-139",
+  "risk": "normal"
+ },
+ {
+  "id": "S06",
+  "title": "Kubernetes PVC 日常备份",
+  "group": "日常备份与恢复",
+  "scene": "保护命名空间内有状态应用的 PVC",
+  "components": "KOps Operator、datamover、CSI/卷快照类",
+  "commands": "Web UI「工作负载 > Kubernetes」；存储类/卷快照类打 NetBackup 标签",
+  "source": "P.28-30、P.240",
+  "risk": "normal"
+ },
+ {
+  "id": "S07",
+  "title": "数据库应用一致性备份（K8s）",
+  "group": "日常备份与恢复",
+  "scene": "为数据库 Pod 配置静默钩子实现一致性快照",
+  "components": "Pod、Velero 钩子",
+  "commands": "Pod 注释 `netbackup-pre/post.hook.backup.velero.io/command`",
+  "source": "P.80-84",
+  "risk": "normal"
+ },
+ {
+  "id": "S08",
+  "title": "Exchange DAG 被动副本备份",
+  "group": "日常备份与恢复",
+  "scene": "仅备份 DAG 被动副本，保护活动副本性能",
+  "components": "Exchange DAG、NetBackup 策略",
+  "commands": "策略属性 > Exchange 数据库备份源 > 仅被动副本 > 编辑首选服务器列表",
+  "source": "P.82-84",
+  "risk": "normal"
+ },
+ {
+  "id": "S09",
+  "title": "Oracle 智能策略（OIP）备份",
+  "group": "日常备份与恢复",
+  "scene": "自动检测 ASM/非 ASM 生成脚本备份 Oracle",
+  "components": "Oracle 客户端、RMAN（`libobk`/`orasbt.dll`）",
+  "commands": "Web UI 创建 OIP；非 ASM 设 `FILESPERSET=1`",
+  "source": "自测题 Q2；P.53、P.216",
+  "risk": "normal"
+ },
+ {
+  "id": "S10",
+  "title": "Vault 介质弹出与离站保管",
+  "group": "日常备份与恢复",
+  "scene": "定期将备份介质弹出搬至场外保管库",
+  "components": "Vault、机械手、MAP",
+  "commands": "`vlteject`/`vltopmenu`；超时未取介质返回插槽后重弹",
+  "source": "P.188-189、P.2833-2834",
+  "risk": "normal"
+ },
+ {
+  "id": "S11",
+  "title": "BMR（裸机恢复）SRT 创建",
+  "group": "日常备份与恢复",
+  "scene": "准备裸机恢复共享资源树",
+  "components": "BMR 引导服务器、SRT",
+  "commands": "Windows 装 Microsoft ADK 10；UNIX `bmrsrtadm` 交互创建；创建期间勿启备份",
+  "source": "P.34-37、P.47-279",
+  "risk": "normal"
+ },
+ {
+  "id": "S12",
+  "title": "新环境安装顺序",
+  "group": "安装与升级",
+  "scene": "全新部署 NetBackup 各组件",
+  "components": "Primary / Media / Remote Admin Console / Client / add-ons",
+  "commands": "安装顺序 Primary → Media → Client；混合版本 Snapshot Manager > Primary > Media > Client",
+  "source": "P.25、P.34、P.38-39",
+  "risk": "normal"
+ },
+ {
+  "id": "S13",
+  "title": "静默安装应答文件",
+  "group": "安装与升级",
+  "scene": "批量/模板化部署客户端或介质服务器",
+  "components": "UNIX/Linux `/tmp/NBInstallAnswer.conf`；Windows `silent*.cmd`",
+  "commands": "从 `NBInstallAnswer-*.template` 复制；`MACHINE_ROLE=CLIENT|MEDIA`；NAT 加 `ACCEPT_REVERSE_CONNECTION=TRUE`",
+  "source": "P.159、P.611-620",
+  "risk": "normal"
+ },
+ {
+  "id": "S14",
+  "title": "升级前准备与目录库备份",
+  "group": "安装与升级",
+  "scene": "升级到 10.5 前的必做项",
+  "components": "主服务器、NBDB、目录库",
+  "commands": "备份并验证目录库；主服务器可用空间 ≥ NBDB 2 倍（`/usr/openv/db/data` 或 `<install>\\Veritas\\NetBackupDB\\data`）",
+  "source": "P.34-35",
+  "risk": "normal"
+ },
+ {
+  "id": "S15",
+  "title": "升级失败回滚日志权限",
+  "group": "安装与升级",
+  "scene": "10.5 升级中断需恢复",
+  "components": "Linux `/usr/openv/tmp`；Windows `install_path\\NetBackup\\logs\\`",
+  "commands": "Linux `. recoverPermissions.txt`；Windows `icacls ... /restore ...recoverPermissions.txt /C`",
+  "source": "P.179",
+  "risk": "normal"
+ },
+ {
+  "id": "S16",
+  "title": "Web 服务（nbwmc）无法启动",
+  "group": "安装与升级",
+  "scene": "升级/安装后 Web UI 打不开",
+  "components": "nbwebsvc 操作系统帐户、PBX",
+  "commands": "操作系统更新 `nbwebsvc` 密码后重启 `nbwmc`；安全模式 PBX 须加 Web 用户到 PBX 授权",
+  "source": "P.191-192",
+  "risk": "normal"
+ },
+ {
+  "id": "S17",
+  "title": "群集主服务器升级（活动/非活动节点）",
+  "group": "安装与升级",
+  "scene": "WSFC/VCS 群集升级主服务器",
+  "components": "群集节点、虚拟名称、证书",
+  "commands": "先升级活动节点再非活动节点；非活动节点 `nbcertcmd -getCACertificate`+`-getCertificate`（失败用令牌）",
+  "source": "P.156-157、P.15-35",
+  "risk": "normal"
+ },
+ {
+  "id": "S18",
+  "title": "NetApp 群集升级后 NDMP 模式变更",
+  "group": "安装与升级",
+  "scene": "cDOT 从节点范围改为 Vserver 感知后备份异常",
+  "components": "NetApp、NDMP 凭据、存储单元",
+  "commands": "启用 Vserver 感知；`tpautoconf –verify NDMP_host`；更新存储单元/策略用数据 LIF",
+  "source": "P.159-161、P.338-384",
+  "risk": "normal"
+ },
+ {
+  "id": "S19",
+  "title": "云配置文件更新（10.5 升级后）",
+  "group": "安装与升级",
+  "scene": "升级后部分云存储提供商操作失败",
+  "components": "主服务器云配置包",
+  "commands": "更新主服务器云配置文件（云配置包 >2.12.0 新增提供商时）",
+  "source": "P.20、P.602-607",
+  "risk": "normal"
+ },
+ {
+  "id": "S20",
+  "title": "K8s Operator 升级",
+  "group": "安装与升级",
+  "scene": "用 helm 升级 NetBackup Kubernetes Operator",
+  "components": "KOps Operator、Helm、configmap",
+  "commands": "`helm upgrade`；升级后重新 patch 旧 configmap；所有组件须同版本",
+  "source": "P.17、P.484",
+  "risk": "normal"
+ },
+ {
+  "id": "S21",
+  "title": "状态码 25（无法连接到套接字）",
+  "group": "故障排查",
+  "scene": "备份作业大面积报 25",
+  "components": "bprd/bpdbm、PBX/vnetd、网络",
+  "commands": "`bp.kill_all`+`bp.start_all`（UNIX）或 `bpdown`+`bpup`（Windows）重启；验证 services 文件 bpcd/bpdbm/bprd 条目",
+  "source": "二（状态码25）；P.148-153",
+  "risk": "normal"
+ },
+ {
+  "id": "S22",
+  "title": "状态码 41（网络连接超时）",
+  "group": "故障排查",
+  "scene": "数据库/大文件备份挂起约 5 分钟后失败",
+  "components": "bpbkar、`CLIENT_READ_TIMEOUT`、S3 云",
+  "commands": "增大「客户端读取超时」（默认 300→4000）；强制锁定文件 `LOCKED_FILE_ACTION = SKIP`；S3 配带宽限制",
+  "source": "二（状态码41）； · P.183-188",
+  "risk": "normal"
+ },
+ {
+  "id": "S23",
+  "title": "状态码 54（连接到客户端超时）",
+  "group": "故障排查",
+  "scene": "第三方防火墙环境下客户端连接超时",
+  "components": "bpcd、inetd、/etc/hosts",
+  "commands": "验证 `/usr/openv/netbackup/bin/bpcd`；检查 `/etc/inetd.conf`；客户端名加入主服务器 /etc/hosts",
+  "source": "二（状态码54）；P.225-230",
+  "risk": "normal"
+ },
+ {
+  "id": "S24",
+  "title": "状态码 96（无可用介质）",
+  "group": "故障排查",
+  "scene": "存储单元报无可用卷，作业停滞",
+  "components": "卷池、EMM、ltid",
+  "commands": "`available_media` 脚本跟踪；`bpmedia` 解冻/取消暂停；重启 ltid",
+  "source": "二（状态码96）；P.316-321",
+  "risk": "normal"
+ },
+ {
+  "id": "S25",
+  "title": "状态码 156/160（快照错误）",
+  "group": "故障排查",
+  "scene": "快照/云快照备份失败",
+  "components": "Snapshot Manager、vCenter、VSS",
+  "commands": "合并 VMware 快照链（>32 delta）；确认 Snapshot Manager 443 可达、介质服务器 /etc/hosts 加条目",
+  "source": "二（状态码156）； · · P.358-363、P.301、P.3483-3486",
+  "risk": "normal"
+ },
+ {
+  "id": "S26",
+  "title": "状态码 84/85（介质写入/读取错误）",
+  "group": "故障排查",
+  "scene": "磁带写入/读取 I/O 错误",
+  "components": "驱动器、介质、bptm/bpdm",
+  "commands": "`tpclean` 清洁；`bpmedia` 置 FROZEN；验证驱动器固定/可变模式",
+  "source": "二（状态码84/85）；P.274-286",
+  "risk": "normal"
+ },
+ {
+  "id": "S27",
+  "title": "状态码 99（NDMP 失败）",
+  "group": "故障排查",
+  "scene": "NDMP 策略路径未成功备份",
+  "components": "NDMP 主机、tpautoconf",
+  "commands": "`tpautoconf -verify ndmp_filer`/`tpautoconf -probe ndmp_host`；NetApp `ndmpd status`",
+  "source": "二（状态码99）；P.330-335",
+  "risk": "normal"
+ },
+ {
+  "id": "S28",
+  "title": "端口不通排查",
+  "group": "故障排查",
+  "scene": "客户端/介质服务器连不上主服务器",
+  "components": "PBX 1556、VNETD 13724、防火墙",
+  "commands": "`bptestbpcd`/`bptestnetconn`/`bpclntcmd`；`netstat/pfiles/lsof` 确认侦听（1556 须从客户端开到服务器）",
+  "source": "P.115、P.181",
+  "risk": "normal"
+ },
+ {
+  "id": "S29",
+  "title": "客户端获取主机证书失败",
+  "group": "故障排查",
+  "scene": "安装/升级后客户端无法通信",
+  "components": "CA、令牌、SERVER 首服务器",
+  "commands": "核对 `CA_CERTIFICATE_FINGERPRINT`；`AUTHORIZATION_TOKEN`（16 位大写）；离线证书部署",
+  "source": "P.686-693、P.668-684",
+  "risk": "normal"
+ },
+ {
+  "id": "S30",
+  "title": "目录库备份失败（状态码 144 / DR 口令）",
+  "group": "故障排查",
+  "scene": "NBU-Catalog 备份持续失败",
+  "components": "DR 包密码、目录库",
+  "commands": "为灾难恢复软件包设密码；若 144 则重置 passphrase",
+  "source": "P.1291、P.1534-1538",
+  "risk": "normal"
+ },
+ {
+  "id": "S31",
+  "title": "BMR 还原「主服务器未将客户端视为有效客户端 (rc=131/133/135)」",
+  "group": "故障排查",
+  "scene": "BMR 恢复报 rc 13x",
+  "components": "BMR、主/介质服务器 hosts、Web UI 客户端属性",
+  "commands": "主/介质服务器 hosts 加与还原配置「网络接口」一致的条目；勾选「允许客户端还原」；建议固定 IP",
+  "source": "P.790-798",
+  "risk": "normal"
+ },
+ {
+  "id": "S32",
+  "title": "BMR PXE 网络引导起不来",
+  "group": "故障排查",
+  "scene": "客户端无法从网络引导恢复",
+  "components": "DHCP、TFTP、PXE、引导服务器",
+  "commands": "确保同子网无其他 PXE/DHCP/BOOTP；跨 VLAN 配 DHCP 中继",
+  "source": "P.744-746、P.547",
+  "risk": "normal"
+ },
+ {
+  "id": "S33",
+  "title": "MSDP 池空间不足扩容",
+  "group": "存储与重删",
+  "scene": "磁盘池达低空间阈值",
+  "components": "MSDP、crcontrol、磁盘卷",
+  "commands": "`crcontrol --dsaddpartition /msdp/volN/data`；`crcontrol --dsstat 2 | grep Mount`；非 root 用户 `chown -R <user>:root`",
+  "source": "P.2139、P.62、P.2285-2296",
+  "risk": "normal"
+ },
+ {
+  "id": "S34",
+  "title": "AIR 自动映像复制失败",
+  "group": "存储与重删",
+  "scene": "跨域/跨云复制作业失败",
+  "components": "可信主服务器、SLP、MSDP 端口 10082/10102",
+  "commands": "核对可信主服务器与主机 ID 证书；SLP 含导入操作；开放 10082/10102/1556；跨云 LSU 用含云 LSU 名用户名格式",
+  "source": "P.136-144、P.1602-1623",
+  "risk": "normal"
+ },
+ {
+  "id": "S35",
+  "title": "重删率异常低",
+  "group": "存储与重删",
+  "scene": "MSDP 去重率远低于预期",
+  "components": "流处理程序、客户端去重、VMware 选项",
+  "commands": "Web UI「MSDP 重复数据删除率和压缩率」监控；确认 VMware 勾选「启用从 VM 备份恢复文件」；排查客户端去重回退",
+  "source": "P.49-52、P.647、P.155",
+  "risk": "normal"
+ },
+ {
+  "id": "S36",
+  "title": "指纹库（MSDP 目录库）损坏",
+  "group": "存储与重删",
+  "scene": "重删目录库损坏",
+  "components": "spad、卷影副本、cacontrol",
+  "commands": "spad 自动从卷影副本+事务日志恢复；手工 `cacontrol --catalog recover all`；建议先联系 KB 000047346",
+  "source": "P.902-904、P.954-980",
+  "risk": "normal"
+ },
+ {
+  "id": "S37",
+  "title": "Instant Access 挂载失败",
+  "group": "存储与重删",
+  "scene": "即时访问只读挂载失败",
+  "components": "spws/NGINX/NFS/SAMBA/VPFS、Flex WORM WINBIND",
+  "commands": "重启即时访问服务（日志 `Instant Access is not running`）；NFSv3 用 rsize/wsize=1048576",
+  "source": "P.3541-3555、P.2371-2392",
+  "risk": "normal"
+ },
+ {
+  "id": "S38",
+  "title": "磁盘池无法删除",
+  "group": "存储与重删",
+  "scene": "删除 MSDP 磁盘池报残留",
+  "components": "失效片段、SLP 复制作业",
+  "commands": "`nbdelete -allvolumes -force`；`nbstlutil stlilist -image_incomplete` + `nbstlutil cancel -backupid <id>`",
+  "source": "P.1767-1805",
+  "risk": "normal"
+ },
+ {
+  "id": "S39",
+  "title": "MSDP 存储服务器主机永久故障",
+  "group": "存储与重删",
+  "scene": "重删存储服务器宕机需重建",
+  "components": "新机（同字节顺序）、磁盘池、负载平衡服务器",
+  "commands": "删存储单元→磁盘池→存储服务器→各负载平衡服务器主机配置文件与引擎凭据→重配（KMS 配置须一致）",
+  "source": "P.1040-1092",
+  "risk": "normal"
+ },
+ {
+  "id": "S40",
+  "title": "启用 Encryption Crawler",
+  "group": "存储与重删",
+  "scene": "为 MSDP 数据启用静态加密转换",
+  "components": "contentrouter.cfg、crcontrol",
+  "commands": "`contentrouter.cfg` 的 `ServerOptions` 含 `encrypt` 并重启；`crcontrol --encconverton [num]`（默认宽松 level1，主动 `--encconvertlevel 2..4`）",
+  "source": "P.3160-3217",
+  "risk": "normal"
+ },
+ {
+  "id": "S41",
+  "title": "删除云存储服务器",
+  "group": "存储与重删",
+  "scene": "清理云存储配置",
+  "components": "映像、存储单元、磁盘池、`.pref` 文件",
+  "commands": "失效所有映像 → 删存储单元 → 删磁盘池 → 删存储服务器 → 删 `db/cloud` 下 `.pref` 文件【高风险：误删致配置文件孤立】",
+  "source": "P.2941-2952",
+  "risk": "high"
+ },
+ {
+  "id": "S42",
+  "title": "云存储加密与 KMS 配置",
+  "group": "存储与重删",
+  "scene": "为云存储启用 AES-256 CFB + KMS",
+  "components": "KMS、云存储服务器",
+  "commands": "加密选项配置后不可更改；保存 KMS 密钥名称记录；外部 KMS 8.2 及更早介质服务器不支持",
+  "source": "P.203-207、P.1742-1744",
+  "risk": "normal"
+ },
+ {
+  "id": "S43",
+  "title": "从 Amazon Glacier/Deep Archive 还原",
+  "group": "存储与重删",
+  "scene": "归档层恢复极慢",
+  "components": "S3 Glacier、暂存检索",
+  "commands": "两阶段还原（暂存→目标），检索保留期 ≥3 天；取消还原仍计费",
+  "source": "P.25、P.655-814",
+  "risk": "normal"
+ },
+ {
+  "id": "S44",
+  "title": "SAN Client 无法连接 FT 介质服务器",
+  "group": "网络与 SAN",
+  "scene": "SAN 传输备份失败回退 LAN",
+  "components": "nbftsrvr/nbfdrv64、FT HBA、SAN zone",
+  "commands": "`nbftsrv_config` 查状态；`nbftclnt` 启动；`vxlogview -p 51216`；`nbemmcmd -machinealias` 修正别名",
+  "source": "P.66-76",
+  "risk": "normal"
+ },
+ {
+  "id": "S45",
+  "title": "FT 介质服务器找不到 FT 设备",
+  "group": "网络与 SAN",
+  "scene": "HBA target 不可见",
+  "components": "HBA target 驱动、nbftsrv_config",
+  "commands": "确认 HBA 装 target 模式驱动；`nbftsrv_config` 重新配置；AIX/HP-UX 手工追加设备文件",
+  "source": "P.66-96",
+  "risk": "normal"
+ },
+ {
+  "id": "S46",
+  "title": "NDMP Accelerator 触发全量重备",
+  "group": "网络与 SAN",
+  "scene": "加速备份不再增量",
+  "components": "NDMP 主机 track log、ndmpagent 日志",
+  "commands": "确认 track log/BASE_DATE 未删；`vxlogview -i ndmpagent`；策略勾选「Use Accelerator」",
+  "source": "P.138-147、P.1222",
+  "risk": "normal"
+ },
+ {
+  "id": "S47",
+  "title": "NetApp cDOT 备份落到错误节点",
+  "group": "网络与 SAN",
+  "scene": "CAB/凭据异常",
+  "components": "cluster mgmt LIF、Vserver-aware 模式",
+  "commands": "用 cluster mgmt LIF 加凭据；检查 `DISABLE_NDMP_CDOT` touch file；核对 Vserver-aware/node-scoped",
+  "source": "P.155-184",
+  "risk": "normal"
+ },
+ {
+  "id": "S48",
+  "title": "DAR 单文件还原失败/提速无效",
+  "group": "网络与 SAN",
+  "scene": "NDMP 单文件还原慢",
+  "components": "ndmp.cfg、DAR、机械手",
+  "commands": "检查 `NDMP_DAR_DIRECTORY_DISABLED`；确认备份启用 DAR",
+  "source": "P.126、P.187-195",
+  "risk": "normal"
+ },
+ {
+  "id": "S49",
+  "title": "SAN Client 备份回退 LAN 致网络拥塞",
+  "group": "网络与 SAN",
+  "scene": "大数据量走 LAN 打满带宽",
+  "components": "FTMS、VLAN 主机名排序",
+  "commands": "`nbemmcmd -machinealias` 修正；FT 服务器在线且 zone 正常；偏好改「始终」强制 FT",
+  "source": "P.66-76",
+  "risk": "normal"
+ },
+ {
+  "id": "S50",
+  "title": "高级带宽限制避免占满链路",
+  "group": "网络与 SAN",
+  "scene": "备份占用业务带宽",
+  "components": "客户端、主机属性",
+  "commands": "IPv4 主机属性「带宽」；IPv6「带宽限制」；限制由客户端软件在写网络前强制执行",
+  "source": "P.51、P.156、P.1882-1894",
+  "risk": "normal"
+ },
+ {
+  "id": "S51",
+  "title": "多数据流 NAS 子作业超时",
+  "group": "网络与 SAN",
+  "scene": "多流备份父作业超时",
+  "components": "DYNAMIC_STREAMING 参数",
+  "commands": "`bpsetconfig` 调 `DYNAMIC_STREAMING_START_CHILD_BACKUP_JOBS_TIMEOUT`；`bpgetconfig` 查当前值",
+  "source": "P.75、P.2227",
+  "risk": "normal"
+ },
+ {
+  "id": "S52",
+  "title": "严禁 kill -9 nbfdrv64",
+  "group": "网络与 SAN",
+  "scene": "误操作停 FT 目标驱动",
+  "components": "nbfdrv64、nbftsrvr",
+  "commands": "正常 `nbftclnt -terminate`；`kill -9` 致不稳须重启客户端系统【高风险】",
+  "source": "P.1797-1799",
+  "risk": "high"
+ },
+ {
+  "id": "S53",
+  "title": "NDMP SSO 共享驱动器配置",
+  "group": "网络与 SAN",
+  "scene": "多 NDMP 主机共享磁带设备",
+  "components": "tpautoconf、NDMP 存储单元、机械手",
+  "commands": "`tpautoconf -verify`/`tpautoconf -probe`；每机械手仅由介质服务器或 NDMP 服务器之一控制",
+  "source": "P.39-87",
+  "risk": "normal"
+ },
+ {
+  "id": "S54",
+  "title": "CA 证书过期轮换",
+  "group": "安全合规",
+  "scene": "域内部署 CA 口令/密钥轮换",
+  "components": "nbcertcmd、DR 包",
+  "commands": "`nbcertcmd -rotatePassphrase`/`-rotatePassphraseKey`；维护窗口内执行；确认 DR 包已更新",
+  "source": "第 18 章",
+  "risk": "normal"
+ },
+ {
+  "id": "S55",
+  "title": "授权令牌重签",
+  "group": "安全合规",
+  "scene": "客户端令牌失效/丢失",
+  "components": "主服务器令牌、客户端",
+  "commands": "GUI 重新生成令牌；客户端 `nbcertcmd -getCertificate -token <new>`",
+  "source": "第 18 章",
+  "risk": "normal"
+ },
+ {
+  "id": "S56",
+  "title": "KMS 密钥丢失的不可逆风险",
+  "group": "安全合规",
+  "scene": "HMK/KPK 丢失致加密备份不可解密",
+  "components": "KMS_DATA/KMS_HMKF/KMS_KPKF、DR 包",
+  "commands": "密钥库文件必须离线备份并妥善保管 DR 包【高风险：不可逆】",
+  "source": "第 23 章",
+  "risk": "high"
+ },
+ {
+  "id": "S57",
+  "title": "外部 CA（ECA）对接",
+  "group": "安全合规",
+  "scene": "用企业 CA 替换 NetBackup CA",
+  "components": "ECA_CERT_PATH、ECA_TRUST_STORE_PATH、CRL",
+  "commands": "配 ECA 各项；`nbcertcmd -ecaHealthCheck`；`-updateCRLCache`；`configureWebServerCerts`",
+  "source": "第 20 章",
+  "risk": "normal"
+ },
+ {
+  "id": "S58",
+  "title": "RBAC 权限不足排查",
+  "group": "安全合规",
+  "scene": "用户登录后无功能/Unauthorized",
+  "components": "RBAC 角色、AD/LDAP/SAML",
+  "commands": "GUI「安全 > 访问控制」核查角色「对象+操作」权限；角色变更后须注销重登",
+  "source": "第 10 章",
+  "risk": "normal"
+ },
+ {
+  "id": "S59",
+  "title": "DTE 强制模式作业失败",
+  "group": "安全合规",
+  "scene": "全局 DTE Enforced 下作业失败",
+  "components": "nbseccmd、bpimage、介质服务器",
+  "commands": "`nbseccmd -getsecurityconfig -dteglobalmode`；`bpimage -update -image_dtemode`；临时降 Preferred On",
+  "source": "第 19 章",
+  "risk": "normal"
+ },
+ {
+  "id": "S60",
+  "title": "WORM 副本强制过期合规风险",
+  "group": "安全合规",
+  "scene": "误用命令破坏不可变副本",
+  "components": "bpexpdate、catdbutil、WORM",
+  "commands": "优先 `bpexpdate -extend_worm_locks` 延期；`catdbutil -worm disable` 或强制过期属【高风险】合规破坏",
+  "source": "第 30 章、P.3314-3332",
+  "risk": "high"
+ },
+ {
+  "id": "S61",
+  "title": "主机证书握手失败（时钟偏差）",
+  "group": "安全合规",
+  "scene": "组件间 SSL 握手失败",
+  "components": "nbcertcmd、CRL、指纹",
+  "commands": "`nbcertcmd -checkClockSkew`；核对指纹并批准映射；刷新 CRL 缓存",
+  "source": "第 1 章/第 18 章",
+  "risk": "normal"
+ },
+ {
+  "id": "S62",
+  "title": "多人授权（MPA）票单卡住",
+  "group": "安全合规",
+  "scene": "紧急操作被 MPA 阻塞",
+  "components": "nbseccmd、默认审批者",
+  "commands": "确认默认审批者在线；紧急 `nbseccmd -disableMPA`（事后恢复并审计）",
+  "source": "第 17 章",
+  "risk": "normal"
+ },
+ {
+  "id": "S63",
+  "title": "证书被吊销后清理 CRL 缓存",
+  "group": "安全合规",
+  "scene": "CRL 缓存过期显示旧吊销状态",
+  "components": "nbcertcmd、ECA CRL",
+  "commands": "`nbcertcmd -updateCRLCache`/`-cleanupCRLCache`；吊销主机证书属【高风险】需多人授权",
+  "source": "第 18 章/第 20 章",
+  "risk": "high"
+ },
+ {
+  "id": "S64",
+  "title": "主服务器 CA 重建（疑似泄露）",
+  "group": "安全合规",
+  "scene": "灾难性安全事件需重建 CA",
+  "components": "全域主机、nbcertcmd",
+  "commands": "维护窗口内通知所有主机 `nbcertcmd -getCACertificate` 重部署；先备份证书与密钥【高风险】【待确认：具体重建命令依版本】",
+  "source": "第 18 章/第 1 章",
+  "risk": "high"
+ },
+ {
+  "id": "S65",
+  "title": "VMware 传输模式选择与性能",
+  "group": "虚拟化保护",
+  "scene": "规划备份主机传输模式",
+  "components": "SAN/HotAdd/NBD/NBDSSL、VVol",
+  "commands": "默认 SAN→HotAdd→NBD→NBDSSL；VVol 不支持 SAN；生产用 SAN+NBDSSL",
+  "source": "P.85-88、P.313-314",
+  "risk": "normal"
+ },
+ {
+  "id": "S66",
+  "title": "VMware 即时恢复（IR）激活/提交/回退",
+  "group": "虚拟化保护",
+  "scene": "快速拉起 VM 后提交或放弃",
+  "components": "nbrestorevm、NBFSD（端口 7394）",
+  "commands": "`nbrestorevm -ir_activate`/`-ir_done`/`-ir_deactivate`；须开 NBFSD 与 NFS 服务",
+  "source": "P.236-252、P.317-330",
+  "risk": "normal"
+ },
+ {
+  "id": "S67",
+  "title": "VMware 排除磁盘与整机恢复限制",
+  "group": "虚拟化保护",
+  "scene": "备份配置排除引导盘",
+  "components": "VMware 选项卡、排除磁盘",
+  "commands": "排除引导盘后将无法整机恢复；支持基于自定义属性排除",
+  "source": "P.90-94",
+  "risk": "normal"
+ },
+ {
+  "id": "S68",
+  "title": "跨 vCenter 恢复 VM",
+  "group": "虚拟化保护",
+  "scene": "异地/异 vCenter 恢复",
+  "components": "nbrestorevm、rename_file",
+  "commands": "`nbrestorevm -vmw -C vm -vmserver alternate_vm_server -vmproxy proxy -R rename_file` 指定 Datastore/网络/VM 名",
+  "source": "P.246-248",
+  "risk": "normal"
+ },
+ {
+  "id": "S69",
+  "title": "Hyper-V/AHV/RHV 无代理架构与权限",
+  "group": "虚拟化保护",
+  "scene": "纳管虚拟化平台",
+  "components": "AHV 群集管理员凭据、Prism Central、访问主机",
+  "commands": "AHV 需「群集管理员」；RHV 用 `unlock_entity` 清残留快照；Hyper-V 需装客户端",
+  "source": "P.21、P.263-268、P.1071-1091",
+  "risk": "normal"
+ },
+ {
+  "id": "S70",
+  "title": "Hyper-V 不支持即时恢复",
+  "group": "虚拟化保护",
+  "scene": "规划 Hyper-V 恢复方式",
+  "components": "NetBackup for Hyper-V",
+  "commands": "仅支持原位置/异位置/暂存三种整机恢复，明确不支持即时恢复",
+  "source": "P.16、L459",
+  "risk": "normal"
+ },
+ {
+  "id": "S71",
+  "title": "Snapshot Manager 部署与凭据",
+  "group": "云与容器",
+  "scene": "搭建快照管理器保护云/阵列",
+  "components": "Snapshot Manager、云提供商权限、存储阵列插件",
+  "commands": "`flexsnap_configure install -i --token ...`；证书 `flexsnap_configure renew/verify/truststore/status`",
+  "source": "P.800-930、P.813-845",
+  "risk": "normal"
+ },
+ {
+  "id": "S72",
+  "title": "云快照备份失败（156/160）与 503 限流",
+  "group": "云与容器",
+  "scene": "云/快照作业失败或缓慢",
+  "components": "Snapshot Manager 443、S3 503 SlowDown",
+  "commands": "确认 443 可达+介质服务器 /etc/hosts；S3 配带宽限制/减读写缓冲区；Google Nearline 调小 `READ_BUFFER_SIZE`",
+  "source": "P.3483-3486、P.3616-3634",
+  "risk": "normal"
+ },
+ {
+  "id": "S73",
+  "title": "MongoDB oplog 增量与 6712/6713 错误",
+  "group": "数据库保护",
+  "scene": "MongoDB 增量备份失败",
+  "components": "oplog_location、副本集",
+  "commands": "扩大 oplog 或缩短增量周期；选隐藏节点备份避免冲击主节点",
+  "source": "P.37、P.36",
+  "risk": "normal"
+ },
+ {
+  "id": "S74",
+  "title": "Cassandra/Hadoop 群集一致性备份",
+  "group": "数据库保护",
+  "scene": "大数据平台一致性保护",
+  "components": "DSS、Cassandra、Hadoop NameNode、tpconfig 凭据",
+  "commands": "Cassandra 在 DSS 做脱离主机处理；Hadoop 须启快照目录（避免嵌套）、`tpconfig` 登记 NameNode 凭据",
+  "source": "P.6-7、P.11、P.49、P.523",
+  "risk": "normal"
+ },
+ {
+  "id": "S75",
+  "title": "Exchange 事务日志截断与 GRT 还原",
+  "group": "数据库保护",
+  "scene": "Exchange 备份后日志不截断/单项目还原失败",
+  "components": "Exchange DAG、GRT、NFS",
+  "commands": "确认「启用粒度恢复」、从完全备份还原、Exchange 操作帐户具「替换进程级令牌」；一致性检查失败阻止截断",
+  "source": "P.23、P.39-60",
+  "risk": "normal"
+ },
+ {
+  "id": "S76",
+  "title": "SharePoint/EV 灾难恢复顺序",
+  "group": "数据库保护",
+  "scene": "企业应用站点级恢复",
+  "components": "SharePoint 配置库、EV 目录数据库",
+  "commands": "先恢复 Windows 再恢复 SharePoint 场；EV 须先还原目录数据库再还原其余组件",
+  "source": "P.48、P.55、P.69、P.1036",
+  "risk": "normal"
+ },
+ {
+  "id": "S77",
+  "title": "关系型数据库集成要点（Oracle/MSSQL/DB2/MySQL）",
+  "group": "数据库保护",
+  "scene": "各类数据库代理备份配置",
+  "components": "libobk/orasbt.dll、sysadmin 帐户、LVM 快照",
+  "commands": "Oracle OIP；MSSQL 同帐户+sysadmin、`STOPAT` 时点恢复；DB2 `LOGARCHMETH1=VENDOR:/usr/openv/netbackup/bin/library`；MySQL/PG LVM 快照默认 500MB",
+  "source": "自测题 Q1-Q16；P.199、P.43-49、P.384、P.213",
+  "risk": "normal"
+ },
+ {
+  "id": "S78",
+  "title": "群集主服务器安装与证书部署",
+  "group": "高可用与容灾",
+  "scene": "搭建 WSFC/VCS 群集主服务器",
+  "components": "虚拟名称(≤15字符)、共享磁盘、群集节点",
+  "commands": "以虚拟名称安装到每节点；所有节点获取安全证书；配置为群集组后不改组名",
+  "source": "P.12-26、P.8-36",
+  "risk": "normal"
+ },
+ {
+  "id": "S79",
+  "title": "目录库同步复制到 DR 备用主服务器",
+  "group": "高可用与容灾",
+  "scene": "建立目录库异地同步复制",
+  "components": "同步复制、DR 备用主服务器、RAID",
+  "commands": "三层保护（联机目录库备份+同步复制+RAID）；同步复制不替代定期目录库备份；主备同 OS/同版本",
+  "source": "P.16-17、P.29-30",
+  "risk": "normal"
+ },
+ {
+  "id": "S80",
+  "title": "DR 域目录库恢复（完全/部分）",
+  "group": "高可用与容灾",
+  "scene": "灾难后恢复主服务器目录库",
+  "components": "bprecover、nbemmcmd、cat_export/import",
+  "commands": "先 `nbgetconfig`；完全 `bprecover`+`nbemmcmd` 停用不存在介质服务器；部分 `bprecover -wizard`→`nbdb_backup/restore`→`cat_export/-import`→`nbcatsync`；所有节点部署证书",
+  "source": "P.20-25、P.37-39",
+  "risk": "normal"
+ },
+ {
+  "id": "S81",
+  "title": "群集故障转移对作业的影响",
+  "group": "高可用与容灾",
+  "scene": "活动节点故障切换",
+  "components": "检查点重启、磁带重置（错误 213/219）",
+  "commands": "启用检查点重启可从上一检查点继续；还原作业须重新触发；故障转移后磁带需重置",
+  "source": "P.49-50",
+  "risk": "normal"
+ },
+ {
+  "id": "S82",
+  "title": "多站点单域 vs 跨域复制",
+  "group": "高可用与容灾",
+  "scene": "规划多站点容灾",
+  "components": "存储同步复制、AIR、FAILOVER_RESTORE_MEDIA_SERVER",
+  "commands": "单域同主服务器域+同步复制；跨域独立域仅磁带/BasicDisk，推荐 AIR",
+  "source": "P.30-34",
+  "risk": "normal"
+ },
+ {
+  "id": "S83",
+  "title": "群集多网络接口配置",
+  "group": "高可用与容灾",
+  "scene": "群集主服务器多 NIC 通信",
+  "components": "ANY_CLUSTER_INTERFACE、虚拟名称",
+  "commands": "Windows 注册表 DWORD=1；UNIX/Linux bp.conf `ANY_CLUSTER_INTERFACE = 1`；各附加接口加虚拟名+IP 资源",
+  "source": "P.53-55",
+  "risk": "normal"
+ },
+ {
+  "id": "S84",
+  "title": "WSFC 群集仲裁还原",
+  "group": "高可用与容灾",
+  "scene": "仲裁数据库损坏",
+  "components": "Cluster_Database_Force_Restore、系统状态/卷影复制组件",
+  "commands": "建注册表 `Cluster_Database_Force_Restore=YES` 后还原 Cluster_Database/Cluster_Quorum；带 AD 节点进目录服务还原模式",
+  "source": "P.16-17",
+  "risk": "normal"
+ }
+]

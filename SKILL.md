@@ -1,0 +1,124 @@
+---
+name: nbu-command-kit
+description: NetBackup 运维命令台。覆盖三类日常需求：①按意图查命令（语法、常用选项、示例、风险等级）；②按状态码查含义与排查步骤；③按运维场景反查该敲哪些命令，包括备份策略批量部署与改名。内置 177 条常用命令（含 21 条高危单列）、135 个状态码、84 个真实场景，全部离线检索、不连 NBU 服务器、不接收任何凭证。用于备份策略新增/复制改名、作业失败排查、介质与磁盘池管理、恢复演练、目录库维护等场景。关键词：NetBackup、NBU、命令速查、状态码、备份失败、bpplinfo、bpdbjobs、bperror、bpbackup、bprestore、nbdevquery、vmquery、策略生成、灾备。
+metadata:
+  agent_created: true
+  version: 2.0.0
+  author: YiClaw
+---
+
+# NBU Command Kit（NetBackup 命令台）
+
+一个离线可查的 NetBackup 运维命令台。**先查再动手**：任何 NBU 操作前，用本地数据确认命令语法、风险等级和执行位置，不凭记忆敲。
+
+核心原则：**命令语法来自 Veritas 官方 10.5 文档重写，风险分级来自运维视角；未实测的项必须标注，高危命令必须先讲后果。**
+
+## 1. 四类入口，按用户意图分流
+
+| 用户说 | 走哪条 | 工具 |
+|---|---|---|
+| "bpbackup 怎么用" "vmquery 有什么参数" | **查命令** | `nbu_lookup.py cmd <命令>` |
+| "状态码 58 什么意思" "作业 196 报错" | **查状态码** | `nbu_lookup.py code <码>` |
+| "重删池满了怎么办" "备份一直卡住" | **查场景** | `nbu_lookup.py scene <关键词>` |
+| "这批机器要加备份策略" | **生成部署命令** | `gen_deploy_commands.py` |
+
+拿不准用哪个就先全库搜：`nbu_lookup.py search <关键词>`。
+
+## 2. 查命令 / 查状态码 / 查场景
+
+```bash
+python3 scripts/nbu_lookup.py cmd bpbackup          # 单条命令完整信息
+python3 scripts/nbu_lookup.py code 58               # 状态码含义+排查步骤
+python3 scripts/nbu_lookup.py scene 重删             # 场景反查命令
+python3 scripts/nbu_lookup.py search 磁带            # 命令+状态码+场景一起搜
+python3 scripts/nbu_lookup.py risk                  # 21 条高危命令清单
+python3 scripts/nbu_lookup.py risk --medium         # 含 11 条中危
+python3 scripts/nbu_lookup.py group                 # 分组与数量概览
+python3 scripts/nbu_lookup.py group 存储             # 某分组下全部命令
+```
+
+数据在 `data/`：`commands.json`（177 条）、`status-codes.json`（135 条）、`scenarios.json`（84 条）。检索纯本地，不联网。
+
+### 输出可信度标注（必须向用户保留）
+
+- **来源 P.X**：对应 Veritas 官方《命令参考指南》/《状态码参考指南》页码，可回溯核对。
+- **【高】/【中】**：风险分级，见第 4 节。
+- 数据中标注"【待确认】"的选项/示例 = 官方未给出明确示例，属按 SYNOPSIS 构造，**交付时必须原样保留该标注**，不得当成已验证。
+
+## 3. 生成备份策略部署命令（原有能力，保留）
+
+零散备份需求 → 7 列清单 → 五段命令（hosts → 复制策略 → 改名 → 备份测试 → 核对）。
+
+```bash
+# 工单/邮件正文 → 7 列清单
+python3 scripts/parse_intake_text.py --text 需求.txt --out 清单.csv \
+  --detail 明细.csv --template <模板策略名> --old-client <旧客户端名>
+
+# 校验（有 ERROR 先修数据）
+python3 scripts/gen_deploy_commands.py --csv 清单.csv --check
+
+# 生成可粘贴命令
+python3 scripts/gen_deploy_commands.py --csv 清单.csv --out 部署命令.sh
+```
+
+**产物形态是硬约束**：纯命令行清单，不含变量、函数、`set -e`、循环判断——最终由运维逐条目视核对后粘贴。详见 [需求分解与命名规则](references/intake-and-naming.md) 与 [策略部署命令与陷阱](references/policy-deploy-pitfalls.md)。
+
+### 执行前必须核实的四件事
+
+| # | 事项 | 不核实的后果 |
+|---|---|---|
+| 1 | 模板策略的 policy type 与目标同类 | `-pt` 建后不可改，会建出跑不了备份的策略 |
+| 2 | 模板里客户端数量 | 多客户端时 `-rename` 只改一个，其余残留并被一起备份 |
+| 3 | 新客户端已在 NBU 注册且可通信 | hosts 只解决解析，客户端未装/未授权会直接失败 |
+| 4 | 每段命令的执行位置 | 策略类只在 master；hosts 需 master + 各 media 各一次 |
+
+## 4. 风险分级（这是本工具最重要的部分）
+
+命令库按运维后果分三级。**执行任何【高】命令前，必须先向用户说明不可逆后果并取得确认。**
+
+| 级别 | 含义 | 典型命令 |
+|---|---|---|
+| **【高】** | 删除数据/介质/数据库记录，或不可逆变更 | `vmdelete` `bpexpdate` `bpcatrm` `bpstudel` `nbdb_move` `bplabel` `cat_convert` `vlteject` |
+| **【中】** | 改配置或影响面较大，需停服务/影响后续作业 | `bpdbjobs`（写操作）`bpsetconfig` `nbsetconfig` `bpconfig` `nbstlutil` `tpunmount` `nbreplicate` |
+| **无标注** | 只读查询或常规操作 | `bppllist` `bpimagelist` `bpdbjobs`（只读）`bpps` `bpgetconfig` `nbdevquery` |
+
+完整清单：`python3 scripts/nbu_lookup.py risk --medium`。
+
+### 高危命令的共同特征
+
+- **改了记不回来**：`bpexpdate` 提前过期映像、`bpcatrm` 删目录库记录，删掉后只能靠已有备份恢复。
+- **动了介质库**：`vmdelete`/`vmchange` 直接改 EMM 卷记录，写错卷号会让整盘磁带变成"未知介质"。
+- **换了数据库位置**：`nbdb_move` 移动 NBDB 后若服务未正确重启，整个 NBU 起不来。
+
+## 5. 执行位置（NBU 最容易踩的坑）
+
+| 命令类别 | 在哪执行 |
+|---|---|
+| 策略类（`bppolicynew`/`bpplclients`/`bpplinfo`/`bpbackup`） | **仅 master server**，root |
+| 介质/设备类（`vm*`/`tp*`/`bpmedia`） | master 或对应 media server，视对象归属 |
+| hosts 写入 | master + **每台需要解析客户端名的 media 各一次** |
+| 客户端侧（`bpplclients` 之外的客户端命令） | 对应客户端本地 |
+
+**位置错的表现**：命令成功退出但对象没变（在错误服务器上操作了同名但不同的对象）。
+
+## 6. 输出与交付
+
+- 查命令/状态码：直接把结果贴进对话，保留 `来源 P.X` 与风险标注。
+- 生成策略命令：**命令块直接贴进对话**，不只给文件路径；同时列出需人工确认的风险项。
+- 涉及【高】命令时，先给"会发生什么 + 不可逆在哪 + 回滚方式"，再给命令。
+
+## 7. 诚实边界
+
+- 命令语法与选项出自 Veritas 官方 NetBackup 10.5《命令参考指南》/《状态码参考指南》重写，**未在真实 NBU 生产环境逐条实测**。
+- 标注【待确认】的项 = 官方未给示例，属推断构造；标注"未实测"的参数形态，执行前用 `man <命令>` 在目标版本核对。
+- 所有脚本测试均使用本地文件与 stub，**从未连接任何真实 NBU 服务器**、不接收也不存储任何凭证。
+- 数据里带页码是为了让用户能回溯官方原文，**不以本工具替代官方文档**：版本差异以 `man` 与官方手册为准。
+- 本工具只**查和生成命令**，不执行 NBU 操作、不修改生产 hosts、不承担执行结果。
+
+## 8. 配套资源
+
+- [需求分解与命名规则](references/intake-and-naming.md)：7 列清单、策略命名、段间一致性。
+- [策略部署命令与陷阱](references/policy-deploy-pitfalls.md)：五段命令语法、真实踩坑记录、未实测项清单。
+- `data/commands.json` / `data/status-codes.json` / `data/scenarios.json`：结构化命令库，可直接程序化检索。
+- `assets/intake-template.csv`：7 列清单样例（已脱敏）。
+- `examples/deploy-sample.sh`：五段命令产物样例。
