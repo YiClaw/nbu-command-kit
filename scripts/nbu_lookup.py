@@ -193,26 +193,33 @@ def list_groups():
 
 
 def show_stats():
-    """收录完整度统计——让 README 里的数字可被一条命令自证。"""
+    """收录来源与完整度统计——让 README 里的数字可被一条命令自证。"""
     cmds = load('commands')
     codes = load('status-codes')
     scenes = load('scenarios')
-    lv = {'full': 0, 'partial': 0, 'index': 0}
-    for c in cmds:
-        lv[_semantic(c)[3]] += 1
-    return '\n'.join([
-        '命令库收录完整度',
-        f"  完整（真实语法 + 选项或示例）: {lv['full']} 条",
-        f"  部分（仅有语法，或仅有选项/示例）: {lv['partial']} 条",
-        f"  索引（名称/分组/风险/页码，无语法示例）: {lv['index']} 条",
-        f"  合计: {len(cmds)} 条",
+    man = [c for c in cmds if c.get('source_kind') == 'manual']
+    other = [c for c in cmds if c.get('source_kind') != 'manual']
+    with_ex = [c for c in man if (c.get('example') or '').strip()]
+    with_opt = [c for c in man if (c.get('options') or '').strip()]
+    lines = [
+        f'命令库收录情况（共 {len(cmds)} 条）',
+        f'  官方手册抽取（《NetBackup 10.5 命令参考指南》）：{len(man)} 条',
+        f'    含官方「大纲」语法：{len(man)} 条',
+        f'    含官方选项说明：  {len(with_opt)} 条',
+        f'    含官方示例：      {len(with_ex)} 条',
+        f'  手册未收录（仅名称/分组/风险/页码）：{len(other)} 条',
+    ]
+    if other:
+        lines.append('    ' + ' '.join(c['name'] for c in other))
+    lines += [
         '',
-        f"状态码: {len(codes)} 条    场景: {len(scenes)} 条",
+        f'状态码: {len(codes)} 条    场景: {len(scenes)} 条',
         f"高危命令: {sum(1 for c in cmds if c['risk'] == 'high')} 条"
         f"    高危状态码: {sum(1 for c in codes if c['risk'] == 'high')} 条",
         '',
-        '索引条目只保证命令名、分组、风险级别与官方页码准确；语法与示例按页码查官方手册。',
-    ])
+        '语法/选项/示例均取自官方手册，未改写；页码为原文印刷页，可按页回溯。',
+    ]
+    return '\n'.join(lines)
 
 
 def usage():

@@ -5,7 +5,7 @@
 ![Version](https://img.shields.io/badge/version-2.0.0-orange.svg)
 ![Dependencies](https://img.shields.io/badge/deps-none%20beyond%20stdlib-brightgreen.svg)
 
-> 一个离线可查的 NetBackup 运维命令台：**177 条命令（55 条含完整语法与示例，其余为部分或仅索引）、135 个状态码、84 个真实运维场景**，全部本地检索——不连 NBU 服务器、不需要任何凭证。
+> 一个离线可查的 NetBackup 运维命令台：**177 条命令，其中 163 条抽取自 Veritas 官方《NetBackup 10.5 命令参考指南》（含官方大纲语法、选项说明、86 条官方示例与原文页码）**，另有 135 个状态码、84 个真实运维场景。全部本地检索——不连 NBU 服务器、不需要任何凭证。
 
 ## 它解决什么问题
 
@@ -29,25 +29,26 @@ NetBackup 的命令手册有 1000 多页。实际问题往往只有三种：
 
 这是本工具与"官方文档搬运"的区别所在：**官方文档告诉你命令有什么参数，运维视角告诉你哪条敲错了回不来。**
 
-## 收录完整度：哪些能直接用，哪些只是索引
+## 数据来源：163 条抽取自官方手册
 
-177 条命令不是每条的详略都一样，这里如实分层——**索引条目不会冒充完整条目**，查到时输出会显式写「收录程度: 索引条目」：
+命令条目不是手写的，是从 Veritas 官方《NetBackup 10.5 命令参考指南》（中文版，2024-10-10）抽取后结构化的——**语法、选项说明、示例都是原文，不做改写**：
 
-| 档位 | 条数 | 能查到什么 |
+| 来源 | 条数 | 能查到什么 |
 |---|---|---|
-| 完整 | 55 | 真实语法 + 常用选项/示例 + 官方页码 |
-| 部分 | 35 | 有官方 SYNOPSIS 语法，选项与示例未收录 |
-| 索引 | 87 | 仅命令名、分组、风险级别、官方页码 |
+| 官方手册抽取 | 163 | 官方「大纲」语法 163 条 · 选项说明 153 条 · 官方示例 86 条 · 原文印刷页码 |
+| 手册未收录 | 14 | 仅命令名、分组、风险级别、页码 |
 
 ```bash
-python3 scripts/nbu_lookup.py stats     # 打印上面这张分层的实时统计
+python3 scripts/nbu_lookup.py stats     # 上面这组数字的实时统计，可自查
 ```
 
-完整条目集中在日常真会敲的命令：`bpbackup` `bprestore` `bpexpdate` `bplist` `bppllist` `bpplinfo` `nbdevquery` `nbstlutil` `vmquery` `vmdelete` `tpconfig` `nbdelete` 等。索引条目多为低频工具或守护进程（`vnetd` `nbemm` `nbrb` 之类），需要时按页码查官方手册。
+**手册未收录的 14 条**：`nbdb_backup` `nbdb_restore` `nbdb_unload` `nbdb_move` `nbdb_admin` `nbdb_ping` `nbdbms_start_server` `create_nbdb`（NBDB 工具）、`cat_export` `cat_import` `cat_convert`（目录库工具）、`vwcp_manage` `resilient_clients` `nbdeployutil`。这些命令在另外的文档里（NBDB 工具指南、Catalog 工具指南），本工具只保留名称与页码，查询时会显式标注「收录程度: 索引条目」，不会编造语法。
 
-**策略增删改这几条恰好不在完整档**（`bppolicynew` 仅索引、`bpplclients`/`bppldelete` 仅部分语法）——它们的手写语法、执行位置与真实踩坑单独写在 [`references/policy-deploy.md`](references/policy-deploy.md)，做策略部署时走那份文档，不要指望 `cmd bppolicynew` 能给出 `-sameas` 用法。
+**页码是原文印刷页**（如 `bppolicynew` → P.344，与该 PDF 的页序一致），可直接翻页核对。
 
-**风险分级与页码在全部 177 条上都是准确的**——索引条目只是缺语法和示例，不是没核对过。
+抽取过程可复跑、可审计：手册 → Markdown（保留页标记）→ `tools/extract_commands_from_manual.py` → `data/commands.json`。复跑结果与当前入库数据逐字段一致，换用新版手册即可重生成。
+
+策略增删改在命令库里能查到官方大纲，但**执行位置、段间一致性、真实踩坑**在 [`references/policy-deploy.md`](references/policy-deploy.md)——做策略部署时两份一起看。
 
 ## 安装
 
@@ -144,7 +145,7 @@ python3 scripts/gen_deploy_commands.py --csv 清单.csv --out 部署命令.sh
 
 | 数据 | 条数 | 分组 |
 |---|---|---|
-| 命令 | 177（完整 55 / 部分 35 / 索引 87） | 14 组：备份恢复、策略调度、存储磁盘池、介质磁带、设备机器人、日志排错、安全加密、云对象存储、数据库代理、群集高可用、通用管理、目录库、Vault、BMR |
+| 命令 | 177（官方手册抽取 163 / 未收录 14） | 14 组：备份恢复、策略调度、存储磁盘池、介质磁带、设备机器人、日志排错、安全加密、云对象存储、数据库代理、群集高可用、通用管理、目录库、Vault、BMR |
 | 状态码 | 135 | 12 组：网络通信、文件 I/O、介质设备、目录库、调度作业、权限证书、快照云插件、NDMP 等 |
 | 场景 | 84 | 10 组：日常备份恢复、安装升级、故障排查、存储重删、网络 SAN、安全合规、虚拟化、云容器、数据库保护、高可用容灾 |
 
@@ -165,7 +166,8 @@ python3 scripts/gen_deploy_commands.py --csv 清单.csv --out 部署命令.sh
 ## 测试说明（诚实边界）
 
 - 检索工具已做**真实本地测试**：命令/状态码/场景/搜索/风险/分组/统计七种查询全部返回预期结果；不存在的命令返回 1、无参数返回 2；修掉了「查 58 连带返回 158」的子串误匹配。
-- **收录完整度自查**：`nbu_lookup.py stats` 输出完整 55 / 部分 35 / 索引 87，与本文件声明一致；索引条目查询时显式标注「收录程度: 索引条目」，占位符「【待确认】」不再当作语法输出。
+- **数据来源自查**：`nbu_lookup.py stats` 输出「官方手册抽取 163 条（含示例 86、含选项说明 153）+ 手册未收录 14 条」，与本文件声明一致；手册未收录条目查询时显式标注「收录程度: 索引条目」，占位符「【待确认】」不再当作语法输出。
+- **抽取一致性**：163 条语法均由官方 PDF 的「大纲」段程序化抽取（含多形态 synopsis 的分隔、跨行合并、页眉页码与平台路径说明剥离），未人工改写语句；抽查 `bppolicynew`（P.344）、`bplabel`（P.204）、`bpimport`（P.186）与原文逐字一致。
 - 策略生成器沿用已验证测试：样例清单校验通过并生成 37 行五段命令；工单正文解析出 7 列清单 + 明细 CSV；缺 IP 的输入被正确拦截。
 - **无一条命令在真实 NBU 生产环境执行过**。所有测试使用本地 JSON 与 stub，从未连接真实服务器。
 - 命令语法与页码出自 Veritas 官方 NetBackup 10.5《命令参考指南》/《状态码参考指南》重写；官方未给示例的条目按 SYNOPSIS 构造并标注，执行前用 `man <命令>` 在目标版本核对。
@@ -179,7 +181,7 @@ nbu-command-kit/
 ├── README.md                         # 本说明
 ├── LICENSE                           # MIT
 ├── data/
-│   ├── commands.json                 # 177 条命令（名称/分组/风险/页码；55 条含语法示例）
+│   ├── commands.json                 # 177 条命令（163 条含官方大纲；86 条含官方示例）
 │   ├── status-codes.json             # 135 个状态码（含义/原因/排查步骤）
 │   └── scenarios.json                # 84 个运维场景（组件/命令/来源）
 ├── scripts/
@@ -188,6 +190,8 @@ nbu-command-kit/
 │   └── parse_intake_text.py          # 工单正文 → 7 列清单
 ├── references/
 │   └── policy-deploy.md              # 策略批量部署手册（清单/命名/五段命令/踩坑）
+├── tools/
+│   └── extract_commands_from_manual.py   # 官方手册 → 命令库字段（可复跑）
 ├── assets/intake-template.csv        # 7 列清单样例（已脱敏）
 └── examples/deploy-sample.sh         # 五段命令产物样例
 ```

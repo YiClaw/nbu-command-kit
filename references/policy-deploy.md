@@ -2,7 +2,9 @@
 
 配套 `scripts/parse_intake_text.py` + `scripts/gen_deploy_commands.py` 的行为约定。
 
-可信度标注：**Verified** = Veritas 官方 Commands Reference 明确有此形式；**Likely** = 按官方语义推断，本环境未实测；**未实测** = 语法出自文档但本环境版本没跑过。
+命令的官方大纲（含 `-sameas` / `-renameto` / `-rename` 三种形态）已收进 `data/commands.json`，可用 `nbu_lookup.py cmd bppolicynew` 直接查（来源 P.344）；本文档补的是**命令库里没有的那部分**：执行位置、(2)(3)(4) 之间的依赖顺序、段间一致性、真实踩坑与未实测项。
+
+可信度标注：**Verified** = Veritas 官方命令参考指南明确有此形式；**Likely** = 按官方语义推断，本环境未实测；**未实测** = 语法出自文档但本环境版本没跑过。
 
 ## 一、清单：7 列，顺序不可改
 

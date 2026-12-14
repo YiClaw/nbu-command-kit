@@ -5,10 +5,13 @@
   "purpose": "将文件备份到 NetBackup 服务器",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpbackup [-p policy] [-s schedule] [-f file_list | -w] [paths]",
-  "options": "`-f` 指定备份文件列表；`-w` 等待作业完成；`-p`/`-s` 指定策略/日程表。",
-  "example": "`bpbackup -f backup_list`（对 backup_list 中列出的文件启动用户备份）",
-  "source_page": "P.1-150"
+  "syntax": "bpbackup -f listfile | filenames [-p policy] [-s schedule] [-S master_server...] [-t policy_type] [-L progress_log [-en]] [-w [hh:mm:ss]] [-k \"keyword_phrase\"] [-utf8] ｜ bpbackup -i [-p policy] [-h hostname {[-instance instance_name [-database database_name]]] | [-database_unique_name name -database_id id]} [-s schedule] [-S master_server...] [-t policy_type] [-L progress_log [-en]] [-w [hh:mm:ss]] [-k \"keyword_phrase\"] [-utf8] ｜ bpbackup -dssu DSSUname [-S master_server]",
+  "options": "-dssu DSSUname NetBackup 立即运行与磁盘分段作业存储单元关联的日程表；-f listfile 指定一个文件 (listfile)，其中包含要备份的文件的列表；-h hostname 命名要运行备份的客户端主机；-i 启动即时手动备份；-instance instance_name [-database database_name] 指定要备份的 Oracle 或 SQL Server 实例的名称；-k keyword_phrase 指定一个关键字短语，NetBackup会将其与此备份操作所创建的映像相关联；…（余 7 项见原文）",
+  "example": "bpbackup -f backup_list；bpbackup -k \"Backup My Home Directory 01/01/01\"",
+  "source_kind": "manual",
+  "source_page": "P.55",
+  "forms": 3,
+  "option_tokens": "-dssu -f -h -i -instance -k -L -p -s -S -t -utf8 -w"
  },
  {
   "name": "bparchive",
@@ -16,10 +19,13 @@
   "purpose": "将文件存档到 NetBackup 服务器",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bparchive [options] paths",
-  "options": "`-f` 文件列表；`-w` 等待完成。",
-  "example": "【待确认】官方未提供独立示例，依 SYNOPSIS 构造。",
-  "source_page": "P.1-150"
+  "syntax": "bparchive [-p policy] [-s schedule][-L progress_log [-en]] [-S master_server [,master_server,...]] [-t policy_type] [-w [hh:mm:ss]] [-k \"keyword_phrase\"] [-utf8] -f listfile | filenames",
+  "options": "-f listfile 指定文件(listfile)，其中包含要存档的文件的列表；-k keyword_phrase 指定一个关键字短语，NetBackup会将其与此存档操作所创建的映像相关联；-L progress_log [-en] 指定要在其中写入进度信息的现有文件的名称；-p policy 命名用于用户存档的策略；-S master_server 在 UNIX 系统上，此选项指定 NetBackup 主服务器的名称；-s schedule 命名用于用户存档的日程表；…（余 3 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.50",
+  "forms": 1,
+  "option_tokens": "-f -k -L -p -S -s -t -utf8 -w"
  },
  {
   "name": "bprestore",
@@ -27,10 +33,13 @@
   "purpose": "从 NetBackup 服务器还原文件",
   "group": "备份与恢复",
   "risk": "medium",
-  "syntax": "bprestore [-s mm/dd/yyyy HH:MM:SS] [-e ...] [-f file_list] [paths]",
-  "options": "`-s/-e` 起止时间；`-f` 还原列表；`-C` 客户端；`-t` 策略类型。",
-  "example": "`bprestore -s 04/01/2010 06:00:00 -e 04/10/2010 18:00:00`；`bprestore -f restore_list`",
-  "source_page": "P.301-450"
+  "syntax": "bprestore [-A | -B | -rb] [-K] [-l | -H | -y] [-r] [-T] [-L progress_log [-en]] [-R rename_file] [-C client] [-D client] [-S master_server] [-disk_media_server media_server][-t policy_type] [-p policy] [-k \"keyword_phrase\"] [-cm] [-drs] [-md] [-dd] [-td temp_dir] [-s date] [-e date] {-F file_options] [-spsredir_server hostname] [-spscurver] [-spsignorelock] [-spspreserveiis] [-spsrestoresecurity] [-spsverkeep [0 | 1 | 2]] [-vhd_fn VHD_filename] [-vhd_type 0 | 1] [-vhd_dsize VHD_disk_size] [-vhd_dof 0 | 1] -BR portal_name | teamsite_name | Exchange_2010_redirected_path] [-copy copy_number] [-gr…",
+  "options": "-A | -B | -rb 指定数据将从存档 (-A)、备份 (-B) 还是快照回滚 (-rb) 还原；-BR portal_name | teamsite_name | Exchange_2010_redirected_path 指定门户名称、工作组站点名称或 Exchange 2010 重定向路径名称，选定的 门户…；-C client 指定客户端名称，以查找用于从中还原文件的备份或存档；-cm 使还原操作能够遍历日志文件并回滚所有未完成的事务；-copy copy_number 指定要用于还原的副本号；-D client 指定目标客户端；…（余 26 项见原文）",
+  "example": "bprestore -s 04/01/2010 06:00:00 -e 04/10/2010 18:00:00 /usr/user1/file1；bprestore -s 04/01/2010 06:00:00 -e 04/10/2010 18:00:00 C:user1file1",
+  "source_kind": "manual",
+  "source_page": "P.361",
+  "forms": 1,
+  "option_tokens": "-A -BR -C -cm -copy -D -drs -f -f -F -J -K -k -L -l -M -md -p -r -R -s -S -spscurver -spsignorelock -spspreserveiis -spsrestoresecurity -spsverkeep -t -T -l -td -w"
  },
  {
   "name": "bpduplicate",
@@ -38,10 +47,13 @@
   "purpose": "创建备份副本",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpduplicate [options]",
-  "options": "【待确认】官方未提供独立示例（含 -dstunit/-dp 等目标存储选项）。",
-  "example": "【待确认】依 SYNOPSIS 构造。",
-  "source_page": "P.1-150"
+  "syntax": "bpduplicate -npc new_primary_copy -backupid backup_id [-local] [-client name] ｜ bpduplicate [-number_copies number] [-dstunit destination_storage_unit_label[,copy2,...]] [-dp destination_volume_pool_name[,copy2,...] [-p | -pb | -PD | -PM] [-Bidfile file_name] [-v] [-local] [-client name] [-st sched_type] [-sl sched_label] [-L output_file [-en]] [-shost source_host] [-policy name] [-s date] [-e date] [-pt policy_type] [-hoursago hours] [[-cn copy_number] | [-primary]] [-dcn copy_number_1[copy_number_2,...,copy_number_n]] [-M master_server] [-altreadhost hostname] [-backupid backup_id] [-id medi…",
+  "options": "-altreadhost hostname 指定将从中读取介质的备用主机；-backupid backup_id 指定要复制的单个备份的备份ID，或者指定要更改其主副本的单个备份的备份 ID；-Bidfile file_name file_name 用于指定一个文件，该文件包含要复制的备份 ID 的列表；-client name 指定以下客户端的名称：该客户端生成原始副本，本身还用作搜索条件来查找 要复制的备份；-cn copy_number | -primary 确定要复制的副本号；-primary 表示搜索或复制主副本；…（余 24 项见原文）",
+  "example": "bpduplicate -PM -cn 1 -policy stdpol -s 07/01/13 -e 08/01/13；bpduplicate -dstunit unit1 -Bidfile /tmp/bidfile",
+  "source_kind": "manual",
+  "source_page": "P.119",
+  "forms": 2,
+  "option_tokens": "-altreadhost -backupid -Bidfile -client -cn -primary -dcn -dp -dstunit -e -hoursago -id -L -local -M -mpx -npc -owner -p -pb -PD -PM -policy -priority -pt -rl -shost -sl -st -v"
  },
  {
   "name": "bpimport",
@@ -49,10 +61,13 @@
   "purpose": "导入已失效或来自另一 NetBackup 服务器的备份",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpimport [options]",
-  "options": "【待确认】官方未提供独立示例。",
-  "example": "【待确认】依 SYNOPSIS 构造。",
-  "source_page": "P.151-300"
+  "syntax": "bpimport -create_db_info -id media_id or path | -stype server_type [-dp disk_pool_name [-dv disk_volume]] [-server name] [-L output_file [-en]] [-local] [-nh ndmp_host [-mst media_subtype]] ｜ bpimport -drfile -id media_id or path | -stype server_type [-dp disk_pool_name [-dv disk_volume]] -drfile_dest dir_name_on_master [-client name] [-server name] [-L output_file [-en]] [-priority number] ｜ bpimport [-l] [-p] [-pb] [-PD] [-PM] [-v] [-local] [-client name] [-M master_server] [-Bidfile file_name] [-st sched_type] [-sl sched_label] [-L output_file [-en]] [-policy name] [-s startdate] [-e enddat…",
+  "options": "-backupid backup_id 指定要导入的单个备份的备份 ID；-Bidfile file_name file_name 指定一个文件，该文件包含要导入的备份 ID 的列表；-client name 对其执行备份的客户端的主机名；-cn copy_number 指定要导入的备份的源副本号；-dp disk_pool_name [-dv disk_volume] 仅导入指定磁盘池上的映像；-e enddate, -s startdate 为要导入的所有备份指定开始和结束日期范围；…（余 19 项见原文）",
+  "example": "bpimport -PM -s 11/01/2012 -e 11/10/2012",
+  "source_kind": "manual",
+  "source_page": "P.186",
+  "forms": 3,
+  "option_tokens": "-backupid -Bidfile -client -cn -dp -e -s -hoursago -id -L -l -local -M -p -pb -PD -PM -policy -priority -pt -server -sl -st -stype -v"
  },
  {
   "name": "bpexpdate",
@@ -60,10 +75,13 @@
   "purpose": "更改映像/介质截止日期",
   "group": "备份与恢复",
   "risk": "high",
-  "syntax": "`bpexpdate -m media_id -d 0` / `bpexpdate -backupid id -d date -copy n`",
-  "options": "`-m` 介质 ID；`-backupid` 备份 ID；`-d` 截止日期（0=立即）；`-copy` 副本号；`-force` 跳过确认。",
-  "example": "`bpexpdate -m BU0002 -d 0`（删除介质 BU0002 并使其映像失效）；`bpexpdate -backupid eel_0904219764 -d 12/20/2012 08:00:00 -copy 2`",
-  "source_page": "P.1-150"
+  "syntax": "bpexpdate -m media_id -d date | 0 | infinity [-host name] [-force] [-nodelete] [-notimmediate] [-force_not_complete] [-M master_server,...] ｜ bpexpdate -deassignempty [-m media_id] [-force] [-M master_server,...] ｜ bpexpdate -Bidfile filename | -backupid backup_id -d date | 0 | infinity [-client name] [-copy number] [-copy number -try_expire_worm_copy] [-force] [-nodelete] [-nodelete -try_expire_worm_copy] [-notimmediate] [-force_not_complete] [-do_not_follow_dependee] [-M master_server,...] [-extend_worm_locks] [-refresh_worm_locks]",
+  "options": "-bybackuptime 指定截止日期设置为备份创建日期与用于备份的保留级别值之和；-client name 指定 -backupid 和 -recalculate 操作中使用的客户端名称；-copy number 使指定的副本号失效或更改其截止日期；-recalculate 选项一起使用时才有效；-d date 指定截止日期和时间；-deassignempty 在目录库中搜索不再包含有效备份的可移动介质；…（余 10 项见原文）",
+  "example": "bpexpdate -m BU0002 -d 0；bpexpdate -backupid eel_0904219764 -d 12/20/2012 08:00:00 -copy 2",
+  "source_kind": "manual",
+  "source_page": "P.136",
+  "forms": 6,
+  "option_tokens": "-bybackuptime -client -copy -recalculate -d -deassignempty -dp -force -host -m -M -nodelete -notimmediate -policy -ret -sched"
  },
  {
   "name": "bpimage",
@@ -71,10 +89,13 @@
   "purpose": "对数据库中映像执行各种功能",
   "group": "备份与恢复",
   "risk": "high",
-  "syntax": "bpimage [-cleanup | -deletecopy | -testlock n -backupid id]",
-  "options": "`-testlock` 测试锁；`-deletecopy` 删除副本；`-cleanup` 清理目录库。",
-  "example": "bpimage -testlock 1 -backupid abc123.server.domain.com_1416316372",
-  "source_page": "P.151-300"
+  "syntax": "bpimage -[de]compress [-allclients | -client name] [-M master_server,...][-update_compression] ｜ bpimage -npc copy_number -backupid backupid [-client name] [-M master_server,...] ｜ bpimage -newserver newserver_name [-oldserver oldserver_name] [-id id | -newdiskpool new_diskpool -olddiskpool old_diskpool] [-M master_server,...]",
+  "options": "-allclients 选择已经在系统上备份的所有 NetBackup 客户端；-backupid backup_id 指定用于查找适用映像的备份 ID；-cleanup 将删除失效映像，压缩那些预定要压缩的映像，并从指定的映像中删除 TIR 信 息；-client name 指定用于查找要执行指定功能的备份或存档的客户端名称；-d date 指定列表的开始和结束日期范围；-deletecopy copy_number 删除由副本号和 backup_id 指定的映像；…（余 18 项见原文）",
+  "example": "bpimage -testlock 1 -backupid abc123.server.domain.com_1416316372 Backupid abc123.server.domain.com_1416316372 copy 1 is not locked",
+  "source_kind": "manual",
+  "source_page": "P.162",
+  "forms": 11,
+  "option_tokens": "-allclients -backupid -cleanup -client -d -deletecopy -filesysonly -gendrreport -id -keyword -M -newdiskpool -newserver -notimmediate -npc -numfiles -objdesc -policy -prunetir -rfile -t -testlock -update -wff"
  },
  {
   "name": "bpimagelist",
@@ -82,10 +103,13 @@
   "purpose": "生成映像/可移动介质状态报告",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpimagelist [options]",
-  "options": "【待确认】依 SYNOPSIS 构造。",
-  "example": "【待确认】。",
-  "source_page": "P.151-300"
+  "syntax": "bpimagelist [-media] [-l | -L | -U | -idonly] [-tape] [-d date] [-e date] [-hoursago hours] [-keyword \"keyword phrase\"] [-client client_name] [-server server_name] [-backupid backup_id | -image_dtemode Off|On] [-option INCLUDE_PRE_IMPORT | INCLUDE_TIR | LIST_COMPLETE_COPIES | LIST_OLD_TO_NEW | ONLY_PRE_IMPORT | ONLY_TIR | INCLUDE_DELETE_PENDING] [-policy policy_name] [-pt policy_type] [-rl retention_level] [-sl sched_label] [-st sched_type] [-class_id class_guid] [-stl_complete] [-stl_incomplete] [-stl_name storage_lifecycle_name] [-M master_server,...] [-inter-domain] [-v] [-oracle_copilot_ir…",
+  "options": "-backupid backup_id 指定用于查找适用映像的备份 ID（仅适用于映像列表）；-changelog 对映像更改日志中的记录进行报告；-client client_name 指定用于查找要列出的备份或存档的客户端名称；-d mm/dd/yy hh:mm:ss, -e mm/dd/yy hh:mm:ss 指定列表的开始和结束日期范围；-hoursago hours 包括在指定的小时数之前所写入的映像；-idonly 生成简化的列表；…（余 17 项见原文）",
+  "example": "bpimagelist -media -d 01/05/2012 18:00:46 -e 01/06/2012 23:59:59；bpimagelist -U -stl_incomplete -idonly",
+  "source_kind": "manual",
+  "source_page": "P.167",
+  "forms": 2,
+  "option_tokens": "-backupid -changelog -client -d -hoursago -idonly -inter-domain -json -keyword -L -l -M -media -option -policy -pt -rl -server -sl -st -tape -U -v"
  },
  {
   "name": "bpimmedia",
@@ -93,10 +117,13 @@
   "purpose": "显示介质上 NetBackup 映像信息",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpimmedia -L [-policy name | -client name -d date -t type]",
-  "options": "`-L` 长格式；`-policy`；`-client`；`-d` 日期；`-t` 类型。",
-  "example": "`bpimmedia -L -policy c_NDMP`；`bpimmedia -L -client gava -d 2/7/2012 -t UBAK`",
-  "source_page": "P.151-300"
+  "syntax": "bpimmedia [-disk_stu storage_unit_label | [-dt disk_type | -stype server_type [-dp disk_pool_name [-dv disk_volume]] [-legacy [-include_worm_details]]]] [-l | -L] [-disk | -tape] [-policy policy_name] [-client client_name] [-d date time] [-e date time] [-mediaid media_id | path_name] [-mtype image_type] [-option option_name] [-rl retlevel] [-sl sched_label] [-t sched_type] [-M master_server...] [-verbose] ｜ bpimmedia -spanpools [-cn copy_number] [-mediaid media_id] [-U]",
+  "options": "-cn copy_number 备份 ID 的副本号（1 或 2）；-d date time, -e date time 指定列表的开始和结束日期范围；-dp disk_pool_name 仅显示指定磁盘池上的映像；-dt disk_type 指定磁盘存储器的类型；-dv disk_volume 仅显示位于指定磁盘卷上的映像；-L 列表类型为长列表；…（余 15 项见原文）",
+  "example": "bpimmedia -L -policy c_NDMP；bpimmedia -L -client gava -d 2/7/2012 -t UBAK",
+  "source_kind": "manual",
+  "source_page": "P.176",
+  "forms": 2,
+  "option_tokens": "-cn -d -dp -dt -dv -L -l -legacy -M -mediaid -spanpools -mtype -option -policy -rl -sl -stype -t -tape -U -verbose"
  },
  {
   "name": "bpflist",
@@ -104,10 +131,13 @@
   "purpose": "列出服务器上已备份和存档的文件",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpflist [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpflist [-l | -L | -U ] [-v] [-M master_server,...] [-d mm/dd/yyyy hh:mm:ss] [-e mm/dd/yyyy hh:mm:ss] [-ut unixtime] [-bt unixtime] [-st sched_type] [-policy policy_name] [-client client_name] [-keyword keyword_phrase] [-pattern fullpath] [-pt policy_type] [-user name] [-group name] [-raw mode] [-backupid name] [-psep path_separator_character] [-malgo match_algorithm] [-rl recursion_level] [-option option ...]",
+  "options": "-backupid name 指定用于查找要列出的映像的备份 ID；-bt unixtime 将开始日期设置为指定的 UNIX 时间；-client client_name 指定用于查找要列出的备份或存档的客户端名称；-d mm/dd/yyyy hh:mm:ss -e mm/dd/yyyy hh:mm:ss 指定列表的开始和结束日期范围，如下所示： ■ -d 指定列表的开始日期和时间；-group name 指定可以访问并列出文件的组；-keyword \"keyword_phrase\" 指定NetBackup搜索备份或存档以列出文件时使用的关键字短语；…（余 13 项见原文）",
+  "example": "bpflist -client cl2 -bt 1380000000 -rl 0 -pt Standard -pattern /images；bpflist -client cl2 -bt 1380000000 -rl 0 -pt Standard -pattern /images -U",
+  "source_kind": "manual",
+  "source_page": "P.148",
+  "forms": 1,
+  "option_tokens": "-backupid -bt -client -d -group -keyword -M -malgo -option -pattern -policy -psep -pt -raw -rl -st -user -ut -v"
  },
  {
   "name": "bplist",
@@ -115,10 +145,13 @@
   "purpose": "列出主机上已备份和存档的文件",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bplist [-l] [-R] path",
-  "options": "`-l` 长格式；`-R` 递归。",
-  "example": "bplist -l -R /home/usr1",
-  "source_page": "P.151-300"
+  "syntax": "bplist [-A | -B] [-C client] [-S master_server] [-k policy] [-t policy_type] [-F] [-R [n]] [-b | -c | -u] [-l] [-r] [-flops options] [-Listseconds] [-T] [-Translateownership] [-unix_files] [-nt_files] [-s date] [-e date] [-I] [-PI] [-keyword keyword_phrase] [filename] [-Listpolicy] [-nboptimized | -nbnormal]",
+  "options": "-A | -B 指定生成存档列表 (-A) 还是备份列表 (-B)；-b | -c | -u 指定使用 -l 选项打印时的备用日期和时间： -b显示每个文件的备份日期和时间；-c 显示上次修改每个文件的索引节点的日期和时间（UNIX 系统），或每个文 件的创建日期和时…；-u 显示上次访问每个文件的日期和时间；-C client 指定用于查找要列出的备份或存档的客户端名称；-F 指定在列表输出中，符号链接（仅适用于 UNIX 客户端）以 @ 结尾，而可执 行文件以 …；…（余 17 项见原文）",
+  "example": "bplist -l -R /home/usr1；bplist -l -R D:WS_FTP.LOG",
+  "source_kind": "manual",
+  "source_page": "P.207",
+  "forms": 1,
+  "option_tokens": "-A -b -c -u -C -F -flops -I -k -keyword -l -Listpolicy -Listseconds -nboptimized -nbnormal -PI -r -R -s -S -t -T -Translateownership"
  },
  {
   "name": "bpverify",
@@ -126,10 +159,13 @@
   "purpose": "验证备份",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpverify [-hoursago N | -p] [options]",
-  "options": "`-hoursago` 过去 N 小时；`-p`/`-pb` 预览模式。",
-  "example": "`bpverify -hoursago 36`；`bpverify -p -hoursago 2002`",
-  "source_page": "P.301-450"
+  "syntax": "bpverify [-l] [-p] [-pb] [-v] [-local] [-client name] [-st sched_type] [-sl sched_label] [-L output_file [-en]] [-policy name] [-s date] [-e date] [-M master_server] [-Bidfile file_name] [-pt policy_type] [-hoursago hours] [[-cn copy number] | [-primary]] [-backupid backup_id] [[-id media_id or path] | [-stype server_type] [-dp disk_pool_name [-dv disk_volume]]] [-priority number]",
+  "options": "-backupid backup_id 指定要验证的单个备份的备份 ID；-Bidfile file_name 指定一个包含要验证的备份 ID 列表的文件；-client name 指定生成原始备份的客户端的名称；-cn copy_number | -primary 确定要验证的备份 ID 的副本号；-primary 指示应验证主副本而不是该副本；-dp disk_pool_name [-dv disk_volume] 指定磁盘池的名称；…（余 34 项见原文）",
+  "example": "bpverify -hoursago 36 Verify started Thu Feb 3 11:30:29 2012；bpverify -p -hoursago 2002",
+  "source_kind": "manual",
+  "source_page": "P.436",
+  "forms": 1,
+  "option_tokens": "-backupid -Bidfile -client -cn -primary -dp -hoursago -id -L -l -local -M -p -pb -policy -priority -pt -s -sl -st -stype -v -a2b -check -decompress -decompress -dump -erec -nodata -noheader -nopath -o -s -sep -short -srec -all -base -backupid -mediahost"
  },
  {
   "name": "bpbackupdb",
@@ -137,10 +173,13 @@
   "purpose": "启动目录库热备份",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpbackupdb [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpbackupdb -p policy_name -s sched_label",
+  "options": "-p",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.63",
+  "forms": 1,
+  "option_tokens": "-p"
  },
  {
   "name": "bpcatlist",
@@ -148,10 +187,13 @@
   "purpose": "列出目录库所选部分",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpcatlist [-date ... | -since ... -before ...]",
-  "options": "`-date` 指定日期；`-since`/`-before` 范围。",
-  "example": "`bpcatlist -date Mon Aug 19 14:16:28 2013`；`bpcatlist -since Fri Jul 5 00:00:00 -before Mon Aug 2 00:00:00`",
-  "source_page": "P.1-150"
+  "syntax": "bpcatlist [-server server_name] [-client client_name] [-since [ctime | [-since-days nnn | -since-weeks nnn | -since-months nnn | -before-days nnn | -before-weeks nnn | -before-months nnn]] [-before [ctime | [-since-days nnn | -since-weeks nnn | -since-months nnn | -before-days nnn | -before-weeks nnn | -before-months nnn]] [-date ctime] [-policy policy_name] [-sched sched_name] [-id backup_id] [-catarc catarc_id] [-version] [-online | -offline]",
+  "options": "-server server_name 指定 NetBackup 服务器的名称；-client client_name 创建 client_name 的备份映像列表；-since [ctime | [-since-days nnn | -since-weeks nnn | -since-months nnn | -before-days nnn | -before-weeks nnn | -before-months nnn]] 列出自采用 ctime 格式的指定时间（例如 Fri Oct 12 00:00:00 2…；-before [ctime | [-since-days nnn | -since-weeks nnn | -since-months nnn | -before-days nnn | -before-weeks nnn | -before-months nnn]] 列出自采用 ctime 格式的指定时间（例如 Fri Oct 12 00:00:00 2…；-date ctime 列出采用 ctime 格式的指定时间（例如 Fri Oct 12 00:00:00 20…；-catarc catarc_id 列出使用指定的 catarc_id 来存档的文件名列表文件；…（余 7 项见原文）",
+  "example": "bpcatlist -date Mon Aug 19 14:16:28 2013；bpcatlist -since Fri Jul 5 00:00:00 -before Mon Aug 2 00:00:00",
+  "source_kind": "manual",
+  "source_page": "P.65",
+  "forms": 1,
+  "option_tokens": "-server -client -since -before -date -catarc -catarc -policy -sched -id -online -offline -version"
  },
  {
   "name": "bpcatres",
@@ -159,10 +201,13 @@
   "purpose": "还原 NetBackup 目录库",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpcatres [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpcatres [-version]",
+  "options": "-version 显示 bpcatres 版本，然后退出",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.68",
+  "forms": 1,
+  "option_tokens": "-version"
  },
  {
   "name": "bpcleanrestore",
@@ -170,10 +215,13 @@
   "purpose": "从服务器还原干净文件",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpcleanrestore [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpcleanrestore -restorecleandata -C client -S master_server [-D destination_client] -t policy_type -p policy [-st \"MM/DD/YYYY [HH:MM:SS]\"] [-et \"MM/DD/YYYY [HH:MM:SS]\"]",
+  "options": "-C client 指定客户端名称，以查找用于从中还原文件的备份或存档；-D client 指定目标客户端；-et date 指定还原时段的结束日期和时间；-p policy 指定为其执行了备份或存档的策略；-st date 指定列表的开始和结束日期范围；-S master_server 指定 NetBackup 服务器的名称；…（余 1 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.76",
+  "forms": 1,
+  "option_tokens": "-C -D -et -p -st -S -t"
  },
  {
   "name": "bpclimagelist",
@@ -181,10 +229,13 @@
   "purpose": "生成客户端映像/可移动介质状态报告",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpclimagelist [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpclimagelist [-U | -Likelydate] [-Listseconds] [-image_dtemode Off|On] [-client client_name] [-server server_name] [-t FULL | INCR | CINC | UBAK | UARC | ANY | NOT_ARCHIVE] [-policy policy_name] [-keyword keyword_phrase] [-ct client_type] [-s mm/dd/yyyy hh:mm:ss] [-e mm/dd/yyyy hh:mm:ss] [-oracle_copilot_ir]",
+  "options": "-client client_name 指定要在其上生成状态报告的客户端；-ct client_type 仅显示为指定的客户端类型备份的映像；-e mm/dd/yyyy hh:mm:ss 指定列表的结束日期和时间；-keyword keyword_phrase 指定NetBackup在搜索时使用的关键字短语；-Likelydate 搜索有用的时间戳，该时间戳标记开始将备份映像用于还原的时间；-Listseconds 指定以秒粒度显示时间戳；…（余 5 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.85",
+  "forms": 1,
+  "option_tokens": "-client -ct -e -keyword -Likelydate -Listseconds -policy -s -server -t -U"
  },
  {
   "name": "bpfis",
@@ -192,10 +243,13 @@
   "purpose": "创建/删除快照或返回快照信息",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpfis [create | delete | query] [options]",
-  "options": "`-fim` 指定快照提供者（VSP/VSS 等）。",
-  "example": "【待确认】（状态 1 日志示例：`bpfis create -fim VSP \"D:\\ Directory1\"`）",
-  "source_page": "P.1-150"
+  "syntax": "bpfis delete [-force] -id id -copy copynum ｜ bpfis query [-fq] [-id id -copy copynum]",
+  "options": "-copy copynum 标识副本号；-force 强制执行删除操作；-fq 生成包含有关给定快照的详细描述和信息的完整查询；-id 返回原始文件系统（快照源）的路径和快照文件系统的路径",
+  "example": "bpfis query -id 1034037338；bpfis delete -id 1034037338",
+  "source_kind": "manual",
+  "source_page": "P.146",
+  "forms": 2,
+  "option_tokens": "-copy -force -fq -id"
  },
  {
   "name": "bpchangeprimary",
@@ -203,10 +257,13 @@
   "purpose": "将某副本提升为主副本",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "bpchangeprimary [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpchangeprimary -copy number | -pool volume_pool | -group volume_group [-id backup_id] [-M master_server] ｜ bpchangeprimary -copy number | -pool volume_pool | -group volume_group [-sl schedule_name] [-pn policy_name] [-st schedule_type] [-pt policy_type] [-cl client_name] [-kw keyword] [-sd date time] [-ed date time] [-M master_server]",
+  "options": "-copy number 指定要提升为主副本的备份副本的编号；-pool volume_pool 指定将属于 volume_pool 的介质上的副本提升为主副本；-group volume_group 指定将属于 volume_group 的介质上的副本提升为主副本；-cl client_name 指定 client_name 的备份将受到影响；-copy 选项相对应的副本提升为主副本；-sd date time, -ed date time 指定将更改其主副本的备份映像的开始日期 (-sd) 或结束日期 (-ed)；…（余 7 项见原文）",
+  "example": "bpchangeprimary -pool SUN -sd 08/01/2012；bpchangeprimary -copy 2 -cl oak -sd 01/01/2012",
+  "source_kind": "manual",
+  "source_page": "P.72",
+  "forms": 2,
+  "option_tokens": "-copy -pool -group -cl -copy -sd -id -kw -M -pn -pt -sl -st"
  },
  {
   "name": "nbfindfile",
@@ -214,10 +271,13 @@
   "purpose": "按搜索条件搜索文件/文件夹",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "nbfindfile [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbfindfile -c client_name[,...] -p search_pattern[-s mm/dd/yyyy[hh:mm:ss] | -s_ut unix_time] [-e mm/dd/yyyy [hh:mm:ss] | -e_ut unix_time] [-backupid backup_id] [-policy policy_name] [-keyword \"keyword_phrase\"] [-extn file_extn[,...]] [-st sched_type] [-pt policy_type] [-kb_min min_size_kb] [-kb_max max_size_kb] [-mtime_min mm/dd/yyyy [hh:mm:ss]] [-mtime_max mm/dd/yyyy [hh:mm:ss]] [-atime_min mm/dd/yyyy [hh:mm:ss]] [-atime_max mm/dd/yyyy [hh:mm:ss]] [-ctime_min mm/dd/yyyy [hh:mm:ss]] [-ctime_max mm/dd/yyyy [hh:mm:ss]] [-only_dirs | -only_files] [-max_results number] [-case_sen] [-l [-ctime | -a…",
+  "options": "-atime 显示对象的上次访问时间，而不是上次修改时间；-backupid backup_id 应搜索的备份映像的备份 ID；-c client_name[,...] 指定需要搜索其备份的 NetBackup 客户端的名称；-ctime 显示对象的上次更改时间，而不是上次修改时间；-e mm/dd/yyyy [hh:mm:ss] | -e_ut unix_time 指定搜索的结束日期；-extn file_extn[,...] 仅返回具有指定扩展名的文件；…（余 9 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.645",
+  "forms": 1,
+  "option_tokens": "-atime -backupid -c -ctime -e -extn -h -keyword -l -p -policy -pt -r -s -st"
  },
  {
   "name": "nbreplicate",
@@ -225,10 +285,13 @@
   "purpose": "在存储设备上启动复制",
   "group": "备份与恢复",
   "risk": "medium",
-  "syntax": "nbreplicate -backupid id [-rcn n -cn n] [options]",
-  "options": "`-backupid`；`-slp_name` 按 SLP 参数复制；`-priority`。",
+  "syntax": "nbreplicate -backupid backup_id -Bidfile file_name -cn copy_number -rcn replicate_copy_number -slp_name policy_name [-altreadhost hostname] [-priority number] [-v] [-target_sts target_sts] [-target_user target_sts_username] [-target_pwd target_sts_password]",
+  "options": "-altreadhost hostname 指定将从中读取介质的备用主机；-backupid backup_id 指定要复制的单个备份的备份ID，或者指定您可以更改其主副本的单个备份的 备份 ID；-Bidfile file_name file_name 用于指定一个文件，该文件包含要复制的备份 ID 的列表；-cn copy_number 确定要复制的副本号；-primary 表示搜索或复制主副本；-priority number 将备份策略的优先级设置为比磁盘分段作业复制高或低；…（余 2 项见原文）",
   "example": "nbreplicate -backupid bu789 -rcn 102 -cn 1 -priority 0 -slp_name",
-  "source_page": "P.751-900"
+  "source_kind": "manual",
+  "source_page": "P.763",
+  "forms": 1,
+  "option_tokens": "-altreadhost -backupid -Bidfile -cn -primary -priority -rcn -v"
  },
  {
   "name": "nbrestorevm",
@@ -236,10 +299,13 @@
   "purpose": "还原 VMware 或 Hyper-V 虚拟机",
   "group": "备份与恢复",
   "risk": "medium",
-  "syntax": "nbrestorevm -vmw -C client [-S server] [-R rename_file] [options]",
-  "options": "`-vmw` VMware；`-C` 客户端；`-S` NetBackup 主服务器；`-R` 重定向文件。",
-  "example": "`nbrestorevm -vmw -C client1`；`nbrestorevm -vmw -S server1 -C client1 -R rename_file -s start_time`",
-  "source_page": "P.751-900"
+  "syntax": "nbrestorevm -vmw -C vm_client [-S master_server] [-O] [-R rename_file] [-L progress_log [-en]] [-k \"keyword phrase\"] [-s mm/dd/yyyy [hh:mm:ss]] [-e mm/dd/yyyy [hh:mm:ss]] [-w [hh:mm:ss]] [-vmtm vm_transport_mode] [-vmserver vm_server] [-vmproxy vm_proxy] [-vmpo] [-vmtd] [-vmfd] [-vmbz] [-vmvmxd] [-vmkeephv] [-vmid] [-vmInstanceId] [-vmsn] [-vmrb] [-vcd] [-vcdred] [-vcdovw] [-vcdrte] [-vcdtemplate] [-vcdlfree] [-vcdremv] [-vmst] [-copy copy_number] [-vmssp] For VMware Selective VMDK Restore: ｜ nbrestorevm -vmw -C vm_client -S master_server -s mm/dd/yyyyhh:mm:ss -e mm/dd/yyyyhh:mm:ss | -backupid…",
+  "options": "-backupid value 用于创建参数文件以还原一个或多个VMware虚拟机磁盘的备份映像的ID，使 用 clie…；-bmr 联系 BMR 服务器以便从客户端备份执行与虚拟机创建相关的任务；-C vm_client 虚拟机的名称，如备份中所标明；-config bmr_config_name 指定 BMR 配置名称；-copy copy_number 为vSphere还原操作指定要用于还原的副本号；-force 取消确认提示；…（余 39 项见原文）",
+  "example": "nbrestorevm -vmw -C client1；nbrestorevm -vmw -C client1 -O -S master_server",
+  "source_kind": "manual",
+  "source_page": "P.768",
+  "forms": 12,
+  "option_tokens": "-backupid -bmr -C -config -copy -force -L -O -R -restorespec -restorespecout -e -S -s -vcd -vcdlfree -vcdovw -vcdred -vcdremv -vcdrte -vcdtemplate -veconfig -vmbz -vmfd -vmhost -vmhv -vmhvnew -vmhvstage -vmid -vmInstanceId -vmkeephv -vmnewdiskuuid -vmncf -vmpo -vmproxy -vmrb -vmserver -vmsn -vmst -vmssp -vmtd -vmtm -vmvmxd -vmw -w"
  },
  {
   "name": "nbsqladm",
@@ -247,10 +313,13 @@
   "purpose": "为 SQL Server 智能策略配置实例",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "nbsqladm [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbsqladm [-S master_server] -list_instances [instance_name] [-host name] [-active | -inactive] [-registered | -unregistered] ｜ nbsqladm [-S master_server] -add_instance instance_name -host name [-instance_group name | -local_credentials | -user name -domain name] [-force] ｜ nbsqladm [-S master_server] -register_instance instance_name [-host name] [-instance_group name | -local_credentials | -user name -domain name] [-force]",
+  "options": "-cluster cluster_name， 这是 Windows Server 故障转移群集 (WSFC) 群集 的名称；-host name 选项；-user name -domain name 选项将凭据添加到实例组中；-force 强制 NetBackup 注册实例或副本实例并跳过实例凭据验证；-instance instance_name 指定 SQL Server 实例的名称；-unregistered 可列出已注册或未注册的 SQL Server 实例；…（余 2 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.820",
+  "forms": 23,
+  "option_tokens": "-cluster -host -user -force -instance -unregistered -domain -S"
  },
  {
   "name": "nbsqlcmd",
@@ -258,10 +327,13 @@
   "purpose": "SQL Server 资产配置实用程序",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "nbsqlcmd [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbsqlcmd list instances -format json [-S primary_server] [-limit limit] [-filter filter] [-sort sort] ｜ nbsqlcmd list instances [-format csv] [-S primary_server] [-limit limit] [-name instance_name] [-hostname hostname] [-active | -inactive] [-registered | -unregistered] ｜ nbsqlcmd list databases [-S primary_server] [-format csv|json] [-limit limit] [-filter filter] [-sort sort]",
+  "options": "-active 过滤实例列表，仅显示处于活动状态的实例；-filter filter 过滤列表中的数据；-format csv|json 指定要用于输出的格式；-guid guid 作为资产添加的可用性组的 GUID；-help 输出 nbsqlcmd 命令的用法；-hostname hostname 资产的主机名；…（余 8 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.827",
+  "forms": 19,
+  "option_tokens": "-active -filter -format -guid -help -hostname -inactive -limit -name -registered -S -sort -state -unregistered"
  },
  {
   "name": "nbsqlite",
@@ -269,10 +341,13 @@
   "purpose": "保护 SQLite 环境",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "nbsqlite [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbsqlite -o backup -S primary_server_name -P policy_name -s schedule_name -d sqlite_database_path -z LVM_snapshot_size [-l backup_location] ｜ nbsqlite -o restore -S primary_server_name -t target_directory [-id db_backup_id] [-C client_name] ｜ nbsqlite -o query -S primary_server_name [-P policy_name] [-C client_name]",
+  "options": "-C NetBackup 客户端名称；-d 用于指定 SQLite 数据库路径；-id ### 指定数据库备份映像名称；-l 指定备份的暂存位置；-o 可能的值有： ■ backup：用于使用 NetBackup DataStore 策略名…；-P 指定 NetBackup DataStore 策略名称；…（余 4 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.831",
+  "forms": 5,
+  "option_tokens": "-C -d -id -l -o -P -s -S -t -z"
  },
  {
   "name": "nbrepo",
@@ -280,10 +355,13 @@
   "purpose": "管理 NetBackup 软件包存储库",
   "group": "备份与恢复",
   "risk": "low",
-  "syntax": "nbrepo [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbrepo -a package_path ｜ nbrepo -d package_identifier ｜ nbrepo -l",
+  "options": "-a | -add package_path ### 将软件包添加到存储库；-d | -delete package_identifier ### 从存储库中删除软件包；-h | -help ### 显示该命令的用法说明；-l | -list ### 返回已添加到存储库的所有软件包的列表；-p | -pkgDetails package_identifier ### 返回指定软件包的软件包元数据",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.766",
+  "forms": 5,
+  "option_tokens": "-a -d -h -l -p"
  },
  {
   "name": "bppllist",
@@ -291,10 +369,13 @@
   "purpose": "列出策略信息",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "bppllist [policy] [-L | -U] [-M master]",
-  "options": "`-L`/`-U` 格式；`-M` NetBackup 主服务器。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bppllist [policyname] [-L | -l | -U] [-allpolicies] [-inventory] [-M master_server,...] [-hwos] [-byclient client] [-keyword \"keyword phrase\"] [-verbose] [generation -generation] [-include_automanaged] [-include_discovered]",
+  "options": "-allpolicies 列出所有策略；-hwos 列出可能的硬件和操作系统；-L 显示完整（长）列表；-l 以原始输出模式显示信息；-M master_server,... 列出一个或多个指定主服务器的策略信息；-U 以用户列表模式显示信息；…（余 4 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.307",
+  "forms": 1,
+  "option_tokens": "-allpolicies -hwos -L -l -M -U -byclient -inventory -keyword -verbose"
  },
  {
   "name": "bpplinfo",
@@ -302,10 +383,13 @@
   "purpose": "管理或显示策略属性",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "bpplinfo policy -modify [-residence stu] [-active|-inactive]",
-  "options": "`-modify`；`-residence` 存储单元；`-active`/`-inactive`。",
-  "example": "`bpplinfo tstpolicy -modify -residence tstunit`；`bpplinfo test1 -modify -active`",
-  "source_page": "P.151-300"
+  "syntax": "bpplinfo policy_name -L | -l | -U [-v] [-M master_server,...] ｜ bpplinfo policy_name -set | -modify [-v] [-M master_server,...] [-reason \"string\"] [-generation generation] [-active | -inactive] [-pt policy_type] [-job_subtype sub_type] [-ut] [-ef effective_time] [-residence label] [-pool label] [-priority number] [-rfile flag] [-blkincr flag] [-multiple_streams flag] [-keyword \"keyword phrase\"] [-encrypt flag] [-collect_tir_info value] [-compress flag] [-crossmp flag] [-follownfs flag] [-policyjobs max_jobs] [-chkpt flag] [-chkpt_intrvl interval] [-collect_bmr_info flag] [-application_consiste…",
+  "options": "-L 指定长列表类型，并生成一个每行有一个策略属性的列表，格式为 policy_attribu…；-U 指定用户列表类型，并生成一个列表（每行有一个策略属性），格式为 policy_attri…；-v 选择详细模式；-M master_server,... 备用主服务器的列表；-active | -inactive 将策略设置为活动或不活动；-blkincr flag 注意：仅当运行 NetBackup Enterprise Server 并且安装了 Ve…；…（余 21 项见原文）",
+  "example": "bpplinfo tstpolicy -modify -residence tstunit；bpplinfo tstpolicy -L",
+  "source_kind": "manual",
+  "source_page": "P.283",
+  "forms": 3,
+  "option_tokens": "-L -U -v -M -active -blkincr -chkpt -compress -crossmp -disaster -ef -encrypt -Exchange2010Server -ExchangeSource -ExchangeSource -follownfs -keyword -modify -policyjobs -pool -priority -pt -reason -residence -rfile -sg -ut"
  },
  {
   "name": "bpplinclude",
@@ -313,10 +397,13 @@
   "purpose": "维护策略自动备份的文件列表",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "`bpplinclude policy -L [-M master]` / `-add/-delete path`",
-  "options": "`-L` 列出；`-add`/`-delete` 增删路径。",
-  "example": "`bpplinclude oprdoc_policy -L -M plim`；`bpplinclude mkbpolicy -add /yap /y*`",
-  "source_page": "P.151-300"
+  "syntax": "bpplinclude policy_name [-v] [-M master_server,...] -L | -l [-generation generation] [-exclude_volumes] ｜ bpplinclude policy_name [-v] [-M master_server,...] [-generation generation] -add pathname or directive ... | -add -f filename | -addtoquery query_string... -addtoquery -f filename | -delete pathname or directive ... | -delete -f filename | -deletefromquery query_string... | -deletefromquery -f filename | -modify old_pathname new_pathname ... [-reason \"string\"] [-exclude_volumes]",
+  "options": "-add pathname ... 将指定的pathname添加到策略文件列表中；-add -f filename 将 filename 中列出的所有文件添加到策略文件列表中；-addtoquery query_string... 将指定的查询字符串添加到策略查询规则的末尾，或者如果不存在任何查询， 则创建一个查询；-addtoquery -f filename 将指定文件中的条目添加到查询规则中，或者如果不存在任何查询，则创建一 个查询；-delete pathname ... 从策略文件列表中删除指定路径名、文件名、脚本或指令；-delete -f filename 将 filename 中的指定文件从策略文件列表中删除；…（余 9 项见原文）",
+  "example": "bpplinclude oprdoc_policy -L -M plim；bpplinclude mkbpolicy -add /yap /y*",
+  "source_kind": "manual",
+  "source_page": "P.276",
+  "forms": 2,
+  "option_tokens": "-add -add -addtoquery -addtoquery -delete -delete -deletefromquery -deletefromquery -generation -L -l -modify -M -reason -v"
  },
  {
   "name": "bppldelete",
@@ -324,10 +411,13 @@
   "purpose": "从数据库删除策略",
   "group": "策略与调度",
   "risk": "high",
-  "syntax": "bppldelete policy [-M master]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.151-300"
+  "syntax": "bppldelete policyname [-verbose] [-M master_server,...] [-generation generation] [-reason \"string\"]",
+  "options": "-generation generation 确保命令作用于特定的某一代或某一版本的策略；-M master_server,... 删除特定主服务器的策略信息；-reason \"string\" 指示您选择此命令操作的原因；-verbose 为日志记录选择详细模式",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.274",
+  "forms": 1,
+  "option_tokens": "-generation -M -reason -verbose"
  },
  {
   "name": "bpplclients",
@@ -335,10 +425,13 @@
   "purpose": "管理策略中的客户端",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "bpplclients policy [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.151-300"
+  "syntax": "bpplclients policy_name | [[-allunique | -allunique_hw_os] [-pt policy_type]] [-L | -l | -U | -noheader] [-M master_server,...] [-v] [-include_discovered] ｜ bpplclients policy_name [-M master_server,...] [-v] [-generation generation] [-reason \"string\"] -add host_name hardware_os [-priority priority] ｜ bpplclients policy_name [-M master_server,...] [-v] [-generation generation] [-reason \"string\"] -delete host_name ...",
+  "options": "-add host_name hardware os [priority] 将客户端添加到策略中；-delete host_name ... 删除策略中的一个或多个客户端；-generation generation 确保命令作用于特定的某一代或某一版本的策略；-hardware hardware 指定该客户端的硬件类型；-L 以长格式显示列表；-l 以短格式显示列表；…（余 10 项见原文）",
+  "example": "bpplclients twopolicy -M serv1,serv2 -add lynx HP9000 HP-UX 11.23；bpplclients twopolicy -M serv1,serv2 -delete marmot vole",
+  "source_kind": "manual",
+  "source_page": "P.264",
+  "forms": 11,
+  "option_tokens": "-add -delete -generation -hardware -L -l -M -modify -noheader -os -pt -priority -reason -rename -U -v"
  },
  {
   "name": "bpplsched",
@@ -346,10 +439,13 @@
   "purpose": "添加/删除/列出日程表",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "bpplsched policy [-L -label name] [options]",
-  "options": "`-L` 长格式；`-label` 日程表标签。",
-  "example": "`bpplsched tstpolicy -L -label user`；`bpplsched tstpolicy -M example-master -L -label full`",
-  "source_page": "P.301-450"
+  "syntax": "bpplsched [-v] [-M master_server,...] [-L | -l | -U] [-label sched_label] [[SLP_Internal_Policy] -slpwindow] ｜ bpplsched policy_name [-v] [-M master_server,...] -delete sched_label,... [-generation generation] [-reason \"string\"] [[SLP_Internal_Policy] -slpwindow] ｜ bpplsched policy_name [-v] [-M master_server,...] -deleteall [-generation generation] [-reason \"string\"] [[SLP_Internal_Policy] -slpwindow]]",
+  "options": "-M master_server,... 备用主服务器的列表；-v 选择详细模式；-add sched_label [suboptions] 将单个日程表添加到指定的策略中；-add 选项的子选项将在本说明的后面进行介绍；-cal 0 | 1 | 2 指示 bpplsched 是遵循基于日历的日程表，还是遵循基于频率的日程表；-dayomonth 1-31 [1-31]... | l 指定每月运行日程表的日期；…（余 29 项见原文）",
+  "example": "bpplsched tstpolicy -L -label user；bpplsched tstpolicy -U -label user",
+  "source_kind": "manual",
+  "source_page": "P.315",
+  "forms": 4,
+  "option_tokens": "-M -v -add -add -cal -dayomonth -dayomonth -dayomonth -excl -freq -generation -incl -mpxmax -pool -reason -residence -rl -sg -list -st -synthetic -ut -weekday -weekday -window -xdayomonth -xdayomonth -xweekday -xweekday -delete -deleteall -l -L -label -U"
  },
  {
   "name": "bpplschedrep",
@@ -357,10 +453,13 @@
   "purpose": "修改日程表属性",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "bpplschedrep policy schedule [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bpplschedrep policy_name sched_label [ -M master_server,...] [-v] [-generation generation] [-st sched_type] [-freq backup_frequency] [-mpxmax mpx_factor] [-cal 0|1|2] [-incl mm/dd/yyyy] [-excl mm/dd/yyyy] [-delincl mm/dd/yyyy] [-delexcl mm/dd/yyyy] [-weekday day_name week [day_name week]...] [-dayomonth 1-31 [1-31]... | l] [-xweekday day_name week [day_name week]...] [-xdayomonth 1-31 [1-31]... | l] [-deldayomonth 1-31 [1-31]... | l] [-delweekday day_name week [day_name week]...] [-ci] [-ce] [-cw] [-cd] [-number_copies number][-rl retention_level[,rl-copy2,...]] [-fail_on_error 0|1[,0|1,...,0|…",
+  "options": "-cal 0|1|2 指示 bpplschedrep 是遵循基于日历的日程表，还是遵循基于频率的日程表；-dayomonth 1-31 [1-31]... | l 指定每月运行日程表的日期；-dayomonth 14 28 要在每月的最后一天运行，请输入：；-dayomonth；-deldayomonth 1-31 [1-31]... | l 指定每月的某一天不作为运行日期；-deldayomonth；…（余 31 项见原文）",
+  "example": "bpplschedrep mkbpolicy incr -freq 604800；bpplschedrep SLP_internal_policy -add dup_tape1 -window 21600 14400",
+  "source_kind": "manual",
+  "source_page": "P.332",
+  "forms": 1,
+  "option_tokens": "-cal -dayomonth -dayomonth -dayomonth -deldayomonth -deldayomonth -delweekday -delweekday -excl -delincl -delexcl -ci -ce -cw -cd -freq -help -generation -incl -M -mpxmax -pool -reason -residence -rl -sg -list -list -slpwindow -st -weekday -weekday -v -xdayomonth -xdayomonth -xweekday -xweekday"
  },
  {
   "name": "bpplschedwin",
@@ -368,10 +467,13 @@
   "purpose": "添加/修改日程表时段",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "bpplschedwin policy schedule [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bpplschedwin policy_namesched_label [-verbose] [-M master_server,...] [-generation generation] [-reason string] [-0..6 seconds_past_midnight duration_seconds]",
+  "options": "-generation generation 确保命令作用于特定的某一代或某一版本的策略；-M master_server,... 这个以逗号分隔的主机名列表指定了备用主服务器；-reason \"string\" 如果指定了此选项，则指示添加或修改日程表的原因；-verbose 选择详细模式",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.341",
+  "forms": 1,
+  "option_tokens": "-generation -M -reason -verbose"
  },
  {
   "name": "bppolicynew",
@@ -379,10 +481,13 @@
   "purpose": "创建/复制/重命名策略",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "bppolicynew [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bppolicynew policy_name [-verbose] [-M master_server,...] [-reason \"string\"] ｜ bppolicynew policy_name -sameas existing_policy_name [-verbose] [-M master_server,...] [-reason \"string\"] ｜ bppolicynew existing_policy_name -renameto policy_name [-verbose] [-M master_server,...] [-reason \"string\"]",
+  "options": "-renameto 将现有策略的名称更改为新的策略名称；-sameas 通过从现有策略中复制特性来创建新策略；-help 输出命令行用法消息；-M master_server,... 指定一个以逗号分隔的主服务器主机名列表；-reason \"string\" 指示您选择此命令操作的原因；-verbose 为日志记录选择详细模式",
+  "example": "bppolicynew ishkabibble -M plim；bppolicynew mypolicy_copy -sameas mypolicy",
+  "source_kind": "manual",
+  "source_page": "P.344",
+  "forms": 3,
+  "option_tokens": "-renameto -sameas -help -M -reason -verbose"
  },
  {
   "name": "bpplcatdrinfo",
@@ -390,10 +495,13 @@
   "purpose": "列出/修改/设置灾难恢复策略",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "bpplcatdrinfo [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.151-300"
+  "syntax": "bpplcatdrinfo policy_name [-v] [-M master_server] -L | -l | -U ｜ bpplcatdrinfo policy_name -set | -modify [-v] [-M master_server,...] [-generation generation] [-reason \"string\"] [-e email] -p path [-u user] [-pwd password] [-cp critical_policy_name1critical_policy_name2 ...]",
+  "options": "-cp critical_policy_name1 ... 列出需要添加为关键策略的策略名称；-e email 指定目录备份完成时将灾难恢复信息发送到的电子邮件地址；-generation generation 确保命令作用于特定的某一代或某一版本的策略；-L 以长格式显示列表；-l 以短格式显示列表；-M master_server,... 列出备用主服务器；…（余 8 项见原文）",
+  "example": "bpplcatdrinfo catpol -set -e test@domain.com -p /drx；bpplcatdrinfo catpol -L Catalog Disaster Recovery Configuration: Email Address: test@domain.com Disk Path: /drx User Name: test Pass Word: xxxx Critical policy: pol1 pol2 pol3 pol4",
+  "source_kind": "manual",
+  "source_page": "P.260",
+  "forms": 2,
+  "option_tokens": "-cp -e -generation -L -l -M -modify -p -pwd -reason -set -U -u -v"
  },
  {
   "name": "bpretlevel",
@@ -401,10 +509,13 @@
   "purpose": "显示/更改保留级别值",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "bpretlevel [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bpretlevel [-s | -l | -L | -U] [-M master_server,...] ｜ bpretlevel {-r levelperiod} | -d [-M master_server,...]",
+  "options": "-s | -l | -L | -U 指定输出中列出的信息以及这些信息的格式；-d 还原所有保留级别的默认保留期限；-r levelperiod 更改某一特定保留级别的保留期限",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.375",
+  "forms": 2,
+  "option_tokens": "-s -d -r"
  },
  {
   "name": "bpschedule",
@@ -412,10 +523,13 @@
   "purpose": "添加/删除/列出 DSSU 日程表",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "bpschedule [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bpschedule [-v] [-M master_server,...] -add sched_label [-freq frequency] [-stage_priority number] [-altreadhost hostname] [-number_copies number] [-residence storage_unit_label [,stunit-copy2,...]] [-pool volume_pool_label [,pool-copy2,...]] [-fail_on_error 0|1[,0|1,...0|1] [-window start_duration]] [-cal 0|1|2] [-ut] [-incl mm/dd/yyyy] [-excl mm/dd/yyyy] [-weekday day_name week [day_name week]...] [-dayomonth 1-31 [1-31]... | l] [-xweekday day_name week [day_name week]...] [-xdayomonth 1-31 [1-31]... | l] ｜ bpschedule [-v] [-M master_server,...] -delete sched_label... ｜ bpschedule [-v] [-M m…",
+  "options": "-M master_server,... 指定备用主服务器的列表；-v 选择详细模式，在该模式下 bpschedule 记录供调试用的附加信息；-add sched_label [suboptions] 将一个日程表添加到指定的存储单元名中；-cal 0|1|2 指示 bpschedule 是遵循基于日历的日程表，还是遵循基于频率的日程表；-dayomonth 1-31 [1-31]... | l 指定每月运行日程表的日期；-dayomonth 14 28 要在每月的最后一天运行，请输入：；…（余 21 项见原文）",
+  "example": "bpschedule -L -label test",
+  "source_kind": "manual",
+  "source_page": "P.378",
+  "forms": 4,
+  "option_tokens": "-M -v -add -cal -dayomonth -dayomonth -dayomonth -excl -freq -incl -pool -residence -altreadhost -ut -weekday -weekday -window -xdayomonth -xdayomonth -xweekday -xweekday -delete -deleteall -l -L -label -U"
  },
  {
   "name": "bpschedulerep",
@@ -423,10 +537,13 @@
   "purpose": "修改 DSSU 日程表属性",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "bpschedulerep [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bpschedulerep sched_label [ -M master_server,...] [-v] [-freq backup_frequency] [-stage_priority number] [-altreadhost hostname] [-cal 0|1|2] [-incl mm/dd/yyyy] [-excl mm/dd/yyyy] [-delincl mm/dd/yyyy] [-delexcl mm/dd/yyyy] [-weekday day_name week [day_name week]...] [-dayomonth 1-31 [1-31]... | l] [-xweekday day_name week [day_name week]...] [-xdayomonth 1-31 [1-31]... | l] [-deldayomonth 1-31 [1-31]... | l] [-delweekday day_name week [day_name week]...] [-ci] [-ce] [-cw] [-cd] [-number_copies number] [-fail_on_error 0|1[,0|1,...,0|1]] [-residence storage_unit_label [,stunit-copy2,...]] [-poo…",
+  "options": "-cal 0|1|2 指示bpschedulerep是遵循基于日历的日程表，还是遵循基于频率的日程表；-dayomonth 1-31 [1-31]... | l 指定每月运行日程表的日期；-dayomonth 14 28 要在每月的最后一天运行，请输入：；-dayomonth；-deldayomonth 1-31 [1-31]... | l 指定每月的某一天不作为运行日期；-deldayomonth；…（余 24 项见原文）",
+  "example": "bpschedulerep test -cal 2",
+  "source_kind": "manual",
+  "source_page": "P.385",
+  "forms": 1,
+  "option_tokens": "-cal -dayomonth -dayomonth -dayomonth -deldayomonth -deldayomonth -delweekday -delweekday -excl -delincl -delexcl -ci -ce -cw -cd -freq -help -incl -M -pool -residence -stage -altreadhost -weekday -weekday -v -xdayomonth -xdayomonth -xweekday -xweekday"
  },
  {
   "name": "nbplupgrade",
@@ -434,10 +551,13 @@
   "purpose": "将策略类型升级到 VMware/Hyper-V",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "nbplupgrade [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbplupgrade [policy_name | -allpolicies] [-vm_force] [-vm_report] [-verbose] [-help]",
+  "options": "-allpolicies 升级为 VMware 或 Hyper-V 备份创建的所有 FlashBackup-Win…；-help 列出有关 nbplupgrade 命令的用法信息；-verbose 帮助您跟踪实用程序脚本的进度",
+  "example": "nbplupgrade mypolicy -vm_report；nbplupgrade -allpolicies -vm_report",
+  "source_kind": "manual",
+  "source_page": "P.755",
+  "forms": 1,
+  "option_tokens": "-allpolicies -help -verbose"
  },
  {
   "name": "W2KOption",
@@ -445,10 +565,13 @@
   "purpose": "修改 Windows 正常备份/还原行为",
   "group": "策略与调度",
   "risk": "low",
-  "syntax": "W2KOption [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.901-1012"
+  "syntax": "W2KOption -backup -display [-server server_name] -system_state value | -kms_activated_server value | -snapshotprovidertype value | -ignore_unresolved_volumes volume[:volume...] ｜ W2KOption -display ｜ W2KOption -restore -display [-server server_name] same_hardware value | -mounted_devices value | -sysvol value | -hard_links value | -active_directory value | -system_state value",
+  "options": "",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.1010",
+  "forms": 3,
+  "option_tokens": ""
  },
  {
   "name": "bpstulist",
@@ -456,10 +579,13 @@
   "purpose": "显示存储单元/存储单元组",
   "group": "存储与磁盘池",
   "risk": "low",
-  "syntax": "bpstulist [-U] [-M master]",
-  "options": "`-U` 用户格式；`-M` NetBackup 主服务器；`-L` 长格式。",
+  "syntax": "bpstulist -label storage_unit_label [,...] [-L | -l | -U | -show_available | -lsa ] [ -g | -go ] [-verbose] [-M master_server [,...]] [-reason \"string\"] ｜ bpstulist -group storage_unit_group [-verbose] [-M master_server [,...]",
+  "options": "-L 列表类型为长列表；-l 列表类型为短列表，即生成一个简明列表；-U 列表类型为用户列表；-g 这种列表类型使存储单元列表包括存储单元组；-go 这种列表类型使存储单元列表仅包括存储单元组的信息；-label storage_unit_label1 [,storage_unit_label2...] 指定存储单元的名称；…（余 5 项见原文）",
   "example": "bpstulist -U -M apricot",
-  "source_page": "P.301-450"
+  "source_kind": "manual",
+  "source_page": "P.410",
+  "forms": 2,
+  "option_tokens": "-L -l -U -g -go -label -group -lsa -M -reason -verbose"
  },
  {
   "name": "bpstuadd",
@@ -467,10 +593,13 @@
   "purpose": "创建存储单元/存储组",
   "group": "存储与磁盘池",
   "risk": "low",
-  "syntax": "bpstuadd -label name -path path [-flags STAGE_DATA]",
-  "options": "`-label`；`-path`；`-flags`（如 STAGE_DATA）。",
-  "example": "bpstuadd -label hatunit -path /tmp/hatdisk -verbose",
-  "source_page": "P.301-450"
+  "syntax": "bpstuadd -label storage_unit_label -path path_name [-dt disk_type] | -dp disk_pool [-dt disk_type] | -density density_type [-rt robot_type -rn robot_number] [-host host_name] [-cj max_jobs] [-odo on_demand_only_flag] [-flags flags] [-cf clearfiles] [-tt transfer_throttle] [-hwm high_water_mark] [-lwm low_water_mark] [-okrt ok_on_root] [-mfs max_fragment_size] [-maxmpx mpx_factor] [-nh NDMP_attach_host] [-nodevhost] [-verbose] [-hostlist host_name...] [-M master_server,...] [-reason \"string\"] [-uw 1|0] ｜ bpstuadd -group storage_unit_group storage_unit_label ... [-sm selection_method]",
+  "options": "-cf clearfiles 启用 NetBackup 介质以对备份数据执行数据转换操作；-cj max_jobs 指定该存储单元最多可允许的并行作业数；-density density_type 指定介质的密度类型；-dp disk_pool 指定磁盘池的名称；-dt disk_type 允许用户指定磁盘类型；-flags flags 将存储单元指定为暂存存储单元，此时可进行快速还原；…（余 21 项见原文）",
+  "example": "bpstuadd -label hatunit -path /tmp/hatdisk -verbose；bpstuadd -label hatunit -path C:tmphatdisk -verbose <2>bpstuadd: INITIATING: NetBackup 8.0 created: 0 <2>bpstuadd: EXIT status = 0.",
+  "source_kind": "manual",
+  "source_page": "P.399",
+  "forms": 2,
+  "option_tokens": "-cf -cj -density -dp -dt -flags -group -host -hostlist -hwm -label -lwm -M -maxmpx -mfs -nh -nodevhost -odo -okrt -path -reason -rn -rt -sm -tt -uw -verbose"
  },
  {
   "name": "bpstudel",
@@ -478,10 +607,13 @@
   "purpose": "删除存储单元/存储单元组",
   "group": "存储与磁盘池",
   "risk": "high",
-  "syntax": "bpstudel -stu name [-M master]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bpstudel -label storage_unit_label [-verbose] [-M master_server [,...]] [-reason \"string\"] ｜ bpstudel -group storage_unit_group [-M master_server [,...]]",
+  "options": "-label storage_unit_label 存储单元的名称；-group storage_unit_group 删除指定名称的存储单元组；-M master_server [,...] 在该列表中的每一台主服务器上运行此命令；-reason \"string\" ### 指示您选择此命令操作的原因；-verbose ### 为日志记录选择详细模式",
+  "example": "bpstudel -label tst.dsk",
+  "source_kind": "manual",
+  "source_page": "P.407",
+  "forms": 2,
+  "option_tokens": "-label -group -M -reason -verbose"
  },
  {
   "name": "bpsturep",
@@ -489,10 +621,13 @@
   "purpose": "替换存储单元属性",
   "group": "存储与磁盘池",
   "risk": "low",
-  "syntax": "bpsturep [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bpsturep -label storage_unit_label [-verbose] [-host host_name | -nodevhost] [-path path_name | -dp disk_pool | -density density [-rt robot_type -rn robot_number] [-nh NDMP_attach_host] [-cj max_jobs] [-odo on_demand_only_flag] [-mfs max_fragment_size] [-maxmpx mpx_factor] [-cf clearfiles] [-flags flags] [-tt transfer_throttle] [-hwm high_water_mark] [-lwm low_water_mark] [-okrt ok_on_root] [[-addhost | -delhost] host_name [host_name]] [-hostlist host_name [host_name]] [-M master_server [,...] [-uw 1|0] ｜ bpsturep -group storage_unit_group [-addstu | -delstu] storage_unit_label [-M master_serv…",
+  "options": "-cf clearfiles 启用 NBU 介质以对备份数据执行数据转换操作；-cj max_jobs 该存储单元最多可允许的并行作业数；-density density_type 如果包含此选项，则存储单元类型是“介质管理器”；-dp disk_pool 指定磁盘池的名称；-dt disk_type 允许用户指定磁盘类型；-flags flags 将存储单元指定为暂存存储单元，此时可进行快速还原；…（余 20 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.417",
+  "forms": 2,
+  "option_tokens": "-cf -cj -density -dp -dt -flags -group -addstu -host -hwm -label -lwm -mfs -maxmpx -M -nh -nodevhost -odo -okrt -path -rn -rt -sm -tt -uw -verbose"
  },
  {
   "name": "bpstsinfo",
@@ -500,10 +635,13 @@
   "purpose": "显示存储服务器/LSU/映像/插件信息",
   "group": "存储与磁盘池",
   "risk": "low",
-  "syntax": "bpstsinfo [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bpstsinfo -comparedbandstu | -cdas -servername | -sn server_name | -storage_server storage_server -serverprefix server_prefix | -stype server_type [-lsuname lsu_name],... -oldservervolume old_sts_server:old_volume [-oldservervolume old_sts_server:old_volume ...] [-remote remote_server...] ｜ bpstsinfo -deleteimage | -di -servername | -sn server_name -serverprefix server_prefix -lsuname lsu_name -imagename image_name -imagedate image_date [-remote remote_server...] ｜ bpstsinfo -deleteimagegroup | -dig -servername | -sn server_name | -storage_server storage_server -serverprefix server_prefix -lsu…",
+  "options": "-comparedbandstu | -cdas 比较目录库中的映像信息和存储服务器物理介质上的映像信息；-comparedbandstu 将指定的前一 OpenStorage 服务器和卷与当前的 OpenStorage 服务器…；-deleteimage | -di 删除指定映像；-deleteimagegroup | -dig 删除指定映像组；-diskspaceinfo | -dsi 输出指定磁盘类型的聚合空间；-imagegrouplist | -igl 对于给定的映像和映像组类型，输出所有关联映像 ID；…（余 18 项见原文）",
+  "example": "bpstsinfo -lsuinfo -serverprefix \"ntap:\" -servername apricot /",
+  "source_kind": "manual",
+  "source_page": "P.393",
+  "forms": 10,
+  "option_tokens": "-comparedbandstu -comparedbandstu -deleteimage -deleteimagegroup -diskspaceinfo -imagegrouplist -imageinfo -lsuinfo -plugininfo -serverinfo -servercap -filteronimagemodetype -imagedate -imagedateend -imagedateend -imagedatestart -imagename -imagetype -lsuname -remote -servername -serverprefix -imageinfo -stype"
  },
  {
   "name": "nbdevconfig",
@@ -511,10 +649,13 @@
   "purpose": "预览/导入/创建/清点磁盘池",
   "group": "存储与磁盘池",
   "risk": "high",
-  "syntax": "`nbdevconfig -deletedp -dp name` / `-changestate -stype PureDisk -dp name`",
-  "options": "`-deletedp` 删除磁盘池；`-changestate` 改变状态（DOWN）；`-listdp` 列出。",
-  "example": "`nbdevconfig -deletedp -dp Disk-Pool-2`；`nbdevconfig -changestate -stype PureDisk -dp diskpool_alpha`",
-  "source_page": "P.451-600"
+  "syntax": "nbdevconfig -adddv -stype server_type [-dp disk_pool_name [-dv disk_volume_name]] [-M master_server] ｜ nbdevconfig -changedp [-noverbose] -stype server_lifecycle_type -dp disk_pool_name [-add_storage_servers storage_server...] | [-del_storage_servers storage_server...] [-hwm high_watermark_percent] [-lwm low_watermark_percent] [-max_io_streams n] [-comment comment] [-setattribute attribute] [-clearattribute attribute] [-M master_server] [-reason \"string\"] ｜ nbdevconfig -changestate [-noverbose] -stype server_type -dp disk_pool_name [-dv disk_volume_name] -state [UP | DOWN | RESET] [-M master_s…",
+  "options": "-clearattribute attribute 为还原或复制操作删除指定存储服务器或指定磁盘池的属性；-comment comment 为磁盘池添加注释；-config region:region-url 要获取Amazon云存储区域支持，请指定要在其中创建桶的区域；-configlist filename 捕获配置参数信息，并将其发送到指定的文件或相应的磁盘池；-dp disk_pool_name 指定 nbdevconfig 预览、清点或创建的磁盘池的名称；-dv disk_volume_name 磁盘卷的名称；…（余 16 项见原文）",
+  "example": "nbdevconfig -deletedp -dp Disk-Pool-2；nbdevconfig -changestate -stype PureDisk -dp diskpool_alpha",
+  "source_kind": "manual",
+  "source_page": "P.597",
+  "forms": 21,
+  "option_tokens": "-clearattribute -comment -config -configlist -dp -dv -dvlist -exclude -exclude -hwm -include -l -lwm -M -noverbose -reason -setattribute -st -state -setstsprefmedia -stype -U"
  },
  {
   "name": "nbdevquery",
@@ -522,10 +663,13 @@
   "purpose": "显示磁盘介质状态",
   "group": "存储与磁盘池",
   "risk": "low",
-  "syntax": "`nbdevquery -liststs -U` / `-listdp -dp name -stype PureDisk -D`",
-  "options": "`-liststs` 列出存储服务器；`-listdp` 列出磁盘池。",
-  "example": "`nbdevquery -liststs -U`；`nbdevquery -listdp -dp sim_dp1 -stype PureDisk -D`",
-  "source_page": "P.601-750"
+  "syntax": "nbdevquery -listconfig [-l | -U] -stype server_type -storage_server storage_server [-EMM emm_server] ｜ nbdevquery -listdp | -listmounts [-l | -U | -D] [-stype server_type] [-dp disk_pool_name] [-M master_server] [-EMM emm_server] ｜ nbdevquery -listdv [-l | -U | -D] -stype server_type [-dp disk_pool_name [-dvlist file]] [-M master_server] [-EMM emm_server]",
+  "options": "-D 将列表类型设置为转储调试数据；-dp disk_pool_name 指定要查询的磁盘池的名称；-dv disk_volume 仅显示指定磁盘卷的状态；-dvlist filename 指定包含卷信息的文件；-include | -exclude [ Primary | ReplicationSource | Mirror ]... 存在多个选项时，包括或过滤掉目标；-l 将列表类型设为短格式输出；…（余 10 项见原文）",
+  "example": "nbdevquery -liststs -U；nbdevquery -listdp -dp sim_dp1 -stype PureDisk -D",
+  "source_kind": "manual",
+  "source_page": "P.610",
+  "forms": 9,
+  "option_tokens": "-D -dp -dv -dvlist -include -l -listconfig -listdp -listdv -listglobals -listmediaid -listmounts -listreptargets -liststs -stype -U"
  },
  {
   "name": "nbstl",
@@ -533,10 +677,13 @@
   "purpose": "管理存储生命周期策略(SLP)",
   "group": "存储与磁盘池",
   "risk": "high",
-  "syntax": "`nbstl name -L` / `-add [-dc class] [-uf ...] [-residence ...]`",
-  "options": "`-L` 列出；`-add` 创建；`-delete` 删除。",
-  "example": "`nbstl lifecycle1 -L`；`nbstl HDLifecycle1 -add -dc Gold -uf 0,0,1,1,1 -residence AdvDisk1,...`",
-  "source_page": "P.751-900"
+  "syntax": "nbstl storage_lifecycle_name [-add | -modify | -modify_current | -modify_version] [-dc class] [-dp duplication_priority] [-version version_number] [-uf used_for1 [,used_for2,..used_forn]] [-source source1[,source2,..sourcen]] [-residence storage_unit1 | __NA__[,storage_unit2 | __NA__,..storage_unitn | __NA__]] [-pool volume_pool1 | __NA__[,volume_pool2 | __NA__,..volume_pooln | __NA__]] [-server_group host1 | *ANY* | *NONE* | __NA__[,host2 | *ANY* | *NONE* | __NA__,..hostn | *ANY* | *NONE* | __NA__]] [-managed m1[,m2,..mn]] [-rl retention_level1 | __NA__ [,retention_level2 | __NA__,..retention…",
+  "options": "-b 显示指定存储生命周期策略的名称；-conflicts 显示对此 SLP 的更改（如其他 nbstl 选项所述）会如何影响与此 SLP 相关联 …；-dc class 指定与该服务关联的数字数据分类；-delete 删除指定的存储生命周期策略；-defop T | F [,T | F,..,T | F] 为复制副本设置延迟操作标志；-dp duplication_priority 指定与此存储服务关联的复制作业优先级；…（余 20 项见原文）",
+  "example": "nbstl lifecycle1 -L；nbstl HDLifecycle1 -add -dc Gold -uf 0,0,1,1,1 -residence AdvDisk1, DadaDomain1,DataDomain2,cooperstown-tape1 -source 0,0,1,2",
+  "source_kind": "manual",
+  "source_page": "P.833",
+  "forms": 3,
+  "option_tokens": "-b -conflicts -dc -delete -defop -dp -json -l -L -M -modify -source -v -version -destpri -managed -mpx -pool -residence -rl -as -source -U -uf -wcopt -window"
  },
  {
   "name": "nbstlutil",
@@ -544,10 +691,13 @@
   "purpose": "SLP 实用程序",
   "group": "存储与磁盘池",
   "risk": "medium",
-  "syntax": "`nbstlutil -list -backupid id -U` / `list -l`",
-  "options": "`-list` 列出；`-modify`/`-reset` 改变副本状态。",
-  "example": "`nbstlutil -list -backupid dollhouse_1287744229 -U`；`nbstlutil list -l`",
-  "source_page": "P.751-900"
+  "syntax": "nbstlutil active [-lifecycle name] [-destination name] [-before mm/dd/yyyy hh:mm:ss | -after mm/dd/yyyy hh:mm:ss] ｜ nbstlutil inactive -lifecycle name | -destination name [-reactivation_time mm/dd/yyyy hh:mm:ss | -duration hours] [-before mm/dd/yyyy hh:mm:ss | -after mm/dd/yyyy hh:mm:ss] ｜ nbstlutil inactive -lifecycle name -destination name [-reactivation_time mm/dd/yyyy hh:mm:ss | -duration hours] [-before mm/dd/yyyy hh:mm:ss | -after mm/dd/yyyy hh:mm:ss]",
+  "options": "-after mm/dd/yyyy hh:mm:ss 将 SLP 辅助操作限制为在指定日期时间之后开始的备份；-b 仅列出备份 ID；-backupid value 指定要处理其映像的备份 ID；-before mm/dd/yyyy hh:mm:ss 将 SLP 辅助操作限制为在指定日期时间之前开始的备份；-client name 将列出的用于存储生命周期操作的映像限制为仅包含使用 name 值指定的客户 端上的那些映…；-destination name 选择预定要复制到使用 name 值指定的存储单元或存储单元组的映像；…（余 17 项见原文）",
+  "example": "nbstlutil -list -backupid dollhouse_1287744229 -U Image: Master Server : dollhouse Backup ID : dollhouse_1287744229 Client : dollhouse；nbstlutil list -l",
+  "source_kind": "manual",
+  "source_page": "P.841",
+  "forms": 13,
+  "option_tokens": "-after -b -backupid -before -client -destination -duration -force -jobid -json -l -lifecycle -mediaid -mediaserver -nowarn -policy -rt -sincetime -slpindex -storageserver -stype -U -version"
  },
  {
   "name": "nbcldutil",
@@ -555,10 +705,13 @@
   "purpose": "云存储实用程序",
   "group": "存储与磁盘池",
   "risk": "low",
-  "syntax": "nbcldutil [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "nbcldutil -appendcert -sourcecert source_certificate_path_and_name ｜ nbcldutil -copycert -sourcecert source_certificate_path_and_name [-destcert destination_certificate_path] ｜ nbcldutil -createbucket [-storage_server servername] [-cmscredname cmscredname] [-region regionname] [-j]",
+  "options": "-appendcert 此选项用于将证书数据以 .pem 格式附加到 NetBackup 云存储 CA 证书束；-cmscredname 凭据管理系统(CMS)凭据名称是您为凭据指定的名称；-copycert 此选项用于将证书复制到指定的目标；-createbucket 在云存储提供程序中创建存储桶；-destcert destination_certificate_path 使用此选项可将证书复制到特定路径目标；-help 显示命令或选项的帮助信息；…（余 5 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.552",
+  "forms": 6,
+  "option_tokens": "-appendcert -cmscredname -copycert -createbucket -destcert -help -j -region -sourcecert -username -validatecreds"
  },
  {
   "name": "msdpcldutil",
@@ -566,10 +719,13 @@
   "purpose": "不可篡改的云存储实用程序",
   "group": "存储与磁盘池",
   "risk": "low",
-  "syntax": "msdpcldutil [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "msdpcldutil create --bucket bucket_name --volume volume_name --mode retention_mode --min min_time --max max_time [--storageclass storage_class] [--credfile cred_file] [--enable_sas] [--enable_sp] [--enable_iama] [--enable_sts] ｜ msdpcldutil list [--bucket bucket_name | --filter bucket_name_filter] [--volume volume_name] [--credfile cred_file] [--enable_sas] [--enable_sp] [--enable_iama] [--enable_sts] ｜ msdpcldutil update mode --bucket bucket_name --volume volume_name --mode COMPLIANCE --live live_untildate [--credfile cred_file] [--enable_sas] [--enable_sp] [--enable_iama]",
+  "options": "--bucket bucket_name, -b bucket_name AWS S3 和 S3 兼容存储中的存储桶名称或 Azure blob 中的容器名称；--credfile credfile_path 包含以下格式的环境变量的凭据文件： MSDPC_ACCESS_KEY=your_stor…；--debug 提供更详细的调试日志；--inherit enable|disable, -i enable|disable 将保留模式从 ENTERPRISE 模式切换到 COMPLIANCE 模式时，请使用继承…；--live live_utildate, -l live_utildate 云不可篡改的卷有效持续时间；--max max_duration, -M max_duration 最大对象锁定持续时间：number 加上 D 或 Y；…（余 5 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.507",
+  "forms": 28,
+  "option_tokens": "--bucket --credfile --debug --inherit --live --max --min --mode --storageclass --userid --volume"
  },
  {
   "name": "bpmedia",
@@ -577,10 +733,13 @@
   "purpose": "冻结/解冻/暂停/取消暂停介质",
   "group": "介质与磁带",
   "risk": "high",
-  "syntax": "`bpmedia -movedb -m id -newserver s -oldserver s` / `-freeze/-unfreeze/-suspend/-resume`",
-  "options": "`-m` 介质 ID；`-freeze`/`-unfreeze`；`-movedb` 移动介质数据库。",
+  "syntax": "bpmedia -freeze | -unfreeze | -suspend | -unsuspend -m media_id [-h host] [-v] ｜ bpmedia -movedb -m media_id -newserver newservername [-newsvr_group groupname] [-oldserver oldservername] [-v] ｜ bpmedia -movedb -allvolumes -newserver newservername -oldserver oldservername [-v]",
+  "options": "-freeze 冻结指定的介质 ID；-unfreeze 解冻指定的介质 ID；-suspend 暂停指定的介质 ID；-unsuspend 取消暂停指定的介质 ID；-movedb -newserver newservername [-newsvr_group groupname] [-oldserver oldservername] 注意：-movedb 选项不能用于 NetBackup 服务器；-newserver newservername 指定将条目移动到的主机的名称；…（余 6 项见原文）",
   "example": "bpmedia -movedb -m DLT001 -newserver HOSTS2 -oldserver HOSTS1",
-  "source_page": "P.151-300"
+  "source_kind": "manual",
+  "source_page": "P.215",
+  "forms": 3,
+  "option_tokens": "-freeze -unfreeze -suspend -unsuspend -movedb -newserver -oldserveroldservername -movedb -movedb -m -h -v"
  },
  {
   "name": "bpmedialist",
@@ -588,10 +747,13 @@
   "purpose": "显示磁带介质状态",
   "group": "介质与磁带",
   "risk": "low",
-  "syntax": "bpmedialist [-mcontents -m id]",
-  "options": "`-mcontents` 显示介质内容；`-m` 介质 ID。",
-  "example": "`bpmedialist`；`bpmedialist -mcontents -m AEK802`",
-  "source_page": "P.151-300"
+  "syntax": "bpmedialist [-mlist] [-U | -l | -L] [-m media_id] [-rl ret_level] [-d density] [-p pool_name] [-json] [-h host_name | -M master_server,...] [-owner host_name | group_name] [-v] ｜ bpmedialist -summary [-U | -L] [-brief] [-p pool_name] [-h host_name | -M master_server,...] [-owner host_name | group_name] [-v] ｜ bpmedialist -mcontents -m media_id [-U | -l | -L] [-d density] [-h host_name | -M master_server,...] [-owner host_name | group_name] [-v] [-priority number]",
+  "options": "-mlist 生成“介质列表”报告（默认的报告类型）；-summary 生成“介质摘要”报告；-mcontents 生成“介质内容”报告；-brief 生成简短报告；-U 用户模式报告（默认的报告模式）；-L 长模式报告；…（余 14 项见原文）",
+  "example": "bpmedialist -mcontents -m AEK802；bpmedialist -M hatt,duo",
+  "source_kind": "manual",
+  "source_page": "P.219",
+  "forms": 4,
+  "option_tokens": "-mlist -summary -mcontents -brief -U -L -l -d -h -json -m -owner -M -M -p -priority -rl -rn -rt -v"
  },
  {
   "name": "bplabel",
@@ -599,10 +761,13 @@
   "purpose": "在磁带介质上写入标签",
   "group": "介质与磁带",
   "risk": "high",
-  "syntax": "bplabel [options]",
-  "options": "`-o` 覆盖（谨慎）；`-m` 介质 ID。",
-  "example": "【待确认】。",
-  "source_page": "P.151-300"
+  "syntax": "bplabel -m media_id -d density [-o] [-p volume_pool_name] [-n drive_name | -u device_number] [-host media_server] [-erase [-l]] [-priority number]",
+  "options": "-d density 这是一个必需的选项，用于指定装入介质的磁带驱动器的密度；-erase [-l] 此选项用于清除介质；-host media_server 变量 media_server 表示挂接此驱动器的主机；-m media_ID 该选项为必需选项，用于指定作为介质 ID 写入磁带标签的外部介质 ID；-n drive_name 无条件分配由 drive_name 指定的独立驱动器；-o 无条件地重写选定的介质ID；…（余 3 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.204",
+  "forms": 1,
+  "option_tokens": "-d -erase -host -m -n -o -p -priority -u"
  },
  {
   "name": "tpconfig",
@@ -610,10 +775,13 @@
   "purpose": "运行磁带配置实用程序",
   "group": "设备与机器人",
   "risk": "high",
-  "syntax": "tpconfig -add -robot N -robtype tld [-port n -bus n -target n lun | -cntlhost host]",
-  "options": "`-add` 添加机械手/驱动器；`-delete` 删除；`-robtype` 机械手类型。",
-  "example": "`tpconfig -add -robot 7 -robtype tld -port 0 -bus 0 -target 2 lun`；`tpconfig -add -robot 9 -robtype tld -cntlhost perch`",
-  "source_page": "P.751-900"
+  "syntax": "tpconfig [-noverify] ｜ tpconfig -d | -dl | -l ｜ tpconfig -add -drive -type drvtype -path drivepath [-nh ndmp_hostname] [-asciiname asciidrivename] [-index drvindex]] [-shared [yes|no]] [-cleanfreq hours] [-comment comment] [-drstatus UP | DOWN | DISABLED] [-scsi_protection [SPR | SR | NONE] [-robot robnum -robtype robtype] [-noverify] [-robdrnum robdrvnum | -VendorDrvName venddrvname | -ACS acsnum -LSM lsmnum -PANEL panelnum -DRIVE drivenum] [000-preview]",
+  "options": "-ACS acsnum, -LSM lsmnum, -PANEL panelnum, -DRIVE drivenum acsnum 按 ACS 库软件主机上的配置指定磁带库的编号；-add 添加驱动器、机械手、虚拟机、应用程序服务器或 Snapshot Manager，具体 取…；-asciiname asciidrivename 指定驱动器的名称；-bus bus 指定机械手或驱动器连接到的 SCSI 总线号；-cleanfreq hours 指定两次驱动器清洗间隔的小时数；-cntlhost cntlhost 此选项仅适用于 NetBackup Enterprise Server；…（余 38 项见原文）",
+  "example": "tpconfig -add -robot 7 -robtype tld -port 0 -bus 0 -target 2 lun 0；tpconfig -add -drive -type dlt -port 1 -bus 2 -target 3 /",
+  "source_kind": "manual",
+  "source_page": "P.886",
+  "forms": 69,
+  "option_tokens": "-ACS -add -asciiname -bus -cleanfreq -cntlhost -comment -d -dappservers -dsnapshotmanagers -ddiskarrays -ddnh -delete -dl -dmediaservers -dnh -drive -drive -drpath -drstatus -dsh -dvirtualmachines -index -key -l -lun -newasciiname -nh -noverify -password -path -port -refresh -requiredport -robdrnum -robot -robpath -robtype -shared -st -stype -target -type -update"
  },
  {
   "name": "tpautoconf",
@@ -621,10 +789,13 @@
   "purpose": "发现并配置设备",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "`tpautoconf -get_gdbhost` / `-set_gdbhost host` / `-verify host` / `-probe host`",
-  "options": "`-get_gdbhost` 返回 EMM 主机；`-set_gdbhost` 设置；`-verify`/`-probe` 验证 NDMP 等。",
-  "example": "`tpautoconf -get_gdbhost`；`tpautoconf -set_gdbhost server2`；`tpautoconf -verify ndmp_filer`",
-  "source_page": "P.751-900"
+  "syntax": "tpautoconf -get_gdbhost ｜ tpautoconf -set_gdbhost host_name ｜ tpautoconf -verify ndmp_host_name",
+  "options": "-probe ndmp_host_name 列出 NDMP 主机挂接的所有设备；-verify ndmp_host_name 检查 NDMP 主机的服务器名称",
+  "example": "tpautoconf -get_gdbhost；tpautoconf -set_gdbhost server2",
+  "source_kind": "manual",
+  "source_page": "P.880",
+  "forms": 7,
+  "option_tokens": "-probe -verify"
  },
  {
   "name": "tpclean",
@@ -632,10 +803,13 @@
   "purpose": "管理磁带驱动器清洗",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "`tpclean -L` / `-F drive hours`",
-  "options": "`-L` 显示清洗统计；`-F` 设置清洗频率。",
-  "example": "`tpclean -L`；`tpclean -F dlt_drv6 25`",
-  "source_page": "P.751-900"
+  "syntax": "tpclean -L | -C drive_name [-priority number] | -M drive_name | -F drive_name cleaning_frequency",
+  "options": "-C drive_name 启动机械手中某个驱动器的清洗；-L 输出清洗统计数据；-priority number 为作业指定 tpclean 在获取资源的介质-驱动器对时的新优先级；-M drive_name 指示已手动清洗了驱动器；-F drive_name cleaning_frequency 将指定驱动器的清洗频率设置为cleaning_frequency小时",
+  "example": "tpclean -L Drive Name Type Mount Time Frequency Last Cleaned Comment ********** **** ********** ********** ************ ******* dlt_drv6 dlt 3.0 0 N/A；tpclean -F dlt_drv6 25",
+  "source_kind": "manual",
+  "source_page": "P.883",
+  "forms": 1,
+  "option_tokens": "-C -L -priority -M -F"
  },
  {
   "name": "tpreq",
@@ -643,10 +817,13 @@
   "purpose": "请求装入磁带卷并分配驱动器文件名",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "tpreq -f file -m media_id -a mode -d type",
-  "options": "`-f` 文件名；`-m` 介质 ID；`-a` 访问模式（r/w）；`-d` 驱动器类型。",
+  "syntax": "tpreq -m media_id [-a accessmode] [-d density] [-p poolname] [-priority number] [-f] filename",
+  "options": "-m media_id 指定要装入的卷的介质 ID；-a accessmode 指定卷的访问模式；-d density 指定驱动器的密度；-p poolname 指定卷所在的卷池；-priority number 为作业指定一个新优先级来覆盖默认作业优先级；-f filename 指定与卷关联的文件",
   "example": "tpreq -f tape1 -m jlr01 -a w -d hcart",
-  "source_page": "P.901-1012"
+  "source_kind": "manual",
+  "source_page": "P.907",
+  "forms": 1,
+  "option_tokens": "-m -a -d -p -priority -f"
  },
  {
   "name": "tpunmount",
@@ -654,10 +831,13 @@
   "purpose": "从驱动器删除磁带卷并删磁带文件",
   "group": "设备与机器人",
   "risk": "medium",
-  "syntax": "tpunmount file",
-  "options": "`file` 关联文件。",
-  "example": "tpunmount tape1",
-  "source_page": "P.901-1012"
+  "syntax": "tpunmount [-f] filename [-force]",
+  "options": "-f filename 指定与介质关联的文件；-force 从独立驱动器中弹出卷（即使在 EMM 数据库中指定了 DO_NOT_EJECT_STAN…",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.910",
+  "forms": 1,
+  "option_tokens": "-f -force"
  },
  {
   "name": "tpext",
@@ -665,10 +845,13 @@
   "purpose": "更新 EMM 设备映射和外部属性文件",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "tpext [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.901-1012"
+  "syntax": "tpext -loadEMM",
+  "options": "",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.906",
+  "forms": 1,
+  "option_tokens": ""
  },
  {
   "name": "ltid",
@@ -676,10 +859,13 @@
   "purpose": "启动/停止介质管理器设备NetBackup 后台驻留程序",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "`ltid [-v]`（UNIX）；Windows 设备管理器服务",
-  "options": "`-v` 详细模式。",
-  "example": "/usr/openv/volmgr/bin/ltid -v",
-  "source_page": "P.451-600"
+  "syntax": "ltid [-v] [-logmounts [minutes]] [-noverify]",
+  "options": "-v 使用syslogd记录调试信息；-logmounts minutes 如果指定此选项，ltid 将使用 syslogd 来记录装入请求；-noverify 如果指定此选项，则 ltid 不检查驱动器名称",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.503",
+  "forms": 1,
+  "option_tokens": "-v -logmounts -noverify"
  },
  {
   "name": "stopltid",
@@ -688,9 +874,12 @@
   "group": "设备与机器人",
   "risk": "low",
   "syntax": "stopltid",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "options": "",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.871",
+  "forms": 1,
+  "option_tokens": ""
  },
  {
   "name": "tldcd",
@@ -700,10 +889,13 @@
   "purpose": "TLD 机械手控制/NetBackup 后台驻留程序",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "`tldcd [options]` / `tldd [options]`",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "tldcd [-v] [-t]",
+  "options": "-v 通过使用 syslogd 来记录调试信息；-t 终止 tldcd",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.876",
+  "forms": 1,
+  "option_tokens": "-v -t"
  },
  {
   "name": "vmquery",
@@ -711,10 +903,13 @@
   "purpose": "查询 EMM 数据库或分配/取消分配卷",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "`vmquery -h host -b -a` / `-assignbyid id type pool state time`",
-  "options": "`-b` 简短；`-a` 全部；`-assignbyid`/`-deassignbyid` 分配。",
-  "example": "`vmquery -h llama -b -a`；`vmquery -assignbyid A23456 hcart 1 0 1692028222`",
-  "source_page": "P.901-1012"
+  "syntax": "vmquery [-h EMM_server | volume_database_host, ... -h EMM_server | -h volume_database_host, ... -h volume_database_host] [-vltcid vault_container_id] [-b | -w | -W | l] -a | -m media_id | -v volume_group | -rn robot_number | -rt robot_type | -mt media_type | -p pool_number | -pn pool_name | -res robot_type robot_number robot_control_host robot_coord1 robot_coord2 | -assignbyid media_id media_type pool_number stat asg_time | -deassignbyid media_id pool_number stat",
+  "options": "-h EMM_Server | volume_database_host 此选项仅适用于 NetBackup Enterprise Server；-b 指定以简短输出格式显示卷信息；-w 指定以宽输出格式显示卷信息；-a 显示所有卷；-m media_id 按介质 ID 查询卷；-v volume_group 按卷组查询卷；…（余 12 项见原文）",
+  "example": "vmquery -h llama -b -a；vmquery -assignbyid A23456 hcart 1 0 1692028222",
+  "source_kind": "manual",
+  "source_page": "P.967",
+  "forms": 1,
+  "option_tokens": "-h -b -w -a -m -v -rn -rt -mt -p -pn -res -assignbyid -assignbyid -deassignbyid -deassignbyid -vltcid -W"
  },
  {
   "name": "vmadd",
@@ -722,10 +917,13 @@
   "purpose": "向 EMM 数据库添加卷",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "vmadd -m id -mt type -h host -b barcode -rt tld -rn n -rh host",
-  "options": "`-m` 介质 ID；`-b` 条形码；`-rt`/`-rn` 机械手类型/号；`-rh` 机械手主机。",
+  "syntax": "vmadd -m media_id -mt media_type [-h EMM_server | volume_database_host] [-verbose] [-b barcode] [-rt robot_type] [-rn robot_number] [-rh robot_host] [-rc1 rob_slot] [-rc2 rob_side] [-p pool_number] [-mm max_mounts | -n cleanings] [-d \"media_description\"]",
+  "options": "-m media_id 指定要添加的卷的介质 ID；-mt media_type 指定要添加的卷的介质类型；-h EMM_server | volume_database_host 此选项仅适用于 NetBackup Enterprise Server；-verbose 选择详细模式；-b barcode 指定附加到卷上的条形码；-rt robot_type 指定卷所在的机械手的类型；…（余 7 项见原文）",
   "example": "vmadd -m AJU244 -mt dlt -h llama -b AJU244 -rt tld -rn 1 -rh llama",
-  "source_page": "P.901-1012"
+  "source_kind": "manual",
+  "source_page": "P.939",
+  "forms": 1,
+  "option_tokens": "-m -mt -h -verbose -b -rt -rn -rh -rc1 -p -mm -n -d"
  },
  {
   "name": "vmchange",
@@ -733,10 +931,13 @@
   "purpose": "更改 EMM 数据库中的介质信息",
   "group": "设备与机器人",
   "risk": "high",
-  "syntax": "`vmchange -exp date -m id` / `-p pool -m id` / `-deassignbyid`",
-  "options": "`-exp` 截止日期；`-p` 卷池；`-deassignbyid` 取消分配。",
-  "example": "`vmchange -exp 12/31/12 23:59:59 -m AJS100`；`vmchange -p 1 -m AJS999`",
-  "source_page": "P.901-1012"
+  "syntax": "vmchange [-h EMM_server | volume_database_host] -vg_res -rt robot_type -rn robot_number -rh robot_control_host -v volume_group ｜ vmchange [-h EMM_server | volume_database_host] -res -m media_id -mt media_type -rt robot_type -rn robot_number -rh robot_control_host -v volume_group -rc1 rob_slot ｜ vmchange [-h EMM_server | volume_database_host] -exp date -m media_id",
+  "options": "-h EMM_server | volume_database_host 此选项仅适用于 NetBackup Enterprise Server；-rt robot_type 指定卷所在的机械手的类型；-rn robot_number 卷所在的机械手的唯一逻辑标识号；-rh robot_control_host 主机的名称，该主机控制卷所在的机械手；-v volume_group 卷组是标识位于相同物理位置的一系列卷的逻辑分组；-res 更改卷所在的位置；…（余 21 项见原文）",
+  "example": "vmchange -exp 12/31/12 23:59:59 -m AJS100；vmchange -p 1 -m AJS999",
+  "source_kind": "manual",
+  "source_page": "P.942",
+  "forms": 23,
+  "option_tokens": "-h -rt -rn -rh -v -res -m -mt -rc1 -exp -barcode -d -p -maxmounts -n -clean -b -vltcid -vltname -vltsent -vltreturn -vltslot -vltsession -map -w -verbose -ml"
  },
  {
   "name": "vmdelete",
@@ -744,10 +945,13 @@
   "purpose": "从 EMM 数据库删除卷",
   "group": "设备与机器人",
   "risk": "high",
-  "syntax": "`vmdelete -m id` / `-v volume_group`",
-  "options": "`-m` 单个卷；`-v` 卷组。",
-  "example": "`vmdelete -m AJS144`；`vmdelete -v DELETE_ME`",
-  "source_page": "P.901-1012"
+  "syntax": "vmdelete [-h EMM_server | volume_database_host] [-m media_id | -v volume_group]",
+  "options": "-h EMM_server | volume_database_host 此选项仅适用于 NetBackup Enterprise Server；-m media_id 指定要从卷数据库中删除的卷的介质 ID；-v volume_group 指定要删除的卷组",
+  "example": "vmdelete -m AJS144；vmdelete -v DELETE_ME",
+  "source_kind": "manual",
+  "source_page": "P.953",
+  "forms": 1,
+  "option_tokens": "-h -m -v"
  },
  {
   "name": "vmoprcmd",
@@ -755,10 +959,13 @@
   "purpose": "对驱动器执行操作员功能",
   "group": "设备与机器人",
   "risk": "medium",
-  "syntax": "`vmoprcmd -up n` / `-d ds`",
-  "options": "`-up` 启动驱动器；`-d ds` 显示驱动器状态。",
-  "example": "`vmoprcmd -up 0`；`vmoprcmd -d ds`",
-  "source_page": "P.901-1012"
+  "syntax": "vmoprcmd -devmon [pr | ds | hs] [-h device_host] default_operation ｜ vmoprcmd -dp [pr | ds | ad] [-h device_host] ｜ vmoprcmd -down | -up | -upopr | -reset drive_index [-h device_host]",
+  "options": "-assign drive_index mount_request_id 为装入请求分配驱动器；-assignbyname drive_name mount_request_id 此选项类似于-assign选项，只不过是由驱动器名称而不是驱动器索引来指定 驱动器；-comment drive_index [\"comment\"] 为驱动器添加注释；-commentbyname drive_name [\"comment\"] 此选项类似于 -comment 选项，只不过是由驱动器名称而不是驱动器索引来指 定驱动器；-crawlreleasebyname drive_name 此选项仅适用于 NetBackup Enterprise Server；-down；…（余 12 项见原文）",
+  "example": "vmoprcmd -up 0；vmoprcmd -d ds",
+  "source_kind": "manual",
+  "source_page": "P.955",
+  "forms": 13,
+  "option_tokens": "-assign -assignbyname -comment -commentbyname -crawlreleasebyname -down -up -upopr -downbyname -deny -resubmit -dp -devmon -h -hoststatus -nh -path -setpath"
  },
  {
   "name": "vmpool",
@@ -766,10 +973,13 @@
   "purpose": "管理卷池",
   "group": "设备与机器人",
   "risk": "high",
-  "syntax": "vmpool [options]",
-  "options": "`-list`/`-add`/`-delete` 卷池。",
-  "example": "【待确认】。",
-  "source_page": "P.901-1012"
+  "syntax": "vmpool [-h EMM_server | volume_database_host] -list_all [-b|-bx] | -list_scratch | -list_catalog_backup | -create -pn pool_name -description description [-mpf mpf_max] | -update -pn pool_name [-description description] [-reason \"string\"] [-mpf mpf_max] | -delete pool_name | -set_scratch pool_name | -unset_scratch pool_name | -set_catalog_backup pool_name | -unset_catalog_backup pool_name",
+  "options": "-h EMM_server | volume_database_host 此选项仅适用于 NetBackup Enterprise Server；-create -pn pool_name -description description -mpf mpf_max 添加新的卷池；-description 选项用于描述卷池；-update -pn pool_name [-description description] [-mpf mpf_max] 更改现有的卷池；-delete pool_name 删除卷池；-reason \"string\" 指示您执行此命令操作的原因",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.964",
+  "forms": 1,
+  "option_tokens": "-h -create -description -update -delete -reason"
  },
  {
   "name": "vmupdate",
@@ -777,10 +987,13 @@
   "purpose": "清点自动介质库并更新 EMM",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "vmupdate -rt tld -rn n -rh host -h master",
-  "options": "`-rt`/`-rn` 机械手类型/号；`-rh` 机械手主机；`-h` EMM 主机。",
+  "syntax": "vmupdate -rt robot_type -rn robot_number [-rh robot_host] [-h EMM_Server | volume_database_host] [[-if inventory_filter_value] [-if inventory_filter_value] ...] [-full] [-recommend] [-interactive] [-involgrp volume_group] [-outvolgrp volume_group] [-mt media_type] [-p pool_name] [-use_barcode_rules] [-use_seed] [-mp media_id_prefix] [-empty_map]",
+  "options": "-full 指定完整清单；-h EMM_server | volume_database_host 此选项仅适用于 NetBackup Enterprise Server；-if inventory_filter_value 此选项仅适用于 NetBackup Enterprise Server；-interactive 在更新卷配置前进行提示；-involgrp volume_group 为移入机械手的介质指定卷组；-mp media_id_prefix 指定前缀，它用作为没有条形码的介质生成新介质 ID 的种子；…（余 7 项见原文）",
   "example": "vmupdate -rt tld -rn 7 -rh macris -h mymaster",
-  "source_page": "P.901-1012"
+  "source_kind": "manual",
+  "source_page": "P.974",
+  "forms": 1,
+  "option_tokens": "-full -h -if -interactive -involgrp -mp -mt -outvolgrp -p -recommend -rh -rn -rt"
  },
  {
   "name": "vmphyinv",
@@ -788,10 +1001,13 @@
   "purpose": "清点磁带库/独立驱动器介质并更新卷数据库",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "vmphyinv [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.901-1012"
+  "syntax": "vmphyinv -rn robot_number] [-rh robot_control_host] [-h device_host][-pn pool_name] [-v volume_group] [-rc1 robot_coord1 -number number] [-drv_cnt count] [-non_interactive] [-mount_timeout timeout] [-priority number] [-verbose] ｜ vmphyinv -rn robot_number] [-rh robot_control_host] [-h device_host] -ml media_id:media_id:...:media_id [-drv_cnt count] [-non_interactive] [-mount_timeout timeout] [-priority number] [-verbose] ｜ vmphyinv -rn robot_number] [-rh robot_control_host] [-h device_host] [ { { [-slot_range from to] [-slot_list s1:s2:...:sN] } -d density } { { [-slot_range from to] [-slot_li…",
+  "options": "-rn robot_number 指定要清点其介质的介质管理器机械手编号；-rh robot_host 指定控制机械手的主机的名称；-h device_host 指定设备主机名；-pn pool_name 指定需要清点的卷（对应于 -rn 选项所指定的机械手）的池名称，该名称区分 大小写；-priority number 为清点作业指定一个新优先级，该优先级将覆盖默认作业优先级；-v volume_group 指定需要清点的卷（对应于 -rn 选项所指定的机械手）的卷组；…（余 7 项见原文）",
+  "example": "vmphyinv -rn 1 -rh shark；vmphyinv -rn 7 -rh whale -pn some_pool",
+  "source_kind": "manual",
+  "source_page": "P.960",
+  "forms": 4,
+  "option_tokens": "-rn -rh -h -pn -priority -v -rc1 -number -ml -d -u -n -verbose"
  },
  {
   "name": "vmrule",
@@ -799,10 +1015,13 @@
   "purpose": "管理条形码规则",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "vmrule [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.901-1012"
+  "syntax": "vmrule [-h EMM_server | volume_database_host] -listall [-b] | -add barcode_tag media_type pool_name max_mounts \"description\" | -change barcode_tag media_type pool_name max_mounts \"description\" | -delete barcode_tag",
+  "options": "-h EMM_server | volume_database_host 此选项仅适用于 NetBackup Enterprise Server；-listall [-b] 列出所有条形码规则的相关信息；-add barcode_tag media_type pool_name max_mounts \"description\" 添加新的条形码规则；-change barcode_tag media_type pool_name max_mounts \"description\" 更改条形码规则；-delete barcode_tag 删除条形码规则",
+  "example": "vmrule -list_all [-b] ABC,DLT,NetBackup,100,DataStore DLT Rule EFG,DLT,DataStore,0,DataStore DLT Rule",
+  "source_kind": "manual",
+  "source_page": "P.971",
+  "forms": 1,
+  "option_tokens": "-h -listall -add -change -delete"
  },
  {
   "name": "vmcheckxxx",
@@ -810,10 +1029,13 @@
   "purpose": "报告磁带库介质内容",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "vmcheckxxx [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.901-1012"
+  "syntax": "vmcheckxxx -rt robot_type -rn robot_number [-rh robot_host] [-h EMM_server | volume_database_host] [[-if inventory_filter_value] [-if inventory_filter_value] ...] [-full] [-list]",
+  "options": "-rt robot_type 指定要清点的机械手的类型；-rn robot_number 要清点的机械手的唯一逻辑标识号；-rh robot_host 控制机械手的主机的名称；-h EMM_server | volume_database_host 此选项仅适用于 NetBackup Enterprise Server；-if inventory_filter_value 此选项仅适用于 NetBackup Enterprise Server；-full 指定完整清单；…（余 1 项见原文）",
+  "example": "vmcheckxxx -rt tld -rn 1 -rh server2",
+  "source_kind": "manual",
+  "source_page": "P.949",
+  "forms": 1,
+  "option_tokens": "-rt -rn -rh -h -if -full -list"
  },
  {
   "name": "vmd",
@@ -821,10 +1043,13 @@
   "purpose": "运行 EMM NetBackup 后台驻留程序",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "vmd",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.901-1012"
+  "syntax": "vmd [-v]",
+  "options": "-v 如果要创建 debug/daemon 目录，则记录详细的调试信息（参见“错误”）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.951",
+  "forms": 1,
+  "option_tokens": "-v"
  },
  {
   "name": "nbftadm",
@@ -835,10 +1060,13 @@
   "purpose": "光纤传输(FT)管理",
   "group": "设备与机器人",
   "risk": "low",
-  "syntax": "`nbftadm` / `nbftconfig [options]` / `nbhba [options]`",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbftadm",
+  "options": "",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.651",
+  "forms": 1,
+  "option_tokens": ""
  },
  {
   "name": "vxlogcfg",
@@ -846,10 +1074,13 @@
   "purpose": "修改统一日志记录配置",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "vxlogcfg -a --prodid 51216 [-o orgid | -o ALL] -s [Key=Val]",
-  "options": "`-a` 添加/设置；`--prodid 51216`（NetBackup）；`-o` 创建者 ID；`-s` 设置项（DebugLevel/DiagnosticLevel/LogDirectory）。",
-  "example": "`vxlogcfg -a --prodid 51216 --orgid 111 -s`；`vxlogcfg -a --prodid 51216 -o ALL -s DebugLevel=3`",
-  "source_page": "P.901-1012"
+  "syntax": "vxlogcfg -a -p ProductID -c ConfigPath -n Names [-q] ｜ vxlogcfg -a -p ProductID -o OriginatorID -s keyname=value [-q] ｜ vxlogcfg -a -p ProductID -g LogSet -s keyname=value [-q]",
+  "options": "",
+  "example": "vxlogcfg -a --prodid 51216 --orgid 111 -s LogDirectory=/usr/openv/logs；vxlogcfg -a --prodid 51216 -o ALL -s DebugLevel=3 -s DiagnosticLevel=3",
+  "source_kind": "manual",
+  "source_page": "P.990",
+  "forms": 9,
+  "option_tokens": ""
  },
  {
   "name": "vxlogview",
@@ -857,10 +1088,13 @@
   "purpose": "显示统一日志记录组件日志",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "`vxlogview -a` / `--prodid id --display D,T,m,x`",
-  "options": "`-a` 全部；`--prodid` 产品 ID（PBX=50936）；`--display` 显示字段。",
-  "example": "`vxlogview -a`；`vxlogview --prodid 50936 --display D,T,m,x`",
-  "source_page": "P.901-1012"
+  "syntax": "vxlogview[-A] [-b StartDate] [-e EndDate] [-D] [-G Directory] [-g LogSet] [-I] [-i FileID] [-K HostName] [-L SeverityLevel] [-m Entity] [-N LevelMsgTypes] [-n NumberofDays] [-o OriginatorID] [-P ProcessID] [-p ProductID] [-r Result] [-s Subject] [-T ThreadID] [-t hh:mm:ss] [-X ContextToken] [-y] ｜ vxlogview -a [-p ProductID] {[-d DisplayOption,...] [-R ResourceDirectory] [-z TimeZone] [-l Locale]} ｜ vxlogview -q QueryName -f FileName {[-d DisplayOption,...][-R ResourceDirectory] [-z TimeZone] [-l Locale]}",
+  "options": "-b ’1/1/2013 12:00:00 AM’ 如果未指定 -b，则将显示从日志文件开头到给定结束时间的消息（请参见 -e 选项）；--endate ’1/1/2013 12:00:00 PM’ 如果未指定 -e 选项，则 vxlogview 将显示从给定开始日期和时间（请参见 -b…；-n --days NumberOfDays 显示最近 NumberOfDays 天记录的消息",
+  "example": "vxlogview -a；vxlogview --where \"(prodid = 'NB') && (stdate >= '11/18/10 0:0:0",
+  "source_kind": "manual",
+  "source_page": "P.1002",
+  "forms": 6,
+  "option_tokens": "-b --endate -n"
  },
  {
   "name": "vxlogmgr",
@@ -868,10 +1102,13 @@
   "purpose": "管理统一日志文件",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "`vxlogmgr -m --auto --dir dir` / `-d --prodid NB -n days`",
-  "options": "`-m` 移动旧日志；`-d` 删除；`-n` 天数。",
-  "example": "`vxlogmgr -m --auto --dir /tmp/nblogs`；`vxlogmgr -d --prodid NB -n 15`",
-  "source_page": "P.901-1012"
+  "syntax": "vxlogmgr { -c | -m } -f AbsoluteDir [-a] ｜ vxlogmgr { -d | -F } [-a] ｜ vxlogmgr {-c | -m | -A filename} -f AbsoluteDir [-p ProductID] [-o OriginatorID] [-n Days] [-t Time] [-b StartDate] [-g LogSet] [-e EndDate] [-q] [-z]",
+  "options": "-n --days NumberOfDays 管理过去 NumberOfDays 天中为指定操作创建的日志文件",
+  "example": "vxlogmgr -m --auto --dir /tmp/nblogs；vxlogmgr -d --prodid NB -n 15",
+  "source_kind": "manual",
+  "source_page": "P.997",
+  "forms": 7,
+  "option_tokens": "-n"
  },
  {
   "name": "bptestbpcd",
@@ -879,10 +1116,13 @@
   "purpose": "测试 bpcd 连接并验证连接选项",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "bptestbpcd -host name",
-  "options": "`-host` 目标服务器。",
-  "example": "bptestbpcd -host fred",
-  "source_page": "P.301-450"
+  "syntax": "bptestbpcd [-host hostname] [-client client_name] [-M server] [-connect_options 0|1|2 0|1|2 0|1|2|3] [-connect_timeout seconds [-wait_to_close seconds] [-verbose]",
+  "options": "-client client_name 要连接到的系统的客户端名称；-host 和 -client，则使用本地系统的主机名；-host hostname 指定要连接到的系统的主机名称；-M server 指定启动到目标主机或客户端的连接的NetBackup服务器的主机名；-verbose 在成功连接到目标主机或客户端上的 bpcd 之后，请求并显示远程主机中的关 键配置信息",
+  "example": "bptestbpcd -host fred 1 1 1 127.0.0.1:49613 -> 127.0.0.1:51195 PROXY 10.0.0.32:38828 -> 10.0.0.59:1556 127.0.0.1:53454 -> 127.0.0.1:52214 PROXY 10.0.0.32:54869 -> 10.0.0.59:1556",
+  "source_kind": "manual",
+  "source_page": "P.425",
+  "forms": 1,
+  "option_tokens": "-client -host -host -M -verbose"
  },
  {
   "name": "bptestnetconn",
@@ -890,10 +1130,13 @@
   "purpose": "测试和分析配置与连接",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "`bptestnetconn -l` / `-b`",
-  "options": "`-l` 列出所有服务器；`-b` 列出非默认设置。",
-  "example": "`bptestnetconn -l`；`bptestnetconn -b`",
-  "source_page": "P.301-450"
+  "syntax": "bptestnetconn [-v] -h | -b | -l ｜ bptestnetconn [-v] [-i | -frap] [-s | -H hostname] ｜ bptestnetconn [-v] [-c[service_name] [-o time_value] [-t time_value]] [ -H hostname | -s ] [-x]",
+  "options": "-a 或 --all 报告所有时间；-b 或 --confchecker 验证 bp.conf (UNIX) 或 NetBacku…；-c 或 --connect service_name 将 connectToObject 时…；-e 或 --retrycount retry_count 指定在 Web 服务连接失败时可执…；-f 或 --flkup 报告一个或多个指定主机的所有正向 DNS 查找时间；-h 或 --help 显示此帮助消息；…（余 14 项见原文）",
+  "example": "bptestnetconn -l knothead.example.com；bptestnetconn -b CLIENT_PORT_WINDOW (min) = 2024 [0] CLIENT_PORT_WINDOW (max) = 4048 [0] CLIENT_CONNECT_TIMEOUT = 30 [300] SERVER_CONNECT_TIMEOUT = 10 [30]",
+  "source_kind": "manual",
+  "source_page": "P.429",
+  "forms": 5,
+  "option_tokens": "-a -b -c -e -f -h -H -i -l -O -o -p -r -s -T -t -u -v -w -x"
  },
  {
   "name": "bpclntcmd",
@@ -901,10 +1144,13 @@
   "purpose": "测试 NetBackup 功能/启用 FT 服务",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "bpclntcmd [options]",
-  "options": "【待确认】（常配合 `-pn`/`-hn`/`-ip` 解析验证）。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpclntcmd [-sv] [-pn [-verbose]] [-self] [-hn hostname] [-server NBU_master] [-ip ip_address] [-gethostname] [-is_local_host hostname] [-is_server hostname] [-is_media_server hostname] [-is_master_server hostname] [-is_emm_server hostname] [-get_local_client_patch_version] [-get_local_server_patch_version] [-check_vxss] [-check_vxss_with_host hostname] [-get_pbx_port hostname] [-get_remote_host_version hostname] [-reverse_name_lookup [allowed | restricted | prohibited]] [-sanclient [0 | 1]] [-get_fqdn hostname] [-get_local_dn] [-get_local_fqdn] [-get_local_sn] [-is_trusted_master hostname]",
+  "options": "-gethostname 返回 NetBackup 在本地系统上使用的主机名；-hn hostname 返回有关在 hostname 变量中标识的主机名的名称、别名和 IP 地址信息；-ip ip_address 返回有关 IP 地址 ip_address 的主机名、别名和 IP 地址信息；-pn [-verbose] 返回主服务器所记录的您的主机名（或对等名）；-sanclient [ 0 | 1 ] 0 – 禁用客户端光纤传输 (FT) 服务；-self 返回有关本地系统的信息；…（余 2 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.88",
+  "forms": 1,
+  "option_tokens": "-gethostname -hn -ip -pn -sanclient -self -server -sv"
  },
  {
   "name": "backupdbtrace",
@@ -914,10 +1160,13 @@
   "purpose": "跟踪/合并备份作业调试日志",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "`backupdbtrace [options]` / `backuptrace [options]`",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "backupdbtrace [-server name] [-job_id number] [-start_time hh:mm:ss] [-end_time hh:mm:ss] mmddyy [mmddyy ...]",
+  "options": "-server 启动 backupdb 命令的介质服务器的名称",
+  "example": "backupdbtrace -job_id 5 050613",
+  "source_kind": "manual",
+  "source_page": "P.24",
+  "forms": 1,
+  "option_tokens": "-server"
  },
  {
   "name": "bpgetdebuglog",
@@ -925,10 +1174,13 @@
   "purpose": "列出调试日志文件",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "`duplicatetrace`/`importtrace`/`restoretrace`/`verifytrace [options]`",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600 / P.751-900 / P.901-1012"
+  "syntax": "bpgetdebuglog remote_machine [remote_program mmddyy [user_name|user_name@domain_name]]",
+  "options": "",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.160",
+  "forms": 1,
+  "option_tokens": ""
  },
  {
   "name": "mklogdir",
@@ -936,10 +1188,13 @@
   "purpose": "创建带建议权限的日志目录",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "mklogdir [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "mklogdir [-create] [-fixFolderPerm] [-dryrun] [-list] [logdirname(s)]log directory name] [-user username]",
+  "options": "-create 创建具有建议权限（由 Veritas 标识）的所有 NetBackup 日志目录；-list 显示所有 NetBackup 日志目录和权限集相关详细信息的列表；-fixFolderPerm 如果未为已存在的NetBackup日志目录和其中的文件设置权限，则设置建议权 限；-dryrun 允许用户在做出更改前查看这些更改；-help 显示 mklogdir 命令的可能选项；-user username 为所需进程日志目录创建用户文件夹",
+  "example": "mklogdir -create；mklogdir -fixFolderPerm",
+  "source_kind": "manual",
+  "source_page": "P.505",
+  "forms": 1,
+  "option_tokens": "-create -list -fixFolderPerm -dryrun -help -user"
  },
  {
   "name": "nbfirescan",
@@ -947,10 +1202,13 @@
   "purpose": "扫描 SCSI 磁盘设备并输出报告",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "nbfirescan [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbfirescan",
+  "options": "",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.648",
+  "forms": 1,
+  "option_tokens": ""
  },
  {
   "name": "nblogparser",
@@ -958,10 +1216,13 @@
   "purpose": "分析 NetBackup 日志",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "nblogparser [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nblogparser [-logbase log_base_dir] -logloc log_location | -logdir log_dir [-appname app1,app2,...,appN] [-p pid] [-t tid] [-ctx | -X context_str] [-function function_name] [-v verbosity] [-b YYYY/MM/DD hh:mm:ss] [-e YYYY/MM/DD hh:mm:ss]",
+  "options": "",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.712",
+  "forms": 1,
+  "option_tokens": ""
  },
  {
   "name": "nbperfchk",
@@ -969,10 +1230,13 @@
   "purpose": "度量磁盘阵列/网络读写速度",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "nbperfchk [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbperfchk -i option -o option [-s filesize] [-syncend] [-bs buffersize] [-directio] [-n number_of_buffers] [-nr] [-q] [-rc] [-ri interval] [-rp] [-v]",
+  "options": "-bs buffersize 对于 buffersize，请指定运行 nbperfchk 时要使用的读取缓冲区大小；-directio 使用此选项可最大限度地减少对指定文件的输入和输出缓存影响；-i inputpath 使用 -i 选项，可以为 nbperfchk 命令提供输入；-n 指定缓冲区的数量；-nr 此选项将取消测试详细信息，并且仅在命令退出时显示最终报告；-o outputpath 使用 -o 选项可为 nbperfchk 命令指定输出选项；…（余 7 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.745",
+  "forms": 1,
+  "option_tokens": "-bs -directio -i -n -nr -o -q -rc -ri -rp -s -syncend -v"
  },
  {
   "name": "nbsmartdiag",
@@ -980,10 +1244,13 @@
   "purpose": "检测进程性能问题并收集信息",
   "group": "日志与排错",
   "risk": "low",
-  "syntax": "nbsmartdiag [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbsmartdiag -install ｜ nbsmartdiag -uninstall ｜ nbsmartdiag -start",
+  "options": "-help 显示 nbsmartdiag 实用程序的帮助输出；-install 安装 nbsmartdiag 实用程序；-start 启动 nbsmartdiag 实用程序；-terminate 停止 nbsmartdiag 实用程序；-uninstall 卸载 nbsmartdiag 实用程序；-version 显示 nbsmartdiag 实用程序的版本信息",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.807",
+  "forms": 7,
+  "option_tokens": "-help -install -start -terminate -uninstall -version"
  },
  {
   "name": "nbcertcmd",
@@ -991,10 +1258,13 @@
   "purpose": "请求/管理基于主机 ID 的证书与令牌",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "high",
-  "syntax": "`nbcertcmd -createToken -name n -reissue -validFor 10D` / `-listAllCertificates`",
-  "options": "`-createToken` 创建令牌；`-deleteToken` 删除；`-revokeCertificate` 吊销；`-getCACertificate` 获取 CA。",
-  "example": "nbcertcmd -createToken -name acme01_HR05 -reissue -validFor 10D",
-  "source_page": "P.451-600"
+  "syntax": "nbcertcmd -checkClockSkew [-server master_server_name] ｜ nbcertcmd -cleanupCRLCache -expired | -issuerHash SHA-1_hash_of_CRL_issuer_name ｜ nbcertcmd -cleanupToken [-server master_server_name]",
+  "options": "-all 显示所有令牌，包括已达到其最大使用计数或已失效的令牌；-caUsage 指定证书颁发机构 (CA) - NetBackup 域支持的 NetBackup CA …；-certDeployLevel level 指定 NetBackup 证书的部署级别；-setSecConfig 命令；-settSecConfig -certDeployLevel 操作前重新进行身份验证；-certPath 指定证书文件的路径；…（余 33 项见原文）",
+  "example": "nbcertcmd -createToken -name acme01_HR05 -reissue -validFor 10D；nbcertcmd -getCertificate -token -server nbmaster01.acme.com",
+  "source_kind": "manual",
+  "source_page": "P.534",
+  "forms": 40,
+  "option_tokens": "-all -caUsage -certDeployLevel -setSecConfig -settSecConfig -certPath -crlCheck -crlPath -ECA -envtoken -file -fingerPrint -fmt -force -host -hostId -hostnameCerts -jks -json -maxUses -name -NBCA -passphrasePath -privateKeyPath -preCheck -reason -reasonCode -reissue -remoteHost -requestFile -server -revoke -serviceUser -subject -token -trustStorePath -updateTrustVersion -validFor -web"
  },
  {
   "name": "nbseccmd",
@@ -1002,10 +1272,13 @@
   "purpose": "运行安全配置服务实用程序",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "medium",
-  "syntax": "`nbseccmd [options]`（如 `-setsecurityconfig -insecurecommunication on`）",
-  "options": "`-setsecurityconfig` 安全配置；`-drpkgpassphrase` DR 包密码。",
-  "example": "nbseccmd -setsecurityconfig -insecurecommunication on",
-  "source_page": "P.751-900"
+  "syntax": "nbseccmd -disableMPA ｜ nbseccmd -drpkgpassphrase ｜ nbseccmd -getNBKeysize [-server master_server_name] [-json]",
+  "options": "-activatenewca | -a 使用此选项激活可以开始颁发未来 NetBackup 证书的新 NetBackup CA；-auditretentionperiod number_of_days 指定要为审核报告保留用户操作的天数；-autoaddhostmapping [on|off] 使用此选项管理将主机 ID 添加到主机名或主服务器自动检测到的 IP 地址的行 为；-autoaddhostmapping 值的当前设置；-completeMigration | -c 使用此选项可完成 NetBackup CA 迁移过程 ，并清除主服务器上的迁移状态；-decommissionCA | -d 使用此选项可停用具有给定指纹的 NetBackup CA；…（余 45 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.786",
+  "forms": 13,
+  "option_tokens": "-activatenewca -auditretentionperiod -autoaddhostmapping -autoaddhostmapping -completeMigration -decommissionCA -digit -disableMPA -domainname -drpkgpassphrase -dteglobalmode -setsecurityconfig -dtemediamode -externalcertidentity -fingerprint -fpfile -force -completeMigration -getNBKeysize -getpassphraseconstraints -getsecurityconfig -insecurecommunication -externalcertidentity -hostsPendingRenewal -hostspendingtrustpropagation -info -initiateMigration -insecurecommunication -json -keysize -lowercase -masterserver -minlength -nbcamigrate -nbcaList -resetMFA -quiet -reason -remotemasterserver -remoteonly -setpassphraseconstraints -setsecurityconfig -setuptrustedmaster -setuptrustedmaster -state -summary -syncMigrationDB -uppercase -userinfo -username -workflow"
  },
  {
   "name": "nbkmscmd",
@@ -1013,10 +1286,13 @@
   "purpose": "配置密钥管理服务(KMS)",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "nbkmscmd [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbkmscmd -configureCredential -credName credential_name -certPath certificate_file_path -privateKeyPath private_key_file_path -trustStorePath CA_certificate_file_path [-passphrasePath private_key_passphrase_file_path] [-crlCheckLevel LEAF | CHAIN | DISABLE] [-server master_server_name] [-description description] [-force] To configure NetBackup KMS (NBKMS): ｜ nbkmscmd -configureKMS -name configuration_name -type NBKMS -hmkId host_master_key_ID_to_identify_HMK_passphrase -kpkId key_protection_key_ID_to_identify_KPK_passphrase [-useRandomPassphrase 0 | 1] [-enabledForBackup 0 | 1] [-priority prio…",
+  "options": "-algorithm algorithm 指定创建的密钥的加密算法；-certPath certificate_file_path 指定用于连接到远程服务器的证书的路径；-comment comment 指定有关密钥的注释；-credId credential_ID 指定 KMS 配置的凭据 ID；-credName credential_name 指定 KMS 配置的凭据名称；-crlCheckLevel LEAF | CHAIN | DISABLE 指定外部 KMS 服务器证书的吊销检查级别；…（余 24 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.700",
+  "forms": 15,
+  "option_tokens": "-algorithm -certPath -comment -credId -credName -crlCheckLevel -description -enabledForBackup -force -hmkId -jsonCompact -jsonRaw -keyGroupName -keyName -keyPassphraseFilePath -kmsServerName -kpkId -name -pageLimit -pageOffset -passphrasePath -port -priority -privateKeyPath -reason -server -status -trustStorePath -type -useRandomPassphrase"
  },
  {
   "name": "nbkmsutil",
@@ -1024,10 +1300,13 @@
   "purpose": "运行 KMS 实用程序",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "nbkmsutil [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbkmsutil [-createkey] [-createkg] [-deletekey] [-deletekg] [-export] [-gethmkid] [-getkpkid] [-import] [-ksstats] [-listkeys] [-listkgs] [-modifyhmk] [-modifykey] [-modifykg] [-modifykpk] [-quiescedb] [-recoverkey] [-unquiescedb] ｜ nbkmsutil -createkey [ -nopphrase ] -kgname key_group_name -keyname key_name [ -activate ] [ -desc description ] ｜ nbkmsutil -createkg -kgname key_group_name [ -cipher type ] [ -desc description ]",
+  "options": "-activate 将指定密钥的状态设为 active；-activekey 检索特定密钥组的活动密钥的详细信息；-cipher 密钥组支持的密码类型；-emptykgs 检索有零个密钥的所有密钥组的详细信息；-keyname key_name 指定密钥的名称；-kgname key_group_name 指定密钥组的名称；…（余 6 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.707",
+  "forms": 19,
+  "option_tokens": "-activate -activekey -cipher -emptykgs -keyname -kgname -name -noactive -nopphrase -noverbose -state -tag"
  },
  {
   "name": "nbkmiputil",
@@ -1035,10 +1314,13 @@
   "purpose": "外部 KMS 服务器操作",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "nbkmiputil [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbkmiputil -getKey -kmsServer kms_server_name -port kms_server_port -trustStorePath CA_certificate_file_path -certPath certificate_file_path -privateKeyPath private_key_file_path -keyId key_ID [-kadLength KAD_length] | -nbKeyGroup key_group_name [-kadLength KAD_length] | -kad key_associated_data [-passphrasePath private_key_passphrase_file_path] [-crlCheckLevel LEAF | CHAIN | DISABLE] [-getDetails] [-connectTimeout time_in_seconds] [-requestTimeout time_in_seconds] [-kmipVersion version] [-jsonCompact] ｜ nbkmiputil -listKeyIDs -kmsServer kms_server_name -port kms_server_port -trustStorePath CA…",
+  "options": "-activekey 指定是否仅列出活动 NetBackup 密钥；-attributeName 指定要设置的自定义属性名称；-attributeValue 指定要设置的自定义属性值；-certPath 指定要用于向外部 KMS 服务器进行身份验证的 PEM 编码证书的路径；-connectTimeout 指定连接到外部 KMS 服务器的超时值（以秒为单位）；-crlCheckLevel 指定CRL检查级别；…（余 19 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.695",
+  "forms": 6,
+  "option_tokens": "-activekey -attributeName -attributeValue -certPath -connectTimeout -crlCheckLevel -extended -getDetails -jsonCompact -kad -kadLength -keyId -kmsServer -kmipVersion -maxItems -nbKeyGroup -offset -passphrasePath -port -privateKeyPath -requestTimeout -revocationReason -stateType -trustStorePath -verbose"
  },
  {
   "name": "bpkeyutil",
@@ -1046,10 +1328,13 @@
   "purpose": "标准加密密钥文件实用程序",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "bpkeyutil [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.151-300"
+  "syntax": "bpkeyutil [-stdin | -insert | -delete] [-display] [-clients client_name1[,client_name2,...]] [-M server]",
+  "options": "-clients client_name1[,client_name2,...,client_namen] 密钥文件所在的客户端的名称；-delete 删除密钥文件中现有的密码；-display 显示有关密钥文件的信息；-insert 在密钥文件中插入新的 NetBackup 密码，以加密该客户端上的 NetBackup …；-M server 客户端的主服务器的名称；-stdin 从标准输入中读取密码",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.202",
+  "forms": 1,
+  "option_tokens": "-clients -delete -display -insert -M -stdin"
  },
  {
   "name": "bpkeyfile",
@@ -1057,10 +1342,13 @@
   "purpose": "旧式密钥文件实用程序",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "bpkeyfile [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.151-300"
+  "syntax": "bpkeyfile [-stdin] [-change_key_file_pass_phrase] [-change_netbackup_pass_phrase] [-display] key_file_path",
+  "options": "-display 显示有关密钥文件的信息；-stdin 从标准输入中读取密码",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.200",
+  "forms": 1,
+  "option_tokens": "-display -stdin"
  },
  {
   "name": "bpnbat",
@@ -1068,10 +1356,13 @@
   "purpose": "执行身份验证任务",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "`bpnbat -WhoAmI [-cf credfile]` / `-LoginMachine`",
-  "options": "`-WhoAmI` 查计算机证书；`-LoginMachine` 登录。",
-  "example": "【待确认】。",
-  "source_page": "P.151-300"
+  "syntax": "bpnbat [-AddDomain | -RemoveDomain] Private_Domain ｜ bpnbat [-AddMachine] ｜ bpnbat [-AddUser | -RemoveUser] Name Private_Domain",
+  "options": "-AddMachine 在专用的 Veritas Product Authentication 中注册计算机；-GetBrokerCert 获取代理证书而无需向代理验证身份；-Login [-Info answer_file] [-cf credential_file] [-LoginType AT|WEB|APIKEY|WEBUI][-requestApproval] [-i | -Interactive] 向系统标识您的身份；-login 命令；-Info 选项可接受应答文件中的用户名、密码和域信息；-requestApproval 选项仅适用于 WEBUI 登录；…（余 10 项见原文）",
+  "example": "bpnbat -Login；bpnbat -WhoAmI",
+  "source_kind": "manual",
+  "source_page": "P.232",
+  "forms": 13,
+  "option_tokens": "-AddMachine -GetBrokerCert -Login -login -Info -requestApproval -LoginMachine -Logout -LogoutType -RemoveBrokerCert -RenewCred -ShowBrokerCerts -ShowMachines -skipDomainValidation -Version -WhoAmI"
  },
  {
   "name": "bpnbaz",
@@ -1079,10 +1370,13 @@
   "purpose": "执行授权管理任务",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "bpnbaz [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.151-300"
+  "syntax": "bpnbaz -[AddGroup | DelGroup] Group_Name [-M server] [-Server server1.domain.com] [-CredFile Credential] ｜ bpnbaz -[AddPerms | DelPerms] Permission_1[,Permission_2,...] -Group Group_Name -Object Object [-M server] [-Server server1.domain.com] [-CredFileCredential] ｜ bpnbaz -[AddPolicy | DelPolicy] Policy_Name [-M server] [-Server server1.domain.com] [-CredFile Credential]",
+  "options": "-all 扫描所有存储单元或策略，并收集在策略中找到的所有关联的唯一主机名；-CredFile Credential 指定从中获取 Veritas Product Authentication and Au…；-disable 在目标主机上禁用 NBAC (USE_VXSS = PROHIBITED)；-dryrun 生成接收安全证书的计算机列表；-file progress_file 为进度日志指定一个不同的文件名；-fsa 将一个特定的操作系统用户置备为NetBackup管理员；…（余 9 项见原文）",
+  "example": "bpnbaz -AddGroup \"New Group 1\" -server test.domain.veritas.com Operation completed successfully.；bpnbaz -DelGroup \"New Group 1\" -server test.domain.veritas.com Operation completed successfully.",
+  "source_kind": "manual",
+  "source_page": "P.242",
+  "forms": 25,
+  "option_tokens": "-all -CredFile -disable -dryrun -file -fsa -images -M -Object -OSGroup -out -ProvisionCert -reason -Server -Silent"
  },
  {
   "name": "vssat",
@@ -1090,10 +1384,13 @@
   "purpose": "配置身份验证服务(AT)",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "`vssat [options]`（如 `setexpiryintervals -p plugin -t user -e 2592000`）",
-  "options": "`setexpiryintervals` 设置凭据有效期。",
-  "example": "【待确认】。",
-  "source_page": "P.901-1012"
+  "syntax": "vssat addldapdomain -d DomainName -s server_URL -u user_base_DN -g group_base_DN -m admin_user_DN [-w admin_user_password] [-f trusted_CA_file_name] [-tp TLS_protocol_version_to_be_disabled] [-cs cipher_suite_list] [-t rfc2307 | msad | {-c user_object_class -a user_attribute -q user_GID_attribute -un user_display_name_attribute -ui user_ID_attribute -ud user_description_attribute -x group_object_class -y group_attribute -z group_GID_attribute -gn group_display_name_attribute -gi group_ID_attribute -gd group_description_attribute [-k DN | UID]]} [-F] ｜ vssat listldapdomains [-F] ｜ vssat removel…",
+  "options": "--broker host:1556:nbatd 代理的主机和端口；--domain type:name 保留要验证的组或主体的域的名称；--groupname name 要验证的组的名称；--prplname prpl_name 要验证的主体的名称；-i 和 -o；--acceptVCenterCertificates 如果要接受 NetBackup 从 vCenter Server 接收的所有证书，则使用…；…（余 10 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.979",
+  "forms": 5,
+  "option_tokens": "--broker --domain --groupname --prplname -i --acceptVCenterCertificates -o -p --register -t -u --unregister -unregisterlocal --upgrade -v --validate"
  },
  {
   "name": "nbidpcmd",
@@ -1101,10 +1398,13 @@
   "purpose": "配置 IDP / SAML / SSO",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "nbidpcmd [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbidpcmd -ac -n IDP configuration name -mxp IDP XML metadata file [-t SAML2] [-e true | false] [-u IDP user field] [-g IDP user group field] [-M master_server] [-cCert] [-f] For IDP configuration and ECA SAML keystore configuration, either of the commands shown can be used: Use NetBackup ECA configured keystore for SAML keystore configuration: ｜ nbidpcmd -ac -n IDP configuration name -mxp IDP XML metadata file [-t SAML2] [-e true | false] [-u IDP user field] [-g IDP user group field] [-M master_server] -cECACert -uECA [-f] Use ECA certificate chain and private key provided by user for SAML key…",
+  "options": "-ac 添加身份提供程序的配置；-cCert 配置 SAML 证书和 keystore；-cECACert 配置 SAML 外部 CA keystore；-certPEM Certificate Chain File 指定证书链文件路径；-dc 删除具有指定 ID 的身份提供程序的配置；-dCert 删除 SAML 证书和 keystore；…（余 16 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.680",
+  "forms": 14,
+  "option_tokens": "-ac -cCert -cECACert -certPEM -dc -dCert -dECACert -e -f -ksPassPath -M -mxp -n -privKeyPath -rCert -sc -scl -t -u -uc -uECA -v"
  },
  {
   "name": "nbcredkeyutil",
@@ -1112,10 +1412,13 @@
   "purpose": "刷新凭据管理系统加密密钥",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "nbcredkeyutil [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "nbcredkeyutil -add | -list ｜ nbcredkeyutil -help",
+  "options": "-add 将新的加密密钥添加到NetBackup的凭据管理系统，该新密钥将用于将来的加 密工作；-help 显示 nbcredkeyutil 命令语法；-list 列出在 NetBackup 的凭据管理 keystore 中找到的加密密钥标记；-dba new_password [-dbn NBDB | NBAZDB | BMRDB] [-backup directory] 此选项可更改 NetBackup 数据库的现有密码；-duration minutes 在指定的时间（分钟）后禁用请求日志记录；-reorganize database_name 重新组织给定的数据库；…（余 12 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.566",
+  "forms": 2,
+  "option_tokens": "-add -help -list -dba -duration -reorganize -start -validate -dbn -online -data -q -recover -staging -rebuild -s -t -verbose"
  },
  {
   "name": "nbcertupdater",
@@ -1123,10 +1426,13 @@
   "purpose": "证书更新实用程序",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "nbcertupdater [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "nbcertupdater -host host_name [-broker broker_name] [-port broker_port] [-v] [-d] [-nolog] ｜ nbcertupdater -ofile output_file [-ifile input_file] [-numparallel num_parallel_hosts] [-numattempts attempts_per_host] [-broker broker_name] [-port broker_port] [-v] [-d] [-nolog] ｜ nbcertupdater -listonly -ofile output_file [-v] [-d] [-nolog]",
+  "options": "-b | -broker broker_name 应与其建立信任的代理；-d 启用调试模式；-h | -host host_name 指定执行 setuptrust 操作的 NetBackup 主机；-help 输出命令用法信息；-i | -ifile input_file 指定包含要处理的NetBackup主机名称的输入文件名称；-l | -listonly 从本地身份验证代理生成 NetBackup 主机列表，但不处理这些主机；…（余 6 项见原文）",
+  "example": "nbcertupdater -h huffman.abc.com；nbcertupdater -listonly -o outfile.txt",
+  "source_kind": "manual",
+  "source_page": "P.548",
+  "forms": 4,
+  "option_tokens": "-b -d -h -help -i -l -na -nolog -np -o -p -v"
  },
  {
   "name": "configureCerts",
@@ -1137,10 +1443,13 @@
   "purpose": "Web/消息证书与配置",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "`configureCerts` / `configureWebServerCerts` / `configureMQ`",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "configureCerts [-renew_webserver_keys] ｜ configureCerts [-update_trust_store]",
+  "options": "",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.454",
+  "forms": 2,
+  "option_tokens": ""
  },
  {
   "name": "nbauditreport",
@@ -1148,10 +1457,13 @@
   "purpose": "生成/查看审核报告",
   "group": "安全与加密（KMS / RBAC）",
   "risk": "low",
-  "syntax": "nbauditreport [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "nbauditreport -sdate \"MM/DD/YY [HH:[MM[:SS]]]\" [-edate \"MM/DD/YY [HH:[MM[:SS]]]\" [-ctgy | -exclude_ctgy] [ADD_SUSPICIOUS_FILE_EXT | AGGREGATE_ANOMALY | ALERT | ANOMALY | ANOMALY_EXTENSIONS | ANOMALY_EXTENSIONS_DETAILS | ANOMALY_NEW | ANOMALY_RULES_RESULTS | ASSET | ASSETGROUP | AUDITCFG | AUDIT_LOG_FORWARD | AUDITSVC | AZFAILURE | BMR | BPCONF | CATALOG | CERT | CONFIG | CONNECTION | DATAACCESS | EVENT_AUDIT | HOLD | HOST | IRE | JOB | LICENSING | LOGIN | MALWARE_IMPACTED | MALWARE_SCAN_STATUS | MALWARE_SCAN_TRIGGER | PAUSED_CLIENTS | POLICY | POOL | PROTECTION_PLAN_SVC | REMOVE_SUSPICIOUS_FIL…",
+  "options": "-fmt [SUMMARY | DETAIL | PARSABLE] 指定审核报告的输出格式；-notruncate ### 在报告的详细信息部分内的不同行中显示已更改属性的旧值和新值；-fmt DETAIL 选项一起使用；-order [DTU | DUT | TDU | TUD | UDT | UTD] ### 指定在可分析格式的审核报告中信息的显示顺序；-pagewidth NNN 指定审核报告的详细信息部分的页面宽度；-sdate mm/dd/yyyy-hh:mm:ss | mm/dd-hh:mm -edate mm/dd/yyyy-hh:mm:ss | mm/dd-hh:mm 设置您要查看的审核报告数据的开始日期时间 (-sdate) 或结束日期时间 ### (-…；…（余 1 项见原文）",
+  "example": "nbauditreport -sdate 04/01/13；nbauditreport -fmt DETAIL -ctgy POLICY -sdate 6/8/13",
+  "source_kind": "manual",
+  "source_page": "P.514",
+  "forms": 1,
+  "option_tokens": "-fmt -notruncate -fmt -order -pagewidth -sdate -user"
  },
  {
   "name": "nbimageshare",
@@ -1159,10 +1471,13 @@
   "purpose": "导入 VM 映像并恢复到 AWS/Azure",
   "group": "云与对象存储",
   "risk": "low",
-  "syntax": "nbimageshare [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbimageshare -login username password ｜ nbimageshare -listimage LSU_nameMSDP_image_sharing_server_name [--page-offset page_offset --page-limit page_limit] ｜ nbimageshare -singleimport client_name policy_name backupIDLSU_nameMSDP_image_sharing_server_name",
+  "options": "-batchimport image_list_file_pathLSU_nameMSDP_image_sharing_server_name 将有关多个备份映像的信息导入到NetBackup；--check-dr-in-cloud 用于确定云中的灾难恢复是否成功；-listimage LSU_nameMSDP_image_sharing_server_name 列出 Amazon Web Service (AWS) S3 存储桶中的映像；-list-vm-id 用于列出 VM ID；-login user_name password 输入 NetBackup 登录凭据；--page-limit 指定每页要获取的记录数；…（余 3 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.684",
+  "forms": 7,
+  "option_tokens": "-batchimport --check-dr-in-cloud -listimage -list-vm-id -login --page-limit --page-offset -recovervm -singleimport"
  },
  {
   "name": "nbsnapimport",
@@ -1170,10 +1485,13 @@
   "purpose": "在存储服务器上导入快照副本",
   "group": "云与对象存储",
   "risk": "low",
-  "syntax": "nbsnapimport [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbsnapimport -backupid backup_id -cn copy_number -fim fim_name -stunit storage_unit [-mounthost mount_host]",
+  "options": "-backupid backup_id 指定单个备份映像的备份 ID；-cn copy_number 确定要导入的副本号；-fim fim_name 指定要用来创建映像的快照方法；-mounthost mount_host 指定要将快照副本导入其中的装入主机；-stunit storage_unit 指定存储单元",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.816",
+  "forms": 1,
+  "option_tokens": "-backupid -cn -fim -mounthost -stunit"
  },
  {
   "name": "nbsnapreplicate",
@@ -1181,10 +1499,13 @@
   "purpose": "在存储服务器上启动快照复制",
   "group": "云与对象存储",
   "risk": "low",
-  "syntax": "nbsnapreplicate [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbsnapreplicate -backupid backup_id | -Bidfile filepath -cn copy_number -rcn replicate_copy_number -slpname policy_name -stunit storage_unit [-mediaServer media_server] [-priority number] [-v]",
+  "options": "-backupid backup_id 指定要复制的单个备份的备份 ID；-Bidfile file_name file_name 指定一个文件，该文件包含要复制的备份 ID 的列表；-Bidfile 选项的临时文件；-cn copy_number 确定要复制的副本号；-mediaServer media_server 指定介质服务器；-priority number 将备份策略的优先级设置为比磁盘分段作业复制高或低；…（余 3 项见原文）",
+  "example": "nbsnapreplicate -cn 1；nbsnapreplicate -Bidfile plum dstunit Tape_stu -dp Pool1 -cn 1 -dcn 5",
+  "source_kind": "manual",
+  "source_page": "P.818",
+  "forms": 1,
+  "option_tokens": "-backupid -Bidfile -Bidfile -cn -mediaServer -priority -rcn -stunit -v"
  },
  {
   "name": "vwcp_manage",
@@ -1195,6 +1516,7 @@
   "syntax": "vwcp_manage [options]",
   "options": "【待确认】。",
   "example": "【待确认】。",
+  "source_kind": "unverified",
   "source_page": "P.901-1012"
  },
  {
@@ -1206,6 +1528,7 @@
   "syntax": "nbdb_backup [options]",
   "options": "【待确认】。",
   "example": "【待确认】。",
+  "source_kind": "unverified",
   "source_page": "P.451-600"
  },
  {
@@ -1217,6 +1540,7 @@
   "syntax": "nbdb_unload [options]",
   "options": "【待确认】。",
   "example": "【待确认】。",
+  "source_kind": "unverified",
   "source_page": "P.451-600"
  },
  {
@@ -1228,6 +1552,7 @@
   "syntax": "nbdb_ping",
   "options": "【待确认】。",
   "example": "【待确认】。",
+  "source_kind": "unverified",
   "source_page": "P.451-600"
  },
  {
@@ -1239,6 +1564,7 @@
   "syntax": "nbdb_restore [options]",
   "options": "【待确认】。",
   "example": "【待确认】。",
+  "source_kind": "unverified",
   "source_page": "P.451-600"
  },
  {
@@ -1250,6 +1576,7 @@
   "syntax": "nbdb_move [options]",
   "options": "【待确认】。",
   "example": "【待确认】。",
+  "source_kind": "unverified",
   "source_page": "P.451-600"
  },
  {
@@ -1261,6 +1588,7 @@
   "syntax": "nbdb_admin [options]",
   "options": "【待确认】。",
   "example": "【待确认】。",
+  "source_kind": "unverified",
   "source_page": "P.451-600"
  },
  {
@@ -1271,9 +1599,10 @@
   "purpose": "启动/停止数据库服务器",
   "group": "数据库代理",
   "risk": "low",
-  "syntax": "`nbdbms_start_server` / `nbdbms_start_stop`",
+  "syntax": "nbdbms_start_server / nbdbms_start_stop",
   "options": "【待确认】。",
   "example": "【待确认】。",
+  "source_kind": "unverified",
   "source_page": "P.451-600"
  },
  {
@@ -1285,6 +1614,7 @@
   "syntax": "create_nbdb [options]",
   "options": "【待确认】。",
   "example": "【待确认】。",
+  "source_kind": "unverified",
   "source_page": "P.451-600"
  },
  {
@@ -1293,10 +1623,13 @@
   "purpose": "查询/提取 DB2 备份映像",
   "group": "数据库代理",
   "risk": "low",
-  "syntax": "nbdb2adutl [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "nbdb2adutl query logs {db|database db_name} [inst inst_name] [partition n|all] [between sn1 and sn2] [chain n|all] [browse_client browse_client_name] ｜ nbdb2adutl extract logs {db|database db_name} [inst inst_name] [partition n|all] [between sn1 and sn2] [chain n|all] [browse_client browse_client_name] ｜ nbdb2adutl query {db|database db_name} [inst inst_name] [partition n|all] [full|tablespace] [nonincremental|incremental|delta] [taken at timestamp] [browse_client browse_client_name]",
+  "options": "-stop 使服务器关闭；-f 导致强制关闭服务器，而不考虑活动的连接",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.580",
+  "forms": 4,
+  "option_tokens": "-stop -f"
  },
  {
   "name": "bprecover",
@@ -1304,10 +1637,13 @@
   "purpose": "恢复相关目录库",
   "group": "数据库代理",
   "risk": "low",
-  "syntax": "bprecover [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bprecover -wizard [-copy number] ｜ bprecover -r -nbdb [-priority number] [-copy number] [-L output_file]",
+  "options": "-copy number 指定要用于恢复操作的目录库备份映像副本的编号；-L output_file 在指定的输出文件中报告恢复操作的结果；-nbdb 在目录库恢复过程中与 -r 选项结合使用，以恢复并重新同步以下数据库： NetBacku…；-priority number 与 -nbdb 结合使用时恢复 NetBackup 关系数据库；-r 从指定的策略名称中恢复映像；-wizard 该参数允许用户从命令行执行恢复向导中提供的功能",
+  "example": "bprecover -wizard；bprecover -r -nbdb -L recovery.rpt",
+  "source_kind": "manual",
+  "source_page": "P.358",
+  "forms": 2,
+  "option_tokens": "-copy -L -nbdb -priority -r -wizard"
  },
  {
   "name": "nbepicfile",
@@ -1315,10 +1651,13 @@
   "purpose": "列出/还原 Epic-Large-File 策略备份",
   "group": "数据库代理",
   "risk": "low",
-  "syntax": "nbepicfile [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbepicfile --type list --path_name pathname [-S servername] ｜ nbepicfile --type list --path_name pathname [--list_by_time YYYY-MM-DD hh:mm:ssYYYY-MM-DD hh:mm:ss] [-S servername] nbepicfile--type list --path_name pathname [--alter_client clientname] [-S servername] ｜ nbepicfile --type restore --path_name pathname --num_streams streamsnum [-S servername]",
+  "options": "--help 显示命令或选项的帮助信息；-k 对于还原，如果本地文件存在，则此选项将保留文件；-S 要连接的主服务器名称；--type 指定操作的类型：列出或还原",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.642",
+  "forms": 7,
+  "option_tokens": "--help -k -S --type"
  },
  {
   "name": "bpclusterutil",
@@ -1326,10 +1665,13 @@
   "purpose": "在群集中修改/配置 NetBackup",
   "group": "群集与高可用",
   "risk": "low",
-  "syntax": "bpclusterutil [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpclusterutil [-np] [-s [NBU|OC]] [-online] [-offline] [-freeze] [-unfreeze] [-startagent] [-stopagent] [-addSvc \"ServiceName\"] [-deleteSvc \"ServiceName\"] [-enableSvc \"ServiceName\"] [-disableSvc \"ServiceName\"] [-iscluster] [-isactive] [-vname] [-sharedpath]] [-addIP -virtualIP \"IPString\" {-prefixLength \"PrefixLength\"| -subnet \"SubnetMask\"}]",
+  "options": "-addIP 向现有 NetBackup 群集组中添加新的虚拟 IP 资源；-addSvc \"Service Name\" 向 NetBackup 群集组中添加一个 NetBackup 服务；-deleteSvc \"ServiceName\" 从 NetBackup 群集组中删除现有的 NetBackup 服务；-disableSvc \"ServiceName\" 禁用群集对 NetBackup 服务的监视；-enableSvc \"ServiceName\" 启用群集对添加到 NetBackup 群集组中的 NetBackup 服务的监视；-freeze 冻结 NetBackup 群集组；…（余 11 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.91",
+  "forms": 1,
+  "option_tokens": "-addIP -addSvc -deleteSvc -disableSvc -enableSvc -freeze -isactive -iscluster -np -offline -online -s -sharedpath -startagent -stopagent -unfreeze -vname"
  },
  {
   "name": "nbsvrgrp",
@@ -1337,10 +1679,13 @@
   "purpose": "管理服务器组",
   "group": "群集与高可用",
   "risk": "low",
-  "syntax": "nbsvrgrp [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbsvrgrp -add -grpname name [-M master_name] -server s1:t1:s2:t2:s3:t3...sN:tN -grptype MediaSharing | NOM | AltServerRestore | BackupHostPool [-grpstate ACTIVE | INACTIVE] -description text ｜ nbsvrgrp -update -grpname name [-M master_name] [-addsvr s1:t1:s2:t2:s3:t3...sN:tN] [-remsvr s1:t1:s2:t2:s3:t3...sN:tN] [-grptype MediaSharing | NOM | AltServerRestore] [-grpstate ACTIVE | INACTIVE] [-description text] ｜ nbsvrgrp -delete -grpname name [-M master_name]",
+  "options": "-add ### 添加新服务器组；-addsvr s1:t1:s2:t2:s3:t3...sN:tN 指定要添加到服务器组的服务器或服务器-类型对的列表；-change 更改现有服务器组；-delete 删除服务器组；-description text 描述服务器组；-grpname name 为服务器组指定可读的名称；…（余 25 项见原文）",
+  "example": "nbsvrgrp -add -grpname MyServerGroup -server larry:media:moe:media:myfiler:ndmp -grptype MediaSharing -grpstate ACTIVE -description \"my description with spaces\"；nbsvrgrp -list -summary",
+  "source_kind": "manual",
+  "source_page": "P.857",
+  "forms": 5,
+  "option_tokens": "-add -addsvr -change -delete -description -grpname -grptype -grpstate -list -verbose -m -remsvr -server -t --bpimagelist --capacity --credential-file --day-boundary --dirsfile --end --hoursago --log --master --nolog --output --overlap-details --parentdir --runtimestats --start --traditional --verbose"
  },
  {
   "name": "resilient_clients",
@@ -1351,6 +1696,7 @@
   "syntax": "resilient_clients [options]",
   "options": "【待确认】。",
   "example": "【待确认】。",
+  "source_kind": "unverified",
   "source_page": "P.751-900"
  },
  {
@@ -1359,10 +1705,13 @@
   "purpose": "获取配置信息",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "`bpgetconfig [option_name]` / `bpgetconfig -s host -A -L`",
-  "options": "`-s` 客户端；`-A` 所有系统信息；`-L` 长列表。",
-  "example": "`bpgetconfig VERSIONINFO`；`bpgetconfig -s hagar -A -L`",
-  "source_page": "P.151-300"
+  "syntax": "bpgetconfig -M [-x | -X | -d | -D] [config_item ...] ｜ bpgetconfig [-u | -h] [-x | -X | -d | -D] [config_item ...] ｜ bpgetconfig -g server [-L | -U | -l] [-c] [-A]",
+  "options": "-A 显示所有可用系统信息；-c 显示附加到 -g 或 -s 选项输出后面的密码，每行一个；-s 选项一起使用；-D | -d -D 选项返回配置条目名称、方括号中的现有配置值以及圆括号中的默认配置值 的列表；-d 选项的作用就像 -D 选项，但 -d 仅显示更改自配置默认值的条目；-e filenameserver [class [schedule]] 从 server 检索 exclude_list 文件，并将其写入 filename 指…；…（余 12 项见原文）",
+  "example": "bpgetconfig -s hagar -A -L；bpgetconfig -e /usr/openv/netbackup/lists/sun01_exclude_list sun01",
+  "source_kind": "manual",
+  "source_page": "P.155",
+  "forms": 6,
+  "option_tokens": "-A -c -s -D -d -e -g -h -i -L -l -M -s -t -U -u -X -x"
  },
  {
   "name": "bpsetconfig",
@@ -1370,10 +1719,13 @@
   "purpose": "更新 NetBackup 配置",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "medium",
-  "syntax": "bpsetconfig -e src dst",
-  "options": "`-e` 推送到客户端；`-f` 从文件读取。",
+  "syntax": "bpsetconfig [-h host] [-u user] [filename,...] [-r \"reason\"] ｜ bpsetconfig -i | -e filename [-c class [-s schedule]]",
+  "options": "-e filename [-c class [-s schedule]] 将 exclude_list 文件写入客户端 client 上的 /usr/openv/…；-h host 指定将更新其配置的服务器或客户端的主机名；-i filename [-c class [-s schedule]] 将 include_list 文件写入客户端 class 上的 /usr/openv/n…；-r \"reason\" 指示您选择此命令操作的原因；-u user 指定将更新其配置的用户",
   "example": "bpsetconfig -e /usr/openv/netbackup/lists/sun01_excl_list.fullb /",
-  "source_page": "P.301-450"
+  "source_kind": "manual",
+  "source_page": "P.391",
+  "forms": 2,
+  "option_tokens": "-e -h -i -r -u"
  },
  {
   "name": "nbsetconfig",
@@ -1381,10 +1733,13 @@
   "purpose": "更新 NetBackup 配置",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "medium",
-  "syntax": "nbsetconfig [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbsetconfig [-h host] [-u user] [filename,...] [-r \"reason\"]",
+  "options": "-h host 指定将更新其配置的服务器或客户端的主机名；-r \"reason\" 指示您选择此命令操作的原因；-u user 指定将更新其配置的用户",
+  "example": "nbsetconfig SERVER = yellow.colors.org SERVER = orange.colors.org",
+  "source_kind": "manual",
+  "source_page": "P.801",
+  "forms": 1,
+  "option_tokens": "-h -r -u"
  },
  {
   "name": "bpconfig",
@@ -1392,10 +1747,13 @@
   "purpose": "修改/显示全局配置属性",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "medium",
-  "syntax": "`bpconfig -U -M master` / `-cd seconds`",
-  "options": "`-U` 用户格式；`-M` NetBackup 主服务器；`-cd` 压缩间隔。",
-  "example": "`bpconfig -U -M plim`；`bpconfig -cd 604800`",
-  "source_page": "P.1-150"
+  "syntax": "bpconfig [-cd seconds] [-ha hours] [-kl days] [-kt days] [-ma [address]] [-sto seconds] [-mj number] [-period hours] [-prep hours] [-to seconds] [-cleanup_int hours] [-cleanup_wait minutes] [-tries times] [-wi minutes] [-pui minutes] [-v] [-M master_server,...] [-rj 0|1|2] [-ica_min_size size] [-ica_retention seconds] [-image_expiry_dependency_check 0|1] ｜ bpconfig [-L | -l | -U [-v] [-M master_server,...]]",
+  "options": "-cd seconds 指定压缩目录库间隔的秒数；-ha hours 指定此前hours小时数，即用于选择NetBackup报告条目的时间范围的开始时 间；-kl days 保留日志的天数；-kt days 保留实际映像还原 (True Image Restore, TIR) 数据的天数；-L 列表类型为长列表；-l 列表类型为短列表；…（余 15 项见原文）",
+  "example": "bpconfig -U -M plim；bpconfig -cd 604800 #bpconfig -U",
+  "source_kind": "manual",
+  "source_page": "P.96",
+  "forms": 2,
+  "option_tokens": "-cd -ha -kl -kt -L -l -M -ma -mj -period -prep -prep -pui -rj -sto -to -tries -tries -U -v -wi"
  },
  {
   "name": "bpdbjobs",
@@ -1403,10 +1761,13 @@
   "purpose": "与作业数据库交互",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "medium",
-  "syntax": "bpdbjobs [options]",
-  "options": "`-report` 报告；`-cancel`/`-delete` 取消/删除；`-suspend` 挂起。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpdbjobs [-report] [-M master_servers] [-ignore_parent_jobs] [ -vault | -lvault | -all_columns | -most_columns | -gdm ] [-file pathname] [-append] [-noheader] [-mastertime] [-utc] [-t timestamp] [-jobid job1,job2,...jobn | -dtemode Off|On] [verbose] ｜ bpdbjobs -summary [-M master_servers] [-ignore_parent_jobs] [ -U | -L | -all_columns ] [-file pathname] [-append] [verbose] ｜ bpdbjobs -resume | -suspend | -delete | -cancel | -restart job1,job2,...jobn | type=jobtype | type=all [-M master_servers] [-quiet] [-reason \"string\"]",
+  "options": "-append 将输出追加到由-file选项指定的文件；-cancel job1,job2,...jobn |type=jobtype | type=all 使 bpdbjobs 完全取消在活动监视器中显示且状态码为 150 的活动作业；-clean 使 bpdbjobs 删除指定时间段之前的已完成作业；-delete job1,job2,...jobn | type=jobtype | type=all 删除活动监视器中显示的已完成作业；-dtemode Off|On 根据设置的传输中数据加密 (DTE) 模式列出作业：On 或 Off；-fast 从 bpjobd 检索作业元数据，但是 try 文件和 files 文件是直接从文件系统…；…（余 21 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.106",
+  "forms": 9,
+  "option_tokens": "-append -cancel -clean -delete -dtemode -fast -file -gdm -jobid -L -lvault -M -mastertime -utc -noheader -quiet -reason -report -restart -resume -summary -suspend -t -U -vault -verbose -version"
  },
  {
   "name": "bperror",
@@ -1414,10 +1775,13 @@
   "purpose": "显示状态/故障排除信息",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "`bperror -U -problems` / `-d start -e end -t backstat`",
-  "options": "`-U` 用户格式；`-problems` 问题报告；`-t backstat` NetBackup 后台驻留程序状态。",
-  "example": "`bperror -U -problems`；`bperror -d 12/23/2012 16:00:00 -e 12/23/2012 17:00:00 -t backstat`",
-  "source_page": "P.1-150"
+  "syntax": "bperror {-S | -statuscode status_code} [-r | -recommendation] [[-p Unx | NTx] | [-platform Unx | NTx]] [-v] ｜ bperror [-all | -problems | -media | tape] {-backstat [-by_statcode]} [-L | -l | -U] [-columns ncols] [-d date | -hoursago hours] [-e date] [-client client_name] [-server server_name] [-jobid job_id] [-M master_server,...] [-v] ｜ bperror [-s {severity[+]}|severity ...] [-t type ...] [-dt disk_type] [-L | -l | -U] [-columns ncols] [-d date | -hoursago hours] [-e date] [-client client_name] [-server server_name] [-jobid job_id] [-M master_server,...] [-v]",
+  "options": "-client client_name 指定 NetBackup 客户端的名称；-columns ncols 对于 -L 和 -U 报告，-columns 将为最大行长度提供一个大概的上限；-columns 不适用于 -l 报告；-d date, -e date 指定列表的开始和结束日期范围；-dt disk_type 允许用户指定磁盘类型；-hoursago hours 指定开始时间为若干小时之前，这相当于将开始时间(-d)指定为当前时间减去 hours 值；…（余 13 项见原文）",
+  "example": "bperror -d 12/23/2012 16:00:00 -e 12/23/2012 17:00:00 -t backstat；bperror -U -problems",
+  "source_kind": "manual",
+  "source_page": "P.128",
+  "forms": 3,
+  "option_tokens": "-client -columns -columns -d -dt -hoursago -jobid -L -l -M -p -r -S -s -server -server -t -U -v"
  },
  {
   "name": "bpclient",
@@ -1425,10 +1789,13 @@
   "purpose": "管理NetBackup 主服务器上的客户端条目",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "`bpclient -client name -L` / `-add -max_jobs n`",
-  "options": "`-client`；`-L` 列出；`-add` 添加；`-max_jobs` 最大并行作业。",
-  "example": "`bpclient -client hagar -L`；`bpclient -client casper -add -max_jobs 5`",
-  "source_page": "P.1-150"
+  "syntax": "bpclient -All [-M master_server] [-l | -L | -H] ｜ bpclient -client client_name [-M master_server] [-l | -L | -H] ｜ bpclient -client client_name [-M master_server] -add | -update [-dynamic_address 0|1] [-free_browse 0|1|2] [-list_restore 0|1|2|3] [-max_jobs [1-99] [-current_host host_name] [[-online] | [-offline [[-ut] -onlineat time]] | [-online_backup] | [-offline_backup [[-ut] -online_backup_at time]] | [-online_restore] | [-offline_restore [[-ut] -online_restore_at time]]] [-WOFB_enabled 0|1] [-WOFB_FIM 0|1] [-WOFB_usage 0|1] [-WOFB_error 0|1] [-connect_options 0|1|2 0|1|2 0|1|2|3] [-granul…",
+  "options": "-add ### 添加新的客户端条目；-All 列出所有客户端条目；-client client_name 指定要列出或更新的客户端名称；-delete 删除现有的客户端条目；-fi 验证 bpplinfo 命令中的 -snapshot_method_args 选项；-H 列出特定于主机的客户端信息；…（余 9 项见原文）",
+  "example": "bpclient -client hagar -L；bpclient -client casper -add -max_jobs 5",
+  "source_kind": "manual",
+  "source_page": "P.78",
+  "forms": 7,
+  "option_tokens": "-add -All -client -delete -fi -H -l -L -M -online -onlineat -policy -update -ut -validate"
  },
  {
   "name": "bpcompatd",
@@ -1436,10 +1803,13 @@
   "purpose": "运行兼容性服务",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "bpcompatd",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpcompatd [-max_time seconds] [-console] [-debug] ｜ bpcompatd -alive [-debug] ｜ bpcompatd -terminate [-debug]",
+  "options": "-alive 测试本地 bpcompatd 后台驻留程序或服务以查看其是否正在运行；-console 此选项仅适用于Windows；-debug 如果指定 -debug，则将通常记录到 bpcompatd 的调试日志文件中的信息写入 …；-terminate 如果本地 bpcompatd 后台驻留程序或服务正在运行，则将其终止",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.94",
+  "forms": 9,
+  "option_tokens": "-alive -console -debug -terminate"
  },
  {
   "name": "bpcd",
@@ -1447,10 +1817,13 @@
   "purpose": "客户端NetBackup 后台驻留程序",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "bpcd [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpcd [-standalone] [-debug] [-portnum number] [-keyfile] [-terminate]",
+  "options": "-debug 禁止 bpcd 派生，并且不将它与标准输入、输出和错误分离；-keyfile 如果指定了 -keyfile，系统会提示您输入允许 bpcd 访问 NetBackup …；-portnum number 指定 bpcd 侦听请求时所在的端口号；-standalone 指示 bpcd 持续运行，而不需要由 inetd 启动 NetBackup；-terminate 停止 NetBackup 客户端服务 (bpcd)",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.70",
+  "forms": 1,
+  "option_tokens": "-debug -keyfile -portnum -standalone -terminate"
  },
  {
   "name": "bpdbm",
@@ -1458,10 +1831,13 @@
   "purpose": "数据库管理器NetBackup 后台驻留程序",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "bpdbm [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpdbm [-consistency [-move]] [-ctime timestamp] [-terminate] [-alive] [-verbose -logqueries -wakeup minutes]",
+  "options": "-alive 向 bpdbm 发送查询来确定是否启动了 bpdbm 服务；-consistency [0-2] 对目录库进行一致性检查；-ctime timestamp 将 UNIX 时间戳转换为用户可理解的形式；-logqueries 导致 bpdbm 将每个 bpdbm 查询记录到 tmp 目录的 BPDBMquerie…；-terminate 终止 bpdbm；-verbose -logqueries 如果将 bpdbm 配置为以详细级别 0 在 bp.conf 中运行，则会导致其以详细级…；…（余 1 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.113",
+  "forms": 1,
+  "option_tokens": "-alive -consistency -ctime -logqueries -terminate -verbose -wakeup"
  },
  {
   "name": "bprd",
@@ -1469,10 +1845,13 @@
   "purpose": "请求NetBackup 后台驻留程序",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "bprd [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bprd [-verbose]",
+  "options": "-verbose 指定 bprd 命令在其每日调试日志中写入供调试用的附加信息",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.356",
+  "forms": 1,
+  "option_tokens": "-verbose"
  },
  {
   "name": "bpps",
@@ -1480,10 +1859,13 @@
   "purpose": "列出运行中的进程统计",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "bpps [-a]",
-  "options": "`-a` 全部详细信息。",
-  "example": "【待确认】。",
-  "source_page": "P.301-450"
+  "syntax": "bpps [-a | -x | [ {[-n][-3]} [-f] ]] ｜ bpps [-l | -s | -S] [-t sample_time[m]] [-i | -x process_group] ... [host_name] ...",
+  "options": "",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.352",
+  "forms": 2,
+  "option_tokens": ""
  },
  {
   "name": "bpdown",
@@ -1493,10 +1875,13 @@
   "purpose": "Windows 停止/启动 NetBackup 服务",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "`bpdown` / `bpup`",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150 / P.301-450"
+  "syntax": "bpdown [-S|v] [-f] [-c] [-d] [-m] [-n][-s] [-r]",
+  "options": "-S 静默模式；-v 选定的详细模式生成详细的列表；-f 在不提示用户确认的情况下强行关闭 NetBackup 服务；-c 关闭客户端；-d 关闭 NetBackup 数据库；-m 关闭介质管理器；…（余 3 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.118",
+  "forms": 1,
+  "option_tokens": "-S -v -f -c -d -m -n -s -r"
  },
  {
   "name": "nbstop",
@@ -1504,10 +1889,13 @@
   "purpose": "在客户端停止 NetBackup 服务",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbstop",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbstop [-k | -kill [-3 | -third_party] [-q | -quiet]] ｜ nbstop -l | -list [-3 | -third_party] ｜ nbstop -h | -help",
+  "options": "-h | -help 显示用法声明；-k | -kill 终止NetBackup客户端进程；-l | -list 列出将因执行此命令而停止的活动进程；-q | -quiet 禁止所有输出",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.850",
+  "forms": 3,
+  "option_tokens": "-h -k -l -q"
  },
  {
   "name": "bp",
@@ -1515,10 +1903,13 @@
   "purpose": "启动用户菜单界面",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "bp",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bp [-a | -ra | -b | -r | -rr | -o | -ro | -s | -rs | -i | -ri | -k | -rk | -rti | -p | -rp | -2 | -r2] [-verbose] ｜ bp [ -b |-a | -r | -ra] [-verbose]",
+  "options": "-a 在“文件和目录的存档”菜单中启动 bp；-ra 在“还原存档”菜单中启动 bp；-b 在“文件和目录的备份”菜单中启动 bp；-r 在“还原备份”菜单中启动 bp；-rr 在“还原原始分区备份”菜单中启动 bp；-o 在“备份 Oracle DB”菜单中启动 bp；…（余 12 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.48",
+  "forms": 2,
+  "option_tokens": "-a -ra -b -r -rr -o -ro -s -rs -i -ri -rti -p -rp -r2 -k -rk -verbose"
  },
  {
   "name": "acsd",
@@ -1526,10 +1917,13 @@
   "purpose": "ACS NetBackup 后台驻留程序",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "acsd",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "acsd [-v]",
+  "options": "-v 此选项仅在 UNIX 系统上可用",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.22",
+  "forms": 1,
+  "option_tokens": "-v"
  },
  {
   "name": "vnetd",
@@ -1537,10 +1931,13 @@
   "purpose": "NetBackup 通信NetBackup 后台驻留程序",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "vnetd",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.901-1012"
+  "syntax": "vnetd -standalone | -terminate [-debug] [-max_time seconds] [-portnum number]",
+  "options": "-debug 禁止 vnetd 派生，并且不断开它与标准输入、输出和错误的连接；-portnum 指定 vnetd 侦听请求时所在的端口号；-standalone 指示 vnetd 持续运行；-terminate 停止运行 vnetd 服务",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.977",
+  "forms": 1,
+  "option_tokens": "-debug -portnum -standalone -terminate"
  },
  {
   "name": "jbpSA",
@@ -1550,10 +1947,13 @@
   "purpose": "Java BAR/管理控制台",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "`jbpSA` / `jnbSA`",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "jbpSA [ -d | -display] [-D prop_filename] [-fips] [-h | -Help] [-l debug_filename] [-lc] [-ms nnn] [-mx xxx] [-r version]",
+  "options": "-d | -display 显示环境变量；-d；-D prop_filename 指示调试属性文件名；-fips 在 FIPS 模式下启动 NetBackup 管理控制台；-h | -Help 显示 jbpSA 命令的可能选项；-l debug_filename 指示调试日志文件名；…（余 4 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.499",
+  "forms": 1,
+  "option_tokens": "-d -d -D -fips -h -l -lc -ms -mx -r"
  },
  {
   "name": "nbemm",
@@ -1561,10 +1961,13 @@
   "purpose": "EMM NetBackup 后台驻留程序",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbemm",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbemm [-console] [-terminate]",
+  "options": "-console 此选项用于在控制台模式下启动 NetBackup；-terminate 此选项用于停止 nbemm 二进制文件",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.625",
+  "forms": 1,
+  "option_tokens": "-console -terminate"
  },
  {
   "name": "nbemmcmd",
@@ -1572,10 +1975,13 @@
   "purpose": "更新/查看 EMM 数据库信息",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "high",
-  "syntax": "`nbemmcmd -getemmserver` / `-setemmserver -emmservername a -newemm b` / `-deletehost`",
-  "options": "`-getemmserver` 显示；`-setemmserver` 改；`-deletehost`/`-deletealldevices` 删除。",
-  "example": "`nbemmcmd -getemmserver`；`nbemmcmd -setemmserver -emmservername throttle -newemm upwords`",
-  "source_page": "P.601-750"
+  "syntax": "nbemmcmd [-addhost] [-changesetting] [-deletehost] [-errorsdb] [-getemmserver] [-help] [-listhosts] [-listmedia] [-listsettings] [-machinealias] [-renamehost] [-resethost] [-servercontrol] [-setemmserver] [-updatehost] ｜ nbemmcmd -addhost [-activenodename string] [-brief] [-clustername string] [-displayname string] [-machinedescription string] -machinename string -machinetype api | app_cluster | cluster | master | media | ndmp [-masterserver string] [-netbackupversion level[.major_level[minor_level]]] [-operatingsystem hpux | linux | rs6000 | solaris | windows] [-scanability unsigned_integer]…",
+  "options": "-changesetting 选项，请键入 -c，原因是没有其他命令选项以字母 c 开头；-addhost 此选项将指定的主机添加到 EMM 数据库中；-activenodename string 标识群集中的活动节点；-brief 使命令输出简略一些；-clustername string 标识计算机所属的群集；-displayname string 设置计算机的显示名称；…（余 58 项见原文）",
+  "example": "nbemmcmd -getemmserver；nbemmcmd -setemmserver -emmservername throttle -newemm upwords",
+  "source_kind": "manual",
+  "source_page": "P.626",
+  "forms": 17,
+  "option_tokens": "-changesetting -addhost -activenodename -brief -clustername -displayname -machinedescription -machinename -machinetype -masterserver -netbackupversion -netbackupversion -operatingsystem -scanability -changesetting -emmname -emmport -update -deletealldevices -allrecords -emmname -emmport -machinetype -deletehost -Machinetype -errorsdb -prune -getemmserver -timeout -help -listhosts -machinename -machinename -nbservers -netbackupversion -parsable -verbose -listmedia -mediaid -mediatype -poolname -robotnumber -vaultcontainer -listsettings -machinealias -addalias -addalias -deletealias -deleteallaliases -getaliases -alias -releasecache -renamehost -newmachinename -resethost -servercontrol -resume -suspend -setemmserver -emmservername -newemmservername -updatehost -machinestateop -Machinetype"
  },
  {
   "name": "nbrb",
@@ -1585,10 +1991,13 @@
   "purpose": "资源代理",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "`nbrb` / `nbrbutil [options]`",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900 / P.751-900"
+  "syntax": "nbrb [-console] [-terminate]",
+  "options": "-console 用于在控制台模式下启动 NetBackup；-terminate 用于停止 nbrb",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.757",
+  "forms": 1,
+  "option_tokens": "-console -terminate"
  },
  {
   "name": "nbjm",
@@ -1599,10 +2008,13 @@
   "purpose": "作业管理器/策略执行管理器",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "`nbjm` / `nbpem` / `nbpemreq [options]`",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbjm [-console] [-terminate]",
+  "options": "-console 此选项用于在控制台模式下启动 NetBackup；-terminate 该选项接受一个选项参数，该参数指定在命令终止前等待作业完成的秒数",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.694",
+  "forms": 1,
+  "option_tokens": "-console -terminate"
  },
  {
   "name": "bpinst",
@@ -1610,10 +2022,13 @@
   "purpose": "配置旧式 Encryption",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "bpinst [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.151-300"
+  "syntax": "bpinst -LEGACY_CRYPT [-crypt_option option] [-crypt_strength strength] [-passphrase_prompt |-passphrase_stdin] [-verbose] [ [-policy_encrypt 0 | 1] -policy_names] name1 [name2 ... nameN]",
+  "options": "-verbose 输出每个客户端的当前加密配置以及其上安装和重新配置的内容",
+  "example": "bpinst -LEGACY_CRYPT -crypt_option allowed -crypt_strength des_40；bpinst -LEGACY_CRYPT -passphrase_prompt -policy_names policy40",
+  "source_kind": "manual",
+  "source_page": "P.193",
+  "forms": 1,
+  "option_tokens": "-verbose"
  },
  {
   "name": "bpminlicense",
@@ -1621,10 +2036,13 @@
   "purpose": "管理许可证",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "bpminlicense [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.151-300"
+  "syntax": "bpminlicense -add_keys | -validate_keys slffilepath1 [...slffilepathn] [-debug] [-verbose] ｜ bpminlicense -find_keys | -delete_keys entitlement1 [...entitlementn] [-debug] [-verbose] ｜ bpminlicense [-debug] [-list_keys] [-M nb_server] [-nb_features] [-verbose]",
+  "options": "-debug 显示标准错误的详细信息；-verbose 显示添加到标准输出中的附加信息",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.230",
+  "forms": 3,
+  "option_tokens": "-debug -verbose"
  },
  {
   "name": "bppficorr",
@@ -1632,10 +2050,13 @@
   "purpose": "列出/删除失效快照目录库条目",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "bppficorr [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.151-300"
+  "syntax": "bppficorr [-media] [-hoursago hours] [-policy policy_name] -client client_name ｜ bppficorr -rotation -policy policy_name -client client_name -fim fim_args ｜ bppficorr -delete_snapshot -fragment_id fragment_id -client client_name [-cnum copy_number] [-ctype MIRROR | NON_MIRROR]",
+  "options": "-client client_name 必需选项；-clientlist；-cnum；-ctype；-fim；-hoursago hours 包括在此前的 n 小时内（1 小时或 1 小时以上）写入的映像；…（余 4 项见原文）",
+  "example": "bppficorr -client lupine；bppficorr -media -client lupine",
+  "source_kind": "manual",
+  "source_page": "P.257",
+  "forms": 4,
+  "option_tokens": "-client -clientlist -cnum -ctype -fim -hoursago -media -policy -report -rotation"
  },
  {
   "name": "nbgetconfig",
@@ -1643,10 +2064,13 @@
   "purpose": "获取配置信息助手",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbgetconfig [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbgetconfig -M host [-x | -X | -d | -D] [config_item ...] ｜ nbgetconfig [-u | -h] [-x | -X | -d | -D] [config_item ...] ｜ nbgetconfig -private_exld_list",
+  "options": "-D | -d -D 选项返回配置条目名称、方括号中的现有配置值以及圆括号中的默认配置值 的列表；-d 选项的作用就像 -D，但 -d 仅显示更改自配置默认值的条目；-H config_item 显示有效的配置项；-h 显示默认的本地主机配置；-M host 指定要显示其配置的 NetBackup 主机或客户端；-u 显示当前的用户配置；…（余 2 项见原文）",
+  "example": "nbgetconfig -private_exld_list",
+  "source_kind": "manual",
+  "source_page": "P.661",
+  "forms": 3,
+  "option_tokens": "-D -d -H -h -M -u -X -x"
  },
  {
   "name": "nbhostidentity",
@@ -1654,10 +2078,13 @@
   "purpose": "灾难后导入NetBackup 主服务器身份",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbhostidentity [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbhostidentity -import -infile file_path [-altdir directory_path [-noacls]] [-mapuser domain1user1:domain2user2 [,domain3user3:domain4user4] [-dryrun] ｜ nbhostidentity -testpassphrase -infile file_path ｜ nbhostidentity [-import | -testpassphrase] -help",
+  "options": "-altdir directory_path -altdir 参数指定要还原灾难恢复软件包的备用目录位置；-dryrun 执行模拟运行，以测试灾难恢复软件包及其内容；-import 为要还原的主服务器身份指定灾难恢复软件包的路径名称和文件名；-import -help 显示 -import 选项的命令用法说明；-infile file_path 要验证或导入的灾难恢复软件包的路径名称和文件名；-info 提供有关灾难恢复软件包及其内容的信息；…（余 6 项见原文）",
+  "example": "nbhostidentity -import -infile /dr/nbu_dr_file/；./nbhostidentity -testpassphrase -infile /test2.drpkg",
+  "source_kind": "manual",
+  "source_page": "P.669",
+  "forms": 4,
+  "option_tokens": "-altdir -dryrun -import -import -infile -info -mapuser -noacls -query -testpassphrase -testpassphrase -help"
  },
  {
   "name": "nbhostmgmt",
@@ -1665,10 +2092,13 @@
   "purpose": "管理主机 ID-主机名映射",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbhostmgmt [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbhostmgmt -add -hostid hostid | -host host -mappingname mappingname [-isshared] [-reason reason] [-server master_server] ｜ nbhostmgmt -addhost -host host [-reason reason] [-server master_server] ｜ nbhostmgmt -allowautoreissuecert -hostid hostid | -host host -autoreissue 0|1 [-reason reason] [-server master_server]",
+  "options": "-add | -a 使用此选项可添加和批准指定主机的主机 ID-主机名或 IP 地址映射；-addcomment | -ac 使用此选项为主服务器主机添加注释；-ah | -addhost 使用此选项在主机数据库中添加主机；-aa | -allowautoreissuecert 使用此选项可为指定的主机或主机 ID 设置 autoreissue 参数；-approved |-ap 使用此选项可列出已批准的已映射主机名或 IP 地址；-comment | -c 使用此选项来指定您要添加到主服务器主机的注释的内容；…（余 16 项见原文）",
+  "example": "nbhostmgmt –add -hostid 0a0aa0a0-0000-0aa0-aa00-000a0a00a0a0；nbhostmgmt -add -host testhost1 -mappingname testhost2",
+  "source_kind": "manual",
+  "source_page": "P.673",
+  "forms": 9,
+  "option_tokens": "-add -addcomment -ah -aa -approved -comment -conflict -delete -deletecomment -help -host -hostid -isshared -json -list -mappingname -newhostname -pending -reason -server -short -updatehost"
  },
  {
   "name": "nbdiscover",
@@ -1676,10 +2106,13 @@
   "purpose": "测试 VMware 自动选择查询规则",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbdiscover [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbdiscover -noxmloutput path | -policy policy_name [-sched policy_schedule_type] [-includedonly | -excludedonly] [-noreason] [-escapechar x] [-quotechar x] ｜ nbdiscover -noxmloutput query [-includedonly | -excludedonly] [-noreason] [-escapechar x] [-quotechar x]",
+  "options": "-escapechar x 指定使用 -noxmloutput 选项时要在 nbdiscover 输出中使用的备用转…；-excludedonlyx 仅返回不符合查询中规则的已排除的虚拟机；-includedonlyx 仅返回符合查询中规则的已包括的虚拟机；-noreason 从结果中省略对虚拟机被查询排除或导致查询失败所做的任何解释；-noxmloutput 每行显示一个虚拟机；-policy policy_name 指定包含查询的策略；…（余 2 项见原文）",
+  "example": "nbdiscover -noxmloutput -policy pol1 -noreason + \"grayvm3\" + \"grayvm5\" + \"grayvm7\"；nbdiscover -noxmloutput -includedonly \"vmware:/?filter=Displayname / Contains ‘vm’\" grayvm3 grayvm5 grayvm7",
+  "source_kind": "manual",
+  "source_page": "P.617",
+  "forms": 2,
+  "option_tokens": "-escapechar -excludedonlyx -includedonlyx -noreason -noxmloutput -policy -quotechar -sched"
  },
  {
   "name": "nbdna",
@@ -1687,10 +2120,13 @@
   "purpose": "分析域及其配置",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbdna [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbdna [-phase=<0|1|2>] [-verbose] [-sfo] [-server | -lookup] [-odir=override_output_directory] [-tmp=override_tmp_directory] [-dump] [-f=hostfile [-listonly [-discover]]] [-version] [-imfile=bpimmagelist.out]",
+  "options": "-discover 在 NetBackup 环境中对 -f 选项所指定的主机列表中的主机执行主机发现；-dump 不运行测试，但是将服务器、客户端和查找测试列表转储到指定的文件；-listonly 仅针对 -f 选项所指定的主机列表中的主机进行网络测试；-lookup 仅运行名称查找测试；-server 仅运行服务器测试；-sfo 生成脚本友好报告；…（余 2 项见原文）",
+  "example": "nbdna -odir=/user/home/winter/；nbdna -verbose -f=hostnames.txt -listonly",
+  "source_kind": "manual",
+  "source_page": "P.621",
+  "forms": 1,
+  "option_tokens": "-discover -dump -listonly -lookup -server -sfo -verbose -version"
  },
  {
   "name": "nbserviceusercmd",
@@ -1698,10 +2134,13 @@
   "purpose": "更改服务用户/权限",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbserviceusercmd [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbserviceusercmd --changeUser Windows synopsis ｜ nbserviceusercmd -addAcl | -removeAcl -all | -catalog | -cluster -reason audit_reason [-skip_catalog] [-force] ｜ nbserviceusercmd -addAcl|-removeAcl path1 path2... -reason reason",
+  "options": "-addAcl （ 仅适用于 Windows）授予对 NetBackup 安装目录上的 NetBackup …；-all （ 仅适用于 Windows）指定对 NetBackup 安装目录中的所有文件和文件夹执 行…；-catalog （ 仅适用于Windows）指定仅在映像目录库数据库上执行该操作；--changeUser （ 仅适用于 UNIX）使用此选项可更改 UNIX 计算机的服务用户；-changeUser （ 仅适用于Windows）使用此选项更改服务用户；-checkStatus （ 仅适用于 Windows）使用此选项可验证 NetBackup 主服务器的映像目录库 上…；…（余 4 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.797",
+  "forms": 5,
+  "option_tokens": "-addAcl -all -catalog --changeUser -changeUser -checkStatus -cluster -force -reason -removeAcl"
  },
  {
   "name": "nbdecommission",
@@ -1709,10 +2148,13 @@
   "purpose": "淘汰NetBackup 介质服务器/NDMP 主机、CloudCatalyst 迁移",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbdecommission [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "nbdecommission -oldserver hostname [-list_ref | -newserver hostname [-bulk_media_move] [-file op_dump_file]] [-machinetype [media | foreign_media | ndmp | replication_host] [-M master_server] [-reason \"reason\"] [-v] ｜ nbdecommission -migrate_cloudcatalyst [-oldserver hostname] [-oldstorageserver storageserver] [-oldstorageservertype type] [-cloudbucketname bucket] [-username username] [-password password] [-kmskeygroupname key group name] [-newdv disk volume] [-newdp disk pool] [-dryrun] [-start_with \"start with phrase from previous attempt\"] ｜ nbdecommission -delete_cloudcatalyst -oldserver h…",
+  "options": "-cloudbucketname bucket 用于云中 CloudCatalyst 存储的存储桶或容器名称；-dryrun 执行迁移试运行；-file decom_ops.txt 将命令操作写入到指定的文件；-kmskeygroupname key group name 用于要迁移的 CloudCatalyst 服务器的 KMS 密钥组名称；-machinetype 要淘汰的服务器的类型；-newdp disk pool 用于迁移的 MSDP 直接云分层服务器的新磁盘池名称；…（余 8 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.588",
+  "forms": 3,
+  "option_tokens": "-cloudbucketname -dryrun -file -kmskeygroupname -machinetype -newdp -newdv -newserver -oldserver -oldstorageserver -oldstorageservertype -password -reason -username"
  },
  {
   "name": "nbdeployutil",
@@ -1722,9 +2164,10 @@
   "purpose": "部署/容量报告",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "`nbdeployutil` / `netbackup_deployment_insights [options]`",
+  "syntax": "nbdeployutil / netbackup_deployment_insights [options]",
   "options": "【待确认】。",
   "example": "【待确认】。",
+  "source_kind": "unverified",
   "source_page": "P.451-600 / P.751-900"
  },
  {
@@ -1733,10 +2176,13 @@
   "purpose": "复制所有日志到目标",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbcplogs [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "nbcplogs destination [-s mm/dd/yyyy-hh:mm:ss | mm/dd-hh:mm] [-e mm/dd/yyyy-hh:mm:ss | mm/dd-hh:mm] [-d valued | valueh | valuem] [--tmpdir=pathname] [--use-reg-cmd 32|64] [--list-products] [--list-subproducts logproducts] [--nbsu | --no-nbsu] [--help-long] [--write-config] [--compress-before-bundle][--filecopy][--fast]",
+  "options": "--compress-before-bundle 压缩日志文件，然后将其绑定并添加到tarball中；-d | --duration valued | valueh | valuem 设置收集日志数据的持续时间；--duration；--fast 快速搜索使用二进制搜索来排除不在文件时段范围之内的行；--filecopy 文件复制是默认条件；--help-long 显示可用于 nbcplogs 命令的完整选项集；…（余 9 项见原文）",
+  "example": "nbcplogs -l nbpem,bpdbm",
+  "source_kind": "manual",
+  "source_page": "P.563",
+  "forms": 1,
+  "option_tokens": "--compress-before-bundle -d --duration --fast --filecopy --help-long -l --list-products --list-subproducts --nbsu -s -s -e --use-reg-cmd --write-config"
  },
  {
   "name": "nbsu",
@@ -1744,10 +2190,13 @@
   "purpose": "收集诊断信息",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbsu [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbsu [-d collector] [-g collector_group] [-h] [-s collector] [-l] [-nozip] [-r NetBackup_role] [-altdir path] [-sa]",
+  "options": "-altdir path 指定用于包含最终生成输出的备用目录；-d collector 仅运行指定的收集器或组；-d 和 -s 选项；-g collector_group 仅从指定组收集信息；-s 选项，则优先使用 -g 选项；-h 显示帮助信息；…（余 5 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.853",
+  "forms": 1,
+  "option_tokens": "-altdir -d -d -g -s -h -l -nozip -r -s -sa"
  },
  {
   "name": "nbcmdrun",
@@ -1755,10 +2204,13 @@
   "purpose": "以非 root 运行命令包装器",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbcmdrun [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "nbcmdrun command_name [arguments] ｜ nbcmdrun -listCommands",
+  "options": "-listCommands 使用此选项可列出 nbcmdrun 命令支持的所有命令",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.555",
+  "forms": 2,
+  "option_tokens": "-listCommands"
  },
  {
   "name": "nbdc",
@@ -1766,10 +2218,13 @@
   "purpose": "添加/修改/列出数据分类",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbdc [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "nbdc -add -n name -r rank [-v] [-M master_server] [-d description] ｜ nbdc -L | -l [-v] [-M master_server] ｜ nbdc -modify -dc class [-v] [-M master_server] [-n name] [-d description] [-r rank]",
+  "options": "-d description 为指定数据分类定义新描述；-dc class 指定要修改的数据分类 ID (GUID)；-l 列出数据分类；-L 列出数据分类；-M master_server 指定主服务器；-n name 标识指定数据分类的新名称；…（余 2 项见原文）",
+  "example": "nbdc -L Rank: 4 Name: Bronze Description: \"lowest rank\" Classification ID: B1F664D41DD111B2ACFB99708C0940D1；nbdc -modify -sl B1F664D41DD111B2ACFB99708C0940D1 -d \"really the lowest rank\"",
+  "source_kind": "manual",
+  "source_page": "P.586",
+  "forms": 3,
+  "option_tokens": "-d -dc -l -L -M -n -r -v"
  },
  {
   "name": "nbcallhomeproxyconfig",
@@ -1777,10 +2232,13 @@
   "purpose": "创建/管理回传代理配置",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbcallhomeproxyconfig [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "nbcallhomeproxyconfig --example ｜ nbcallhomeproxyconfig --help ｜ nbcallhomeproxyconfig --version",
+  "options": "--examples 显示代理配置示例；--help 显示此用法说明；--version 显示版本信息",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.522",
+  "forms": 3,
+  "option_tokens": "--examples --help --version"
  },
  {
   "name": "nbcomponentupdate",
@@ -1788,10 +2246,13 @@
   "purpose": "更新 JRE 版本",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbcomponentupdate [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "nbcomponentupdate -product [NetBackup | RemoteJavaConsole] -component value -path component_path | -revert [-logpath path] [-help | -?] [-dryrun | -force] [-version value] [-skipmajorversioncheck]",
+  "options": "-component value 更新指定的组件；-dryrun 运行测试以验证是否允许执行操作；-force 跳过交互模式；-help | -? 打印帮助信息；-logpath path 指定日志文件的位置；-path component_path 指定用于升级的 JRE 新版本所在的路径；…（余 4 项见原文）",
+  "example": "./nbcomponentupdate -product NetBackup -component jre -revert -force Command line: /usr/openv/netbackup/bin/goodies/nbcomponentupdate -product NetBackup",
+  "source_kind": "manual",
+  "source_page": "P.557",
+  "forms": 1,
+  "option_tokens": "-component -dryrun -force -help -logpath -path -product -revert -skipmajorversioncheck -version"
  },
  {
   "name": "nbinstallcmd",
@@ -1799,10 +2260,13 @@
   "purpose": "创建部署作业",
   "group": "通用管理（bpgetconfig / nbemm 等）",
   "risk": "low",
-  "syntax": "nbinstallcmd [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbinstallcmd -policy policy_name -schedule schedule [-master_server hostname] [{-hosts hostname1,hostname2,... | -host_filelist path}] ｜ nbinstallcmd -operation_type {precheck | stage | install} -package package_name [-master_server hostname] [-media_server hostname] {-hosts hostname1,hostname2,... | -host_filelist path} [-limit_jobs max_concurrent_jobs] -use_existing_certs [-components javagui_jre=(include|exclude|match)] ｜ nbinstallcmd -operation_type {precheck | stage | install} -package package_name [-master_server hostname] [-media_server hostname] {-hosts hostname1,hostname2,... | -host_…",
+  "options": "-components javagui_jre=(include | exclude | match) 使用此选项可指定在部署作业运行后，目标系统上是否应存在 Java GUI 和 JRE；-hosts [host1,host2,...] 以逗号分隔的主机名列表，这些条目之间不含空格；-policy 并在主服务器上执行命令，则指定的主机必须是主服务器已知的主 机；-package item 要安装的软件包的名称；-policy policy_name 现有部署策略的名称；-schedule schedule_name 要执行的部署策略的日程表",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.686",
+  "forms": 5,
+  "option_tokens": "-components -hosts -policy -package -policy -schedule"
  },
  {
   "name": "bpcatarc",
@@ -1810,10 +2274,13 @@
   "purpose": "备份 NetBackup 目录库",
   "group": "目录库 Catalog 与 NBDB 工具（补充）",
   "risk": "high",
-  "syntax": "bpcatarc [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpcatarc [-version] [-remove_dotf]",
+  "options": "-version 显示 bpcatarc 的版本，然后退出",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.64",
+  "forms": 1,
+  "option_tokens": "-version"
  },
  {
   "name": "bpcatrm",
@@ -1821,10 +2288,13 @@
   "purpose": "删除 NetBackup 目录库",
   "group": "目录库 Catalog 与 NBDB 工具（补充）",
   "risk": "high",
-  "syntax": "bpcatrm [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bpcatrm [-version]",
+  "options": "-version 显示 bpcatrm 版本，然后退出",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.69",
+  "forms": 1,
+  "option_tokens": "-version"
  },
  {
   "name": "cat_export",
@@ -1832,9 +2302,10 @@
   "purpose": "导出目录库映像元数据",
   "group": "目录库 Catalog 与 NBDB 工具（补充）",
   "risk": "low",
-  "syntax": "`cat_export -base dir -client name` / `-all`",
-  "options": "`-base` 基目录；`-client`；`-all` 全部。",
-  "example": "`cat_export -base /catExport -client alfred`；`cat_export -all`",
+  "syntax": "cat_export -base dir -client name / -all",
+  "options": "-base 基目录；-client；-all 全部。",
+  "example": "cat_export -base /catExport -client alfred；cat_export -all",
+  "source_kind": "unverified",
   "source_page": "P.301-450"
  },
  {
@@ -1843,9 +2314,10 @@
   "purpose": "导入目录库映像元数据",
   "group": "目录库 Catalog 与 NBDB 工具（补充）",
   "risk": "low",
-  "syntax": "`cat_import -all` / `-client name`",
-  "options": "`-all`；`-client`。",
-  "example": "`cat_import -all`；`cat_import -client hostname1`",
+  "syntax": "cat_import -all / -client name",
+  "options": "-all；-client。",
+  "example": "cat_import -all；cat_import -client hostname1",
+  "source_kind": "unverified",
   "source_page": "P.451-600"
  },
  {
@@ -1857,6 +2329,7 @@
   "syntax": "cat_convert [options]",
   "options": "【待确认】。",
   "example": "【待确认】。",
+  "source_kind": "unverified",
   "source_page": "P.301-450"
  },
  {
@@ -1865,10 +2338,13 @@
   "purpose": "目录库恢复后重新同步磁盘介质 ID",
   "group": "目录库 Catalog 与 NBDB 工具（补充）",
   "risk": "low",
-  "syntax": "nbcatsync [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "nbcatsync -backupid catalog_backup_id [-prune_catalog] [-no_sync_slp] [-dryrun] [-keepgoing] ｜ nbcatsync -sync_dr_file dr_file_path [-copy number] [-dryrun]",
+  "options": "-backupid catalog_backup_id 指定包含一个备份映像集的目录库备份 ID；-copy number 指定要还原的目录库副本；-dryrun 使用户可以验证 nbcatsync 通常执行的操作；-keepgoing 忽略坏磁盘卷",
+  "example": "nbcatsync -sync_dr_file test.txt；nbcatsync -backupid rg9pctrain05_1254127131 -dryrun",
+  "source_kind": "manual",
+  "source_page": "P.524",
+  "forms": 2,
+  "option_tokens": "-backupid -copy -dryrun -keepgoing"
  },
  {
   "name": "nbdelete",
@@ -1876,10 +2352,13 @@
   "purpose": "从磁盘卷删除已删除片段",
   "group": "目录库 Catalog 与 NBDB 工具（补充）",
   "risk": "high",
-  "syntax": "nbdelete -deletion_stats -U -stype AdvancedDisk -dp dp -dv dv",
-  "options": "`-deletion_stats` 删除统计；`-stype`；`-dp`；`-dv`。",
-  "example": "nbdelete -deletion_stats -U -stype AdvancedDisk -dp ad_dp -dv /dv1",
-  "source_page": "P.451-600"
+  "syntax": "nbdelete -allvolumes [-ost_worm_lock | -snapshots | tar] [-priority number] ｜ nbdelete -list [-snapshots | tar] [{-dt disk_type -media_id name} | -backup_id bid [-copy_number number]] ｜ nbdelete {-dt disk_type -media_id name | -backup_id bid [-copy_number number]} [-ost_worm_lock | -snapshots | -tar] [-media_server name -storage_server name -priority number -bpdm_media_server name]",
+  "options": "-allvolumes 查询 EMM 数据库中的映像列表以获取具有已删除片段的卷列表；-dp disk_pool_name 指定磁盘池名称；-bprecover 将返回磁盘池的所有映像的统计信息；-dt disk_type 指定应该删除的已删除片段的磁盘类型；-dv disk_volume_name 指定磁盘卷名称；-force 继续操作，而不要求用户进行验证；…（余 6 项见原文）",
+  "example": "nbdelete -deletion_stats -U -stype AdvancedDisk -dp ad_dp -dv /dv1；nbdelete -deletion_stats -U -media_id \"@aaaa0\"",
+  "source_kind": "manual",
+  "source_page": "P.592",
+  "forms": 8,
+  "option_tokens": "-allvolumes -dp -bprecover -dt -dv -force -list -priority -snapshots -stype -tar -U"
  },
  {
   "name": "nbholdutil",
@@ -1887,10 +2366,13 @@
   "purpose": "放置/删除备份映像保留",
   "group": "目录库 Catalog 与 NBDB 工具（补充）",
   "risk": "low",
-  "syntax": "nbholdutil [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbholdutil -create -holdname hold_name [-reason \"string\"] -filepath filepath | -backupid backup_ID -primarycopy | -allcopy ｜ nbholdutil -add -holdid hold_id | -holdname hold_name [-reason \"string\"] -filepath filepath | -backupid backup_ID -primarycopy | -allcopy ｜ nbholdutil -list [-holdid hold_id] | [-holdname hold_name] | [-backupid backup_ID -primarycopy | -allcopy] [-U [-include_extended_info]]",
+  "options": "-allcopy 包括指定备份映像的所有副本；-backupid backup_ID 指定备份映像的备份 ID；-filepath filepath | -primarycopy | -allcopy 指定备份映像的文件路径；-force 绕过确认释放保留的提示；-holdname hold_name 为保留指定一个唯一名称；-primarycopy 仅包括指定备份映像的主副本；…（余 2 项见原文）",
+  "example": "nbholdutil -create -holdname legal_case1 -backupid",
+  "source_kind": "manual",
+  "source_page": "P.667",
+  "forms": 5,
+  "option_tokens": "-allcopy -backupid -filepath -force -holdname -primarycopy -reason -U"
  },
  {
   "name": "NBCC",
@@ -1900,10 +2382,13 @@
   "purpose": "目录库一致性检查/修复",
   "group": "目录库 Catalog 与 NBDB 工具（补充）",
   "risk": "low",
-  "syntax": "`NBCC` / `NBCCR [options]`",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.451-600"
+  "syntax": "NBCC [-batch] [-debug] [-gather] [-help] [-idar] [-kbfree ####] [-locale locale_name] [-nozip] [-nocleanup] [-terse] [-upgrade] [-use_reg_cmd [32 | 64]] [-version] [-unknown_image_servers_option]",
+  "options": "-batch 在非交互模式下运行 NBCC；-debug 向 nbcc-info.txt 文件添加其他程序调试信息，会大大增加该文件的大小；-gather 仅收集 NetBackup 配置和目录库信息；-help 输出有关 NBCC 实用程序的帮助信息增强版本；-idar 包括一致性检查中放弃的磁带介质资源的标识；-kbfree freespace 指定运行NBCC所需的可用文件系统空间量；…（余 6 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.527",
+  "forms": 1,
+  "option_tokens": "-batch -debug -gather -help -idar -kbfree -locale -nocleanup -nozip -terse -upgrade -version"
  },
  {
   "name": "nbfp",
@@ -1911,10 +2396,13 @@
   "purpose": "重置安装目录文件权限为默认",
   "group": "目录库 Catalog 与 NBDB 工具（补充）",
   "risk": "low",
-  "syntax": "nbfp [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbfp --upgrade ｜ nbfp -silent ｜ nbfp -restore [file]",
+  "options": "-restore [file] 还原文件中指定的 NetBackup 安装目录的权限；-silent 跳过用户确认；--upgrade 将文件和 VxUL 日志的权限更改为限制更加严格的设置",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.650",
+  "forms": 3,
+  "option_tokens": "-restore -silent --upgrade"
  },
  {
   "name": "nbmlb",
@@ -1922,10 +2410,13 @@
   "purpose": "迁移管理控制台登录提示到 Web UI",
   "group": "目录库 Catalog 与 NBDB 工具（补充）",
   "risk": "low",
-  "syntax": "nbmlb [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.601-750"
+  "syntax": "nbmlb -migrate file [-force]",
+  "options": "-force 即使 NetBackup Web UI 中存在登录提示，也会强制执行更新；-migrate file 其中 file 是登录提示文件的位置",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.744",
+  "forms": 1,
+  "option_tokens": "-force -migrate"
  },
  {
   "name": "vlteject",
@@ -1933,10 +2424,13 @@
   "purpose": "弹出介质并生成报告",
   "group": "Vault 保管库（补充）",
   "risk": "high",
-  "syntax": "vlteject [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.901-1012"
+  "syntax": "vlteject ｜ vlteject -eject [-profile profile_name] [-robot robot_name] [-vault vault_name [-sessionid id]] [-auto y|n] [-eject_delay seconds] ｜ vlteject -report [-profile profile_name] [-robot robot_name] [-vault vault_name [-sessionid id]] [-legacy]",
+  "options": "-auto y|n 指定自动 (y) 或交互模式 (n)；-eject 为指定的会话弹出介质；-legacy 使用旧样式的合并来生成报告；-preview 列出会话以及为会话弹出的介质；-profile robot _no / vault_name / profile_name 标识从中弹出介质并生成报告的机械手编号、保管库名称和配置文件名称；-report 为指定的会话生成报告；…（余 4 项见原文）",
+  "example": "vlteject -eject -report；vlteject -vault CustomerDB -eject -report",
+  "source_kind": "manual",
+  "source_page": "P.922",
+  "forms": 5,
+  "option_tokens": "-auto -eject -legacy -preview -profile -report -robot -sessionid -vault -version"
  },
  {
   "name": "vltopmenu",
@@ -1946,10 +2440,13 @@
   "purpose": "Vault 操作员/管理员菜单",
   "group": "Vault 保管库（补充）",
   "risk": "low",
-  "syntax": "见各命令 SYNOPSIS",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.901-1012"
+  "syntax": "vltopmenu [-version]",
+  "options": "-version 显示 vltopmenu 的版本，然后退出",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.932",
+  "forms": 1,
+  "option_tokens": "-version"
  },
  {
   "name": "nbshvault",
@@ -1957,10 +2454,13 @@
   "purpose": "Sheltered Harbor 数据保管",
   "group": "Vault 保管库（补充）",
   "risk": "low",
-  "syntax": "nbshvault [options]",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.751-900"
+  "syntax": "nbshvault -h | --help ｜ nbshvault -b [filename] | -b filename [--force] | -b [filename] [--config-dir config-dir-path] [--force] ｜ nbshvault -r [filename] | -r [filename] [--config-dir config-dir-path]",
+  "options": "--attest 使用此选项可使用提供的机构 ID 或关键字来证明备份消息；-b | --backup 读取给定备份 JSON 文件中提供的配置，并根据 Sheltered Harbor 合规…；--config-dir config-dir-path 使用此选项可提供用于存储解决方案配置的自定义配置目录；--configure 使用此选项可从指定文件添加与 NetBackup、保管库和 KMS 相关的配置；--export-key 使用此选项可将证明消息签名密钥从NetBackup路径复制到指定路径；--force 即使证明上次备份失败，也可使用此选项继续进行备份；…（余 11 项见原文）",
+  "example": "",
+  "source_kind": "manual",
+  "source_page": "P.803",
+  "forms": 11,
+  "option_tokens": "--attest -b --config-dir --configure --export-key --force --generate-template -h -i --import-key -k -n -path -reg-key -r --report --show-config"
  },
  {
   "name": "bmrc",
@@ -1968,9 +2468,12 @@
   "purpose": "向 BMR 服务器NetBackup 后台驻留程序提交请求",
   "group": "BMR 裸机恢复（补充）",
   "risk": "low",
-  "syntax": "见各命令 SYNOPSIS",
-  "options": "【待确认】。",
-  "example": "【待确认】。",
-  "source_page": "P.1-150"
+  "syntax": "bmrc -operation change -resource { restoretask | discovertask } [-client clientName] -state numericCode -progress numericCode ｜ bmrc -operation complete -resource { restoretask | discovertask } [-client clientName] -state numericStateCode ｜ bmrc -operation create -resource log [-client clientName]",
+  "options": "-client clientName Bare Metal Restore 客户端的名称；-destination destinationFileName 在 pull 操作中，指要在本地主机上创建的文件的路径名；-msg messageText 要添加到服务器上的日志中的文本消息；-operation operationName 要执行的操作： change complete create pull；-progress numericCode Bare Metal Restore 在内部使用的数字进度代码；-resource resourceName 对其执行操作的资源： discovertask info log message pro…；…（余 2 项见原文）",
+  "example": "bmrc -operation change -resource discovertask -client clientName；bmrc -operation change -resource restoretask -client clientName",
+  "source_kind": "manual",
+  "source_page": "P.28",
+  "forms": 5,
+  "option_tokens": "-client -destination -msg -operation -progress -resource -source -state"
  }
 ]
