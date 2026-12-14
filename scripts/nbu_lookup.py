@@ -11,15 +11,20 @@
   python3 scripts/nbu_lookup.py risk --medium        # 含中危
   python3 scripts/nbu_lookup.py group                # 列出命令分组与数量
   python3 scripts/nbu_lookup.py group 存储            # 查某分组下的命令
+  python3 scripts/nbu_lookup.py stats                # 数据收录完整度统计
 
 退出码：0 有结果；1 无结果；2 用法错误。
 """
 import json
+import re
 import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / 'data'
 RISK_LABEL = {'high': '【高】', 'medium': '【中】', 'low': '', 'normal': ''}
+# 视为「未收录」的占位值：官方未给示例时数据里就是这些，不能当内容展示
+PLACEHOLDER = {'', '。', '无', '-', '【待确认】', '【待确认】。'}
+GENERIC_SYNTAX = re.compile(r'^\S+ \[options\]\.?$')
 
 
 def load(name):
@@ -29,19 +34,44 @@ def load(name):
     return json.loads(p.read_text(encoding='utf-8'))
 
 
+def _semantic(c):
+    """把一条命令拆成可信字段：返回 (真实语法, 生效选项, 生效示例, 完整度等级)。
+
+    空串与「【待确认】」占位、以及 `cmd [options]` 这类泛化语法一律视为未收录——
+    宁可少展示，也不能把占位符当成官方语法给用户看。
+    """
+    syn = (c.get('syntax') or '').strip()
+    real_syn = bool(syn) and syn not in PLACEHOLDER and not GENERIC_SYNTAX.match(syn)
+    opt = '' if (c.get('options') or '').strip() in PLACEHOLDER else c['options'].strip()
+    ex = '' if (c.get('example') or '').strip() in PLACEHOLDER else c['example'].strip()
+    if real_syn and (opt or ex):
+        level = 'full'
+    elif real_syn or opt or ex:
+        level = 'partial'
+    else:
+        level = 'index'
+    return (syn if real_syn else ''), opt, ex, level
+
+
 def fmt_cmd(c, verbose=True):
     risk = RISK_LABEL.get(c['risk'], '')
     lines = [f"{risk}{c['name']} — {c['purpose']}  [{c['group']}]"]
     if not verbose:
         return lines[0]
+    syn, opt, ex, level = _semantic(c)
     if c['aliases']:
         lines.append(f"  别名: {', '.join(c['aliases'])}")
-    if c['syntax']:
-        lines.append(f"  语法: {c['syntax']}")
-    if c['options']:
-        lines.append(f"  常用选项: {c['options']}")
-    if c['example']:
-        lines.append(f"  示例: {c['example']}")
+    if level == 'index':
+        lines.append('  收录程度: 索引条目 —— 仅名称/分组/风险/页码，语法与示例未收录')
+    else:
+        if syn:
+            lines.append(f"  语法: {syn}")
+        if opt:
+            lines.append(f"  常用选项: {opt}")
+        if ex:
+            lines.append(f"  示例: {ex}")
+        if level == 'partial':
+            lines.append('  收录程度: 部分 —— 上述之外的其他选项/示例未收录')
     if c['source_page']:
         lines.append(f"  来源: {c['source_page']}")
     return '\n'.join(lines)
@@ -162,6 +192,29 @@ def list_groups():
     return '\n'.join(lines)
 
 
+def show_stats():
+    """收录完整度统计——让 README 里的数字可被一条命令自证。"""
+    cmds = load('commands')
+    codes = load('status-codes')
+    scenes = load('scenarios')
+    lv = {'full': 0, 'partial': 0, 'index': 0}
+    for c in cmds:
+        lv[_semantic(c)[3]] += 1
+    return '\n'.join([
+        '命令库收录完整度',
+        f"  完整（真实语法 + 选项或示例）: {lv['full']} 条",
+        f"  部分（仅有语法，或仅有选项/示例）: {lv['partial']} 条",
+        f"  索引（名称/分组/风险/页码，无语法示例）: {lv['index']} 条",
+        f"  合计: {len(cmds)} 条",
+        '',
+        f"状态码: {len(codes)} 条    场景: {len(scenes)} 条",
+        f"高危命令: {sum(1 for c in cmds if c['risk'] == 'high')} 条"
+        f"    高危状态码: {sum(1 for c in codes if c['risk'] == 'high')} 条",
+        '',
+        '索引条目只保证命令名、分组、风险级别与官方页码准确；语法与示例按页码查官方手册。',
+    ])
+
+
 def usage():
     print(__doc__)
     return 2
@@ -224,6 +277,10 @@ def main(argv):
             print('\n'.join('  ' + fmt_cmd(c, verbose=False) for c in hits))
             return 0
         print(list_groups())
+        return 0
+
+    if action == 'stats':
+        print(show_stats())
         return 0
 
     return usage()
