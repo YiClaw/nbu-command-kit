@@ -18,7 +18,7 @@
 输出：gen_deploy_commands.py 可直接消费的 7 列 CSV；可选输出一份需求明细 CSV
 （OS / 目录 / 数据库 / 保存期限 / 备份窗口），供人工核对与报告使用。
 
-策略名按 references/intake-and-naming.md 的 A_系统_资产_IP_类型 规则构造；
+策略名按 references/policy-deploy.md 的 A_系统_资产_IP_类型 规则构造；
 类型后缀默认按「有无数据库」推断，可用 --kind / --kind-file / --kind-db 覆盖。
 
 用法：

@@ -160,8 +160,7 @@ nbu-command-kit/
 │   ├── gen_deploy_commands.py        # 策略批量部署命令生成
 │   └── parse_intake_text.py          # 工单正文 → 7 列清单
 ├── references/
-│   ├── intake-and-naming.md          # 需求分解与命名规则
-│   └── policy-deploy-pitfalls.md     # 五段命令语法与真实踩坑
+│   └── policy-deploy.md              # 策略批量部署手册（清单/命名/五段命令/踩坑）
 ├── assets/intake-template.csv        # 7 列清单样例（已脱敏）
 └── examples/deploy-sample.sh         # 五段命令产物样例
 ```

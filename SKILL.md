@@ -61,7 +61,7 @@ python3 scripts/gen_deploy_commands.py --csv 清单.csv --check
 python3 scripts/gen_deploy_commands.py --csv 清单.csv --out 部署命令.sh
 ```
 
-**产物形态是硬约束**：纯命令行清单，不含变量、函数、`set -e`、循环判断——最终由运维逐条目视核对后粘贴。详见 [需求分解与命名规则](references/intake-and-naming.md) 与 [策略部署命令与陷阱](references/policy-deploy-pitfalls.md)。
+**产物形态是硬约束**：纯命令行清单，不含变量、函数、`set -e`、循环判断——最终由运维逐条目视核对后粘贴。语法、命名规则、真实踩坑与未实测项见 [策略批量部署手册](references/policy-deploy.md)。
 
 ### 执行前必须核实的四件事
 
@@ -117,8 +117,7 @@ python3 scripts/gen_deploy_commands.py --csv 清单.csv --out 部署命令.sh
 
 ## 8. 配套资源
 
-- [需求分解与命名规则](references/intake-and-naming.md)：7 列清单、策略命名、段间一致性。
-- [策略部署命令与陷阱](references/policy-deploy-pitfalls.md)：五段命令语法、真实踩坑记录、未实测项清单。
+- [策略批量部署手册](references/policy-deploy.md)：7 列清单、命名规则、五段命令语法与执行位置、真实踩坑表、一机多对象边界、未实测清单。
 - `data/commands.json` / `data/status-codes.json` / `data/scenarios.json`：结构化命令库，可直接程序化检索。
 - `assets/intake-template.csv`：7 列清单样例（已脱敏）。
 - `examples/deploy-sample.sh`：五段命令产物样例。
