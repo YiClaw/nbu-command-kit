@@ -79,19 +79,31 @@ def fmt_cmd(c, verbose=True):
 
 def fmt_code(c):
     risk = RISK_LABEL.get(c['risk'], '')
-    lines = [f"{risk}状态码 {c['code']} — {c['title']}  [{c['group']}]"]
+    group = c.get('group') or c.get('chapter_name') or ''
+    head = f"{risk}状态码 {c['code']} — {c['title']}"
+    if group:
+        head += f"  [{group}]"
+    lines = [head]
     if c['meaning']:
-        lines.append(f"  含义: {c['meaning']}")
-    if c['causes']:
+        for i, para in enumerate(c['meaning'].split('\n')):
+            lines.append(('  含义: ' if i == 0 else '        ') + para)
+    if c.get('causes'):
         lines.append(f"  常见原因: {c['causes']}")
-    if c['steps']:
-        lines.append('  排查步骤:')
-        for i, s in enumerate(c['steps'], 1):
-            lines.append(f"    {i}. {s}")
-    if c['risk_note']:
+    if c.get('steps_intro') or c['steps']:
+        intro = c.get('steps_intro') or ''
+        lines.append('  建议操作:' + (f' {intro}' if intro else ''))
+        for i, st in enumerate(c['steps'], 1):
+            lines.append(f"    {i}. {st}")
+    if c.get('risk_note'):
         lines.append(f"  风险: {c['risk_note']}")
-    if c['source_page']:
-        lines.append(f"  来源: {c['source_page']}")
+    if c.get('source_page'):
+        src = c['source_page']
+        if c.get('source_kind') == 'manual':
+            src += '（官方《状态码参考指南》'
+            if c.get('chapter_name'):
+                src += f"·{c['chapter_name']}"
+            src += '）'
+        lines.append(f"  来源: {src}")
     return '\n'.join(lines)
 
 
@@ -119,6 +131,22 @@ def cmd_by_name(key):
     return [c for c in cmds if k in c['name'].lower() or any(k in a.lower() for a in c['aliases'])]
 
 
+def expand_key(key):
+    """把 `73-77`、`73–77`、`25,63`、`25/63` 展开成单码列表。"""
+    out = []
+    for part in re.split(r'[,，/\s]+', key.replace('–', '-').replace('—', '-')):
+        part = part.strip()
+        if not part:
+            continue
+        m = re.match(r'^(\d+)\s*-\s*(\d+)$', part)
+        if m:
+            a, b = int(m.group(1)), int(m.group(2))
+            out.extend(str(x) for x in range(min(a, b), max(a, b) + 1))
+        else:
+            out.append(part)
+    return out
+
+
 def codes_by_key(key):
     codes = load('status-codes')
     key = key.replace('–', '-')
@@ -127,10 +155,10 @@ def codes_by_key(key):
     if exact:
         return exact
     # 2) 区间/列表形式（如 64-68、25/63），逐个成员匹配
-    parts = [p.strip() for p in key.replace('/', ',').split(',') if p.strip()]
+    parts = expand_key(key)
     hits = []
     for c in codes:
-        if any(p in c['codes'] for p in parts):
+        if c['code'] in parts or any(p in c['codes'] for p in parts):
             hits.append(c)
     if hits:
         return hits
@@ -213,7 +241,12 @@ def show_stats():
         lines.append('    ' + ' '.join(c['name'] for c in other))
     lines += [
         '',
-        f'状态码: {len(codes)} 条    场景: {len(scenes)} 条',
+        f'状态码库（共 {len(codes)} 条）',
+        f"  官方手册抽取（《NetBackup 10.5 状态码参考指南》）：{sum(1 for c in codes if c.get('source_kind') == 'manual')} 条",
+        f"  含官方「建议操作」步骤：{sum(1 for c in codes if c['steps'])} 条",
+        f"  含官方「说明」项目符号原因：{sum(1 for c in codes if c.get('causes'))} 条",
+        '',
+        f'场景: {len(scenes)} 条',
         f"高危命令: {sum(1 for c in cmds if c['risk'] == 'high')} 条"
         f"    高危状态码: {sum(1 for c in codes if c['risk'] == 'high')} 条",
         '',

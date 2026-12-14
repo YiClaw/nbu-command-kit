@@ -7,16 +7,53 @@
   "title": "无法连接到套接字上",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "进程连接另一进程超时；或 bprd/bpdbm 未运行；或网络/服务器过载；或试用许可证失效。",
-  "causes": "最常见为**主机名解析问题**（nbjm 无法连 bpcd、nbpem 无法连 nbproxy、bptm 无法连 nbjm）；pbx_exchange 未运行；RHV 虚拟化服务器不可访问；VMware 启用 VIRTUALIZATION_HOSTS_SECURE_CONNECT_ENABLED 但 CA 证书未加入 ECA 信任存储区；8.0/8.1 NetBackup 主服务器信任建立后禁用不安全通信（A.I.R. 场景）。",
+  "meaning": "在某个进程连接到另一个进程以执行特定操作时，该进程超时。如果某个进程尝试连接到 NetBackup 请求后台驻留程序 (bprd) 或 NetBackup 数据库管理器后台驻留程序(bpdbm)，而该后台驻留程序没有运行，则会发生此问题。（在Windows上，这些后台驻留程序是 NetBackup 请求管理器服务和 NetBackup 数据库管理器服务。）\n如果网络或服务器严重过载且响应时间很长，或者NetBackup的试用许可证密钥已失效，则也会发生此问题。但是，出现该错误的最常见原因是主机名解析问题。\n对于 RHV，当虚拟化服务器不可访问时，可能会发生此错误。\n对于 VMware，已启用功能 VIRTUALIZATION_HOSTS_SECURE_CONNECT_ENABLED 且虚拟化服务器CA证书未添加到配置了ECA的信任存储区时，可能会发生此错误。\n网络连接问题或没有运行所需的进程（如 pbx_exchange）都会导致该错误，以下是该错误的其他可能原因。",
+  "causes": "nbjm 无法连接到介质服务器上的 bpcd；nbpem 无法连接到 nbproxy；介质服务器上的 bptm 无法连接到主服务器上的 nbjm；无法执行即时备份操作。发生这些错误的原因是出现了网络连接问题，或者某个必需的进程（例如 pbx_exchange）未运行",
   "steps": [
-   "验证 `bpcompatd`/`vnetd`/`PBX` 运行（参见\"解决 PBX 问题\"）；必要时停止重启 NetBackup（UNIX `bp.kill_all` + `bp.start_all`，Windows `bpdown` + `bpup`）。",
-   "验证 `bprd`/`bpdbm` 运行；核对服务器列表/NetBackup 主服务器正确；检查 `services` 文件 bpcd/bpdbm/bprd 条目。",
-   "安装有效基本许可证密钥并重启NetBackup 后台驻留程序。",
-   "VMware：`VIRTUALIZATION_HOSTS_SECURE_CONNECT_ENABLED` 场景下将 vCenter/ESX/ESXi 证书与 CRL 加入 ECA 信任存储区/CRL 路径（PEM 或 Windows 信任存储区，不支持 P7b/DER）。",
-   "Nutanix AHV：将 CA 加入信任存储区。"
+   "请参见《NetBackup 故障排除指南》中的“解决 PBX 问题”。",
+   "/usr/openv/netbackup/bin/bp.kill_all /usr/openv/netbackup/bin/bp.start_all",
+   "install_path\\NetBackup\\bin\\bpdown install_path\\NetBackup\\bin\\bpup",
+   "执行以下操作之一：",
+   "如果更改 UNIX 或 Linux 主服务器上的服务器列表，请执行以下操作以使所做的更改生效：停止并重新启动 NetBackup 请求后台驻留程序 (bprd) 和 NetBackup 数据库管理器后台驻留程序 (bpdbm)。在 Windows 上，必须停止然后重新启动 NetBackup 请求管理器服务和 NetBackup 数据库管理器服务。",
+   "同时，还要验证下列端口号与services文件中的设置是否匹配：“NetBackup 客户端属性”对话框中“网络”选项卡上的“NetBackup 客户端服务端口”和 “NetBackup请求服务端口”。要显示此对话框，请启动“备份、存档和还原” 界面，然后单击“文件”菜单上的“NetBackup 客户端属性”。在 NetBackup 客户端服务启动时，“网络”选项卡上的值将写入 services 文件。",
+   "请参见NetBackup 故障排除指南中的“验证 NetBackup 中的主机名和服务条目”。",
+   "验证 bpcompatd、vnetd 和 Private Branch Exchange (PBX) 是否正在运行。我们提供了有关如何启动 PBX 的信息",
+   "如有必要，请停止并重新启动 NetBackup",
+   "在 UNIX 系统上，请输入以下内容",
+   "在 Windows 系统上，请输入以下内容",
+   "下列信息仅适用于 UNIX 或 Linux NetBackup 主服务器：验证 bprd 和 bpdbm 进程是否正在运行。如果这些进程没有运行，请启动它们。在 Windows 主服务器上，验证 NetBackup 请求管理器服务和 NetBackup 数据库管理器服务是否正在运行。如果这些服务没有运行，请启动它们。如果这些进程或服务正在运行，请检查“所有日志条目”报告，查找故障发生时间，以确定故障出现的位置",
+   "如果您无法查看该报告，或者收到cannot connect on socket错误，请再次验证NetBackup数据库管理器服务或后台驻留程序是否正在运行。然后，为 bpdbm 创建调试日志目录，重试该操作并检查所生成的调试日志",
+   "如果您可以查看该报告，但找不到与此问题相关的条目，请为首次出现此错误时运行的相关进程创建调试日志目录。（此过程通常是 bpbrm。）然后，重试该操作并检查所生成的调试日志",
+   "验证服务器列表指定的主服务器是否正确",
+   "下列信息仅适用于 Windows 客户端：在“指定 NetBackup 计算机和策略类型”对话框的“用于备份和还原的服务器”下拉菜单中指定主服务器。要显示此对话框，请启动“备份、存档和还原”界面，然后单击“文件”菜单上的“指定 NetBackup 计算机和策略类型”",
+   "下列信息仅适用于 UNIX 和 Linux 系统：主服务器是 SERVER 文件中的第一个 SERVER 条目",
+   "查看 Veritas 技术支持网站上的信息，确保已安装所有建议的 NetBackup 修补程序",
+   "如果从客户端运行由用户控制的备份时出现故障，请确保主服务器上存在由用户控制的备份日程表",
+   "对于 NetBackup 数据库扩展：请确保适用的数据库产品具有正确的权限，允许NetBackup写入客户端上的进度日志",
+   "下列信息仅适用于 UNIX 系统：如果在介质服务器上运行关闭脚本时 bpdbm 已经退出，请仔细阅读K77netbackup 脚本。该脚本位于 /usr/openv/netbackup/bin/goodies 中。此脚本位于 /usr/openv/netbackup/bin/goodies 中",
+   "检查 services 文件",
+   "下列信息仅适用于 UNIX 系统：验证 /etc/services 文件（和 NIS 服务，如果使用 NIS）中是否包含下列 NetBackup 服务的条目：bpcd、bpdbm 和 bprd。在 Windows 上，验证 %SystemRoot%\\system32\\drivers\\etc\\services 文件中是否包含表示 bpcd、bpdbm 和 bprd 的正确条目",
+   "在 Sun Solaris 上，验证是否安装了所有的操作系统修补程序。请参见 NetBackup 版本说明中的“操作说明”一节",
+   "在 Windows 上，验证是否安装了推荐的 Service Pack",
+   "当 NetBackup 基本许可证密钥失效时，将终止 NetBackup 服务器上的后台驻留程序（例如 bprd 和 bpdbm）。如果这些后台驻留程序没有运行，您很可能会在管理控制台中遇到状态码 25 错误。安装有效的 NetBackup 基本许可证密钥，重新启动后台驻留程序，然后重新启动控制台",
+   "对于 NetBackup Snapshot Client，会出现以下情况：如果在介质服务器上配置了多台设备，则 bptpcinfo 命令可能需要很长时间才能生成 3pc 文件。第一次运行备份时，备份可能会失败（状态码为 25）。确保 /usr/openv/volmgr/database/3pc.conf 文件存在。如果该文件存在，请重新运行备份。如果备份再次失败，请手动运行 bptpcinfo 以生成 3pc 文件，然后再次尝试备份",
+   "在自动映像复制 (A.I.R.) 情况下，如果在建立 8.1 和 8.0 主服务器之间的信任关系之后禁用 NetBackup 中的不安全通信，则可能会出现该错误。如果要继续进行主机连接，请执行以下操作之一",
+   "在主服务器主机上的“NetBackup管理控制台”中，选中“安全管理”>“全局安全”>“安全通信”>“启用与 NetBackup 8.0 及更早版本主机的不安全通信”选项",
+   "指定 nbseccmd -setsecurityconfig -insecurecommunication on 命令",
+   "对于 RHV",
+   "确保 RHV 凭据正确且虚拟化服务器可以访问",
+   "对于 VMware",
+   "启用 VIRTUALIZATION_HOSTS_SECURE_CONNECT_ENABLED 选项时，必须验证证书和 CRL 的放置位置。验证是否已将 VMware 虚拟化服务器（vCenter、 ESX、ESXi）的证书和 CRL 分别添加到配置了 ECA 的信任存储区和 CRL 路径中",
+   "确保证书和 CRL 文件格式正确，并且信任存储区文件和 CRL 文件未损坏",
+   "虚拟化服务器只支持 PEM 证书格式的基于文件的信任存储区和 Windows 信任存储区。不支持 P7b 或 DER 格式的基于文件的信任存储区。启用此功能后，证书 ECA 存储库应为 Windows 证书存储库或基于文件的 PEM 格式存储库",
+   "对于 Nutanix AHV",
+   "确保将 CA 证书添加到 NetBackup 信任存储区中。有关更多详细信息，请参考《Nutanix AHV 管理指南》"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.109",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": "中–高（NetBackup 后台驻留程序停摆会阻断所有备份）"
  },
  {
@@ -27,12 +64,21 @@
   "title": "网络连接断开",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "客户端与服务器连接断开；NetBackup 主服务器与NetBackup 介质服务器连接断开亦会出现。",
-  "causes": "连接断开/网络问题；服务器列表设置不正确；操作员拒绝装入请求；nbjm 无法连 bpbrm 或 bpmount。",
+  "meaning": "客户端和服务器之间的连接已断开。如果在备份过程中主服务器和介质服务器之间的连接已断开，也会出现此状态码。",
+  "causes": "",
   "steps": [
-   "`ping` 客户端查连接；验证客户端/服务器服务器列表（含NetBackup 介质服务器）；改列表后重启 `bprd`/`bpdbm`（Windows 重启相应服务）；检查 nbjm 统一日志(117)或 `bpbrm`/`bpmount` 旧式日志。"
+   "尝试从服务器对客户端进行 ping 处理。如果 ping 处理无效，请检查连接是否已断开或是否存在其他网络问题",
+   "验证客户端和服务器上的服务器列表设置是否正确。如果备份涉及介质服务器，请验证在主服务器和介质服务器上这些项目是否都正确。例如，如果介质服务器上没有对应于主服务器的服务器列表条目，则它不接受来自主服务器的连接",
+   "在 Windows 上，主服务器在“主服务器属性”对话框的“服务器”选项卡上指定。请参见 NetBackup 故障排除指南中的“使用“主机属性”窗口访问配置设置”",
+   "在 UNIX 和 Linux 系统上，主服务器是 bp.conf 文件中的第一个 SERVER 条目。如果更改 UNIX 或 Linux 主服务器上的服务器列表，请执行以下操作以使所做的更改生效：停止并重新启动 NetBackup 请求后台驻留程序 (bprd) 和 NetBackup 数据库管理器后台驻留程序 (bpdbm)。在 Windows 上，必须停止然后重新启动 NetBackup 请求管理器服务和 NetBackup 数据库管理器服务",
+   "状态码 40 也可能是由于操作员拒绝装入请求所致",
+   "如果 nbjm 无法连接到 bpbrm 或 bpmount，也可能出现此状态码。检查 nbjm 统一日志（创建者 ID 117）或 bpbrm/bpmount 旧式日志，以获取有关错误原因的更多详细信息"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.118",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -43,12 +89,45 @@
   "title": "网络连接超时",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "服务器长时间未收到客户端信息；或启快速备份(FSCP)文件过多；或云(Amazon S3 兼容)返回 503 SlowDown；或NetBackup 主服务器与 NAT 客户端连接失败。",
-  "causes": "bpbkar 扫描大量未修改文件未在 `CLIENT_READ_TIMEOUT` 内响应（默认 300）；UNIX/Linux bpbkar 在强制锁定文件上挂起；NAT 客户端订户服务未连 nbmqbroker；增强身份验证单边配置不一致。",
+  "meaning": "可能的原因如下：\nbptm:4940:<media_server_name>: AmzResiliency: AmzResiliency::getRetryType cURL error: 0, multi cURL error: 0, HTTP status: 503, XML response: SlowDown, RetryType: RETRY_EXHAUSTED在介质服务器中，bpbrm 记录以下内容：\nbpbrm Exit: client backup EXIT STATUS 41: network connection timed out仅当 NetBackup 与云存储之间有更高的带宽可用时，才会出现此问题。",
+  "causes": "服务器未收到来自该客户端的任何信息的时间段太长；在启用了快速备份的情况下，您尝试使用 FSCP 备份的文件太多（文件级别快速单副本备份）；NetBackup最大限度地使用可用带宽，并相应地推送请求；但是，符合Amazon S3 的云无法处理大量请求。云供应商返回减慢请求速度的错误 503，且备份作业失败并显示以下错误：在介质服务器中，bptm 记录以下内容；主服务器和 NAT 客户端之间的连接失败",
   "steps": [
-   "在\"NetBackup 主服务器属性 > 通用设置\"增大\"客户端读取超时\"（如 4000）及\"文件浏览超时\"；UNIX/Linux 客户端 `bp.conf` 加 `VERBOSE`、以 root 跑 `touch /usr/openv/netbackup/bpbkar_path_tr` 并重试；强制锁定文件设 `LOCKED_FILE_ACTION = SKIP`；数据库扩展产品主/介质/客户端 `CLIENT_READ_TIMEOUT` 须一致；Amazon S3 兼容云：配置带宽限制/减少读写缓冲区/联系云厂商提并发限制；NAT 确保客户端订户服务运行并连 nbmqbroker。"
+   "此外，还要将“超时时间”选项卡上的“文件浏览超时”设置为一个大于 4000 的值。然后重试该操作。在 bpbkar 处理文件之前，这些文件的名称被记录在 bpbkar 目录的调试日志文件中。问题就是由该日志中的最后一个文件引起的。",
+   "在 Windows 客户端上：bpbkar 客户端进程没有挂起。由于该进程所扫描的文件和目录，它未在“客户端读取超时”期限内响应服务器。在增量式备份过程中，当目录中包含成千上万个未修改的文件时会出现此错误。对于这种情况，可在 NetBackup 服务器上使用“主机属性”更改“客户端读取超时”。此设置位于“主服务器属性”对话框的“通用设置”选项卡上。此超时时间的默认值为 300 秒。请参见《NetBackup故障排除指南》中的“使用‘主机属性’窗口访问配置设置”。还可以监视 CPU 的使用情况，确定是否存在此情况。",
+   "下列信息仅适用于 UNIX 或 Linux 客户端：",
+   "VERBOSE以 root 身份在客户端上运行以下命令：",
+   "touch /usr/openv/netbackup/bpbkar_path_tr /usr/openv/netbackup/logs/bpbkar然后重试该操作。在bpbkar处理文件之前，这些文件的名称被记录在bpbkar 目录的调试日志文件中。问题就是由该日志中的最后一个文件引起的。",
+   "注意：对于其他未知的 bpbkar 挂起，请同样执行上述过程。",
+   "如果问题是由强制性文件锁定引起的，请让 NetBackup 跳过这些锁定的文件。在客户端上的 /usr/openv/netbackup/bp.conf 文件中将 LOCKED_FILE_ACTION 设置为 SKIP。",
+   "install_path\\VERITAS\\NetBackup\\bin\\tracker.exe",
+   "bpbrm hookup_timeout: timed out waiting during the client hookup bpbrm Exit: client backup EXIT STATUS 41: network connection timed out验证所使用的名称服务中的客户端 IP 地址是否正确。在 UNIX 客户端上，如果同时使用 NIS 和 DNS 文件，请验证它们是否匹配。请参见《NetBackup 故障排除指南》中的“解决网络通信问题”。",
+   "如果备份的文件太多，请使用 NetBackup 服务器上的“主机属性”将“客户端读取超时”更改为更大的值（例如，4000）。这些设置位于“主服务器属性” 对话框的“通用设置”选项卡上。此超时时间的默认值为 300 秒",
+   "在 UNIX、Linux 或 Windows 客户端上，检查 bpbkar 客户端进程中的下列问题",
+   "bpbkar客户端进程在已设置强制性锁定的文件上挂起。对于这种情况，请将下面的内容添加到客户端的 bp.conf 文件中",
+   "bpbkar 客户端进程没有挂起。由于该进程所扫描的文件和目录，它没有在 CLIENT_READ_TIMEOUT 或 CLIENT_CONNECT_TIMEOUT 时限内响应服务器。如果在备份时目录中有成千上万个未修改的文件，或在还原有成千上万个空洞的稀疏文件时，都可能发生此错误。对于这种情况，请尝试在服务器的 /usr/openv/netbackup/bp.conf 文件中添加或修改 CLIENT_READ_TIMEOUT 值。如果未指定，则 CLIENT_READ_TIMEOUT 的默认值为 300 秒。使用系统的 ps 命令并监视 CPU 使用情况，以帮助确定存在上述哪些情况。当您研究完该问题后，请删除 /usr/openv/netbackup/logs/bpbkar 目录，原因是这些日志文件可能会变得相当大，而且不能自动删除。还需删除 /usr/openv/netbackup/bpbkar_path_tr，以便在下次创建目录 /usr/openv/netbackup/logs/bpbkar 时，不生成比所需日志文件更大的日志文件",
+   "在 Windows 系统上，尝试执行以下操作",
+   "禁用下面的文件",
+   "修复硬盘驱动器碎片。尝试使用名为 Diskeeper Lite 的应用程序，它是 Windows 资源工具包的一部分",
+   "确保在 \\temp 中有足够的可用空间",
+   "如果服务器无法连接到客户端，请在客户端上创建bpcd或bpbkar（仅限UNIX、 Linux和Windows）调试日志目录。然后重试该操作并检查所生成的日志。如果这些日志没有提供线索，请在服务器上创建一个 bpbrm 调试日志。然后重试该操作并检查所生成的调试日志。如果 bpbrm 日志中包含类似如下的条目，则说明服务器上的路由配置出现了问题",
+   "如果您使用的是 AIX 令牌环适配器，而且 routed 后台驻留程序正在运行，则可能会由于令牌环适配器创建动态路由而造成超时。从而导致routed后台驻留程序崩溃",
+   "对于FlashBackup客户端，如果正在备份的文件系统非常大而且包含大量文件，则会发生此错误。如果同一时间有大量的并行数据流处于活动状态，则也可能发生这种情况。要更正此错误，请将 CLIENT_READ_TIMEOUT 添加到 /usr/openv/netbackup/bp.conf 文件中并对其进行设置，以增加超时时间间隔",
+   "查看 Veritas 技术支持网站上的信息，确保已安装所有建议的 NetBackup 修补程序",
+   "当安装 NetBackup 数据库扩展产品时，将 CLIENT_READ_TIMEOUT 值添加到主服务器、介质服务器和客户端。这些值对于每台服务器应该都相同。该值的设置取决于要备份的数据库的大小。我们提供了有关CLIENT_READ_TIMEOUT 的详细信息。请参见《NetBackup 管理指南，第 II 卷》",
+   "确保增强身份验证的配置正确。例如，下面的情况可能会导致状态码 41：主机 A 配置为对主机 B 使用增强身份验证，但是主机 B 没有配置为对主机 A 使用增强身份验证。在这种情况下，从主机 B 到主机 A 的连接可能失败并显示状态码 41。从主机 A 到主机 B 的连接可能因身份验证错误（状态码 160）而失败",
+   "如果 Amazon S3 兼容的云无法处理大量请求，请执行以下操作之一",
+   "配置带宽限制以减少请求数。请参见NetBackup云管理指南中的“NetBackup Cloud Storage Server 连接属性”",
+   "减少读/写缓冲区的数量。请参见 NetBackup 云管理指南中的“NetBackup Cloud Storage Server 带宽限制属性”",
+   "咨询您的云供应商来增加并行请求限制",
+   "如果主服务器和 NAT 客户端之间的连接失败，请执行以下操作",
+   "确保客户端上的订户服务已启动且正在运行",
+   "如果问题仍然存在，请重新启动客户端服务，并确保订户服务已连接到 NetBackup Messaging Broker（或 nbmqbroker）服务"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.119",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -59,12 +138,18 @@
   "title": "网络读取失败",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "尝试从套接字读取数据失败。",
-  "causes": "客户端/服务器不可操作或网络通信问题。",
+  "meaning": "尝试从套接字读取数据时失败。",
+  "causes": "",
   "steps": [
-   "验证客户端与服务器可操作；解决网络通信问题；查\"问题\"报告。"
+   "验证客户端和服务器是否为可操作的",
+   "解决所有网络通信问题。请参见《NetBackup 故障排除指南》中的“解决网络通信问题”",
+   "检查“问题”报告，查找有关提示"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.122",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -75,12 +160,25 @@
   "title": "服务器不允许访问",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "服务器访问客户端被阻止。",
-  "causes": "服务器未列在客户端有效服务器中；客户端要求加密但策略未选加密；Encryption 试用许可证失效而客户端要求加密；为远程主机注册外部证书的服务端未列在其 SERVER 配置。",
+  "meaning": "服务器尝试访问客户端，但访问被阻止。\n可能的原因如下：",
+  "causes": "该服务器没有作为有效服务器在客户端上列出；客户端配置为要求进行加密备份，但是在该服务器上没有为备份策略选择加密属性；服务器上 NetBackup Encryption 产品的试用许可证已失效，但是 NetBackup 客户端配置为需要加密备份。因此，当服务器尝试对该客户端进行非加密备份时，由于该客户端配置为要求加密，因此备份将失败；用于为远程主机注册外部证书的服务器未列在远程主机的SERVER配置选项中",
   "steps": [
-   "将服务器加入客户端服务器列表（Windows 下拉 / UNIX/Linux `bp.conf` 加 `SERVER`）；客户端 `CRYPT_OPTION` 设为 allowed/denied；购买并添加永久加密许可证；正确配置名称解析（正向/反向一致）。"
+   "请参见《NetBackup 故障排除指南》中的“验证主机名和服务条目”。",
+   "在 UNIX 上，请在服务器上执行以下命令：/usr/openv/netbackup/bin/admincmd/get_license_key 选择选项f，列出活动许可证密钥和特征。如果该试用密钥没有列出，则该密钥已失效。使用此命令可添加新的永久加密密钥。",
+   "如果服务器是有效的服务器但未在客户端上列出，请将其名称添加到客户端的服务器列表中",
+   "在 Windows 客户端的“指定 NetBackup 计算机和策略类型”对话框中，执行以下操作：将该服务器添加到“用于备份和还原的服务器”下拉列表中。要显示此对话框，请在客户端上启动“备份、存档和还原”界面，然后单击 “文件”菜单上的“指定 NetBackup 计算机和策略类型”",
+   "在 UNIX 和 Linux 客户端上，将 SERVER 条目添加到 bp.conf 文件中。如果还有问题，请查看下列内容：请参见《NetBackup 故障排除指南》中的“解决网络通信问题”",
+   "要对客户端进行非加密备份，请将客户端上的 CRYPT_OPTION 设置为 allowed 或 denied。请参考《NetBackup 安全和加密指南》",
+   "如果服务器上的 NetBackup Encryption 试用许可证已失效，而您希望继续对客户端进行加密备份，请执行以下操作：购买永久加密许可证密钥，并将其添加到服务器中。添加永久加密许可证密钥后，请检查备份策略的属性以确保选择了加密。要检查试用许可证密钥的有效性，请执行下列操作：在 Windows 上，转到 NetBackup 服务器的“NetBackup 管理”窗口中的“帮助”菜单，并选择“许可证密钥”。如果在“NetBackup 许可证密钥”窗口中没有列出该试用密钥，则说明该密钥已失效。使用此窗口可添加新的永久加密密钥",
+   "请务必正确配置所有名称解析服务（主要、负载平衡和辅助），以便对NetBackup 主机进行一致的正向和反向名称解析。以下技术文章中提供了更多信息： https://www.veritas.com/support/en_US/article.100029136",
+   "如果在注册外部证书期间发生错误，请执行以下操作",
+   "将用于为远程主机注册外部证书的服务器的名称添加到该远程主机的SERVER 配置选项中"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.124",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -91,12 +189,19 @@
   "title": "主机不可访问",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "尝试连接另一台计算机失败。",
-  "causes": "名称服务配置无法解析对端主机名。",
+  "meaning": "尝试连接到另一台计算机失败。",
+  "causes": "",
   "steps": [
-   "验证客户端与服务器各自名称服务能解析对端；互 ping；仍有问题见\"解决网络通信问题\"。"
+   "验证客户端使用的一项或多项名称服务是否已配置为能够正确解析 NetBackup 服务器的主机名",
+   "验证服务器使用的一项或多项名称服务是否已配置为能够正确解析 NetBackup 客户端的主机名",
+   "尝试从服务器对客户端进行 ping 处理以及从客户端对服务器进行 ping 处理",
+   "如果还有问题，请执行下列操作：请参见《NetBackup 故障排除指南》中的“解决网络通信问题”"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.125",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -107,12 +212,20 @@
   "title": "找不到客户端主机名",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "`gethostbyname()` 未找到客户端主机名。",
-  "causes": "客户端名在策略/SERVER 配置/客户端属性/bp.conf 中不正确；名称服务未正确解析。",
+  "meaning": "系统函数 gethostbyname() 未能找到客户端的主机名。",
+  "causes": "",
   "steps": [
-   "核对NetBackup 主服务器策略配置、客户端\"常规\"选项卡、UNIX/Linux bp.conf；验证客户端主机名在 `/etc/hosts`/YP/NIS 中正确。"
+   "要显示这些对话框，可在客户端上启动“备份、存档和还原”界面。对于“常规”选项卡，请单击“文件”菜单上的“NetBackup 客户端属性”；单击“文件”菜单上的“指定 NetBackup 计算机和策略类型”。",
+   "主服务器上的 NetBackup 策略配置",
+   "下列对话框中的“常规”选项卡：“NetBackup 客户端属性”和“指定 NetBackup 计算机和策略类型”（在 Microsoft Windows 非目标客户端上）",
+   "UNIX 和 Linux 客户端上的 bp.conf 文件",
+   "在客户端和服务器上，验证名称服务是否设置为能够正确解析 NetBackup 客户端名称。在 UNIX 客户端上，验证客户端的主机名是否在 /etc/hosts 文件、YP hosts 文件或 NIS 映射中"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "在下列位置验证客户端名称是否正确：",
+  "source_page": "P.125",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -123,12 +236,32 @@
   "title": "客户端进程被中止",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "客户端备份异常终止（主/NetBackup 介质服务器关机重启）、管理员 kill 活动进程、K8s/AKS 节点 pod 数或 vnet IP 不足等。",
-  "causes": "Kubernetes 部署时\"每个节点最大 pod 数 = RAM*2 + 10 + 节点数 + 2\"，vnet 需足够可用 IP。",
+  "meaning": "发生了以下问题之一：",
+  "causes": "客户端备份异常终止。例如，当正在备份或还原时，NetBackup 主服务器或介质服务器关闭或重新启动；管理员使用操作系统提供的命令行（例如，kill 命令）终止活动进程。一小时后作业状态才会反映此更改，此时状态更改为“结束”并生成此状态码；在 AKS 上部署 NBUX 时，每个节点的最大 pod 数设置会限制用户和系统可在节点池中的节点上创建的 pod 数。此数目需要根据计算进行设置；每个节点的最大 pod 数 =（RAM 大小 * 2）+ kube 系统 pod 数 [10] + 节点数 + 2；在 AKS 上部署 NBUX 时，vnet 需要有足够数量的可用 IP 地址；每个节点的最大 pod 数 =（RAM 大小 * 2）+ kube 系统 pod 数 [10] + 节点数 + 2",
   "steps": [
-   "启用详细调试日志；建 `bpbkar`/`bpcd` 调试日志目录；UNIX bp.conf 加 `VERBOSE`；查 nbjm(117) 统一日志；用 `sum` 校验 bpcd/bpbkar/tar 二进制是否损坏并重装；K8s 检查挂起 pod 并按公式重建节点池、确保足够可用 IP。"
+   "如果这些文件有如下问题，请重新安装客户端：",
+   "启用详细调试日志记录",
+   "创建 bpbkar 调试日志目录（仅限 UNIX、Linux 或 Windows 客户端）",
+   "创建 bpcd 调试日志目录",
+   "在UNIX客户端上，将VERBOSE选项添加到/usr/openv/netbackup/bp.conf 文件中",
+   "在 PC 客户端上，提高调试或日志级别。请参见《NetBackup 日志记录参考指南》中的“更改 Windows 客户端上的日志记录级别”。重试该操作并检查所生成的日志",
+   "如果 nbjm 在运行备份作业时终止，则可能会发生此错误。请检查 NetBackup 服务器上nbjm (117)的统一日志记录文件，以获取有关此错误的更多详细信息。所有统一日志记录都写入 /usr/openv/logs (UNIX) 或install_path\\NetBackup\\logs (Windows)",
+   "在 UNIX 客户端上，检查 / 目录中的核心文件",
+   "在 UNIX 客户端上，在系统日志（Solaris 上为 /usr/adm/messages）上查找系统问题",
+   "有时，此问题可能是由于损坏的二进制文件所致。在 UNIX 客户端上，使用 UNIX sum 命令来检查 bpcd、bpbkar 和 tar 二进制文件，这些文件位于客户端上的 /usr/openv/netbackup/bin 中。如果它们与服务器上 /usr/openv/netbackup/client 下的客户端目录中的内容不相同，请重新安装它们。在 Windows 客户端上，检查 bpinetd.exe、bpcd.exe、bpbkar32.exe 和tar32.exe 文件，这些文件位于客户端上的 install_path\\NetBackup\\bin 文件夹中",
+   "与其他 Windows 客户端上的文件的大小不同",
+   "未在同一版本级别",
+   "与其他 Windows 客户端的 NetBackup 修补程序不同",
+   "在 Kubernetes 上部署 NetBackup 时，请查看以下内容",
+   "检查挂起的 pod 数。发布该内容，以确保此问题是由于节点池级别最大 pod 数设置所致，并检查工作流运行程序或 datamover pod 是否处于挂起状态。使用以下公式删除节点池并使用适当的最大 pod 数重新创建节点池",
+   "每个节点的最大 pod 数 =（RAM 大小 * 2）+ kube 系统 pod 数 [10] + 节点数 + 2",
+   "检查挂起的 pod 数。发布此内容，以确保有足够数量的可用 IP。管理员需要确保有足够数量的可用 IP"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.126",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -139,12 +272,22 @@
   "title": "连接到客户端时超时",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "服务器未完成到客户端连接，accept/Winsock 60 秒超时；第三方个人防火墙可能影响 TCP/IP 栈/SO_REUSEADDR。",
-  "causes": "bpcd 二进制缺失/大小不对；inetd.conf 中 bpcd 路径错；客户端名未在NetBackup 主服务器 /etc/hosts；第三方软件包干扰。",
+  "meaning": "服务器未完成到客户端的连接。接受系统或 Winsock 调用在 60 秒后超时。\n一些第三方软件包（例如，个人防火墙产品）可能会影响 Windows 中的 TCP/IP 堆栈。此操作可能会导致 NetBackup 服务器和客户端上的 bpcd 进程之间的连接断开。NetBackup 尝试在入站套接字连接上设置 SO_REUSEADDR（允许本地地址重用），以便可将该端口从 bpinetd.exe（NetBackup 客户端服务）移交到 bpcd.exe。由于有许多方法可被用来破坏系统安全，一些产品可能不允许此功能。",
+  "causes": "",
   "steps": [
-   "见\"解决网络通信问题\"；UNIX 验证 `/usr/openv/netbackup/bin/bpcd` 存在且大小正确；检查 `/etc/inetd.conf` 的 bpcd 条目；确保客户端名在NetBackup 主服务器 /etc/hosts；完全卸载导致失败的第三方软件或联系厂商。"
+   "请参见 NetBackup 故障排除指南中的“解决网络通信问题”。",
+   "bpcd stream tcp nowait root /usr/openv/netbackup/bin/bpcd bpcd",
+   "执行以下过程：请参见《NetBackup 故障排除指南》中的“解决网络通信问题”",
+   "在 UNIX 客户端上，验证 /usr/openv/netbackup/bin/bpcd 二进制文件是否存在，以及其大小是否正确",
+   "检查 /etc/inetd.conf 文件以确保在下面的条目中 bpcd 路径正确",
+   "在包括以下内容的系统上，确保该客户端的名称在主服务器的/etc/hosts文件中：NetBackup 主服务器、介质服务器和客户端（在其中一台或多台客户端上安装了 NetBackup 数据库扩展产品）",
+   "在客户端上完全卸载导致失败的第三方软件包。或者，请与软件制造商联系以确定是否有其他可行的配置选项或解决方法"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.129",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -155,12 +298,16 @@
   "title": "rcmd 期间权限被客户端拒绝",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "UNIX/Linux 客户端 `/.rhosts` 中无该服务器名。",
-  "causes": "rhosts 配置缺失。",
+  "meaning": "UNIX 或 Linux 客户端的 /.rhosts 文件中没有该服务器的名称。",
+  "causes": "",
   "steps": [
-   "将服务器名加入 UNIX/Linux 客户端 `/.rhosts`。"
+   "将该服务器的名称添加到 UNIX 或 Linux 客户端上的 /.rhosts 文件中。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.130",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -171,12 +318,27 @@
   "title": "客户端连接被拒绝",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "客户端拒绝 bpcd 端口连接（无进程监听或连接数超 listen() 处理上限）。",
-  "causes": "bpcd 端口无监听进程；连接数超过网络子系统 listen() 处理量。",
+  "meaning": "客户端拒绝 bpcd 端口号上的连接。\n发生此错误的可能原因如下：",
+  "causes": "在 bpcd 端口上没有任何进程正在侦听活动；到 bpcd 端口的连接数超过了网络子系统可以通过 listen() 调用处理的数目",
   "steps": [
-   "Windows 确保装客户端软件、bpcd/bprd 端口号与客户端匹配、NetBackup 客户端服务运行，用 `bpclntcmd -pn` 验证；UNIX 确保装客户端软件、bpcd 端口（NIS 或 /etc/services）与客户端匹配。"
+   "在 NetBackup 客户端服务启动时，“网络”选项卡上的值将写入 services 文件。",
+   "install_path\\VERITAS\\NetBackup\\bin\\bpclntcmd -pn",
+   "对于 Windows NetBackup 服务器",
+   "确保安装了 NetBackup 客户端软件",
+   "验证服务器上的 bpcd 文件中的 bprd 和 bprd 端口号是否与客户端上的设置相匹配",
+   "验证“NetBackup客户端属性”对话框中“网络”选项卡上的“NetBackup 客户端服务端口”号和“NetBackup 请求服务端口”号是否与 bpcd 文件中的 bprd 和 bprd 设置匹配。要显示此对话框，请启动服务器上的“备份、存档和还原”界面，然后单击“文件”菜单上的“NetBackup客户端属性”",
+   "验证 NetBackup 客户端服务是否正在运行",
+   "使用下面的命令查看主服务器是否为客户端返回正确的信息",
+   "在 UNIX 服务器上，执行以下操作",
+   "确保安装了 NetBackup 客户端软件",
+   "验证服务器上的bpcd端口号（或者是NIS服务映射，或者在/etc/services 中）是否与客户端服务文件中的端口号匹配",
+   "还可以查看其他帮助信息。请参见《NetBackup 故障排除指南》中的“解决网络通信问题”"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.131",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -187,12 +349,18 @@
   "title": "无法连接到客户端",
   "group": "网络与进程通信类",
   "risk": "high",
-  "meaning": "服务器无法连接客户端；或 tpconfig 提供 Hadoop/HBase 凭据时应用服务器端口未正确指定。",
-  "causes": "网络通信问题；Hadoop/HBase 应用服务器端口配置错误。",
+  "meaning": "以下各项可能导致此问题：",
+  "causes": "服务器无法连接到客户端；使用 tpconfig 命令提供凭据时，未正确指定 Hadoop 或 HBase 应用程序服务器端口",
   "steps": [
-   "解决网络通信问题；Hadoop/HBase 用 `tpconfig` 验证应用服务器端口号正确更新。"
+   "解决网络通信问题。",
+   "请参见《NetBackup 故障排除指南》中的“解决网络通信问题”。",
+   "使用 Hadoop 或 HBase 时，请使用 tpconfig 命令验证是否正确更新了应用程序服务器端口号。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.131",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -203,12 +371,35 @@
   "title": "不允许访问客户端",
   "group": "网络与进程通信类",
   "risk": "high",
-  "meaning": "主/NetBackup 介质服务器访问客户端被拒（客户端未将其识别为有效服务器）；Enterprise Vault Agent 未在所有NetBackup 介质服务器名中指定。",
-  "causes": "服务器不在客户端服务器列表；EV Agent 配置遗漏。",
+  "meaning": "主服务器或介质服务器尝试访问客户端，但客户端未将该服务器识别为有效的服务器。\n对于 Enterprise Vault Agent：没有在客户端配置中指定 Enterprise Vault 服务器中的所有介质服务器的名称。",
+  "causes": "",
   "steps": [
-   "将服务器加入客户端服务器列表（Windows 下拉 / UNIX bp.conf `SERVER`），改后重启 `bprd`/`bpdbm`；Windows 启用 bpinetd 调试日志、所有客户端启用 bpcd 调试日志（`VERBOSE`）；查 bpcd 日志比对服务器对等名与服务器列表条目；多 NIC NetBackup 介质服务器须各接口名出现在客户端 bp.conf；正确配置名称解析（正向/反向一致）。"
+   "如果服务器是有效的服务器，请验证它是否位于客户端上的服务器列表中。如果有必要，请按如下步骤添加它",
+   "在 Windows 客户端上：将该服务器添加到“指定 NetBackup 计算机和策略类型”对话框中的“用于备份和还原的服务器”下拉菜单上。要显示此对话框，请在客户端上启动“备份、存档和还原”界面，然后单击“文件”菜单上的“指定 NetBackup 计算机和策略类型”",
+   "在 UNIX 客户端上：在 bp.conf 文件中添加 SERVER 条目。如果更改 UNIX 或 Linux 主服务器上的服务器列表，请执行以下操作以使所做的更改生效：停止并重新启动 NetBackup 请求后台驻留程序 (bprd) 和 NetBackup 数据库管理器后台驻留程序 (bpdbm)。在 Windows 上，必须停止然后重新启动 NetBackup 请求管理器服务和 NetBackup 数据库管理器服务",
+   "在 Windows 客户端上，按如下方式启用 bpinetd 调试日志记录",
+   "在客户端上创建 bpinetd 调试日志目录",
+   "增大调试或日志级别。请参见《NetBackup 日志记录参考指南》中的“更改 Windows 客户端上的日志记录级别”",
+   "重试备份操作，并检查所生成的日志来确定故障发生原因",
+   "在所有客户端上，按如下方式启用 bpcd 调试日志记录",
+   "在客户端上创建 bpcd 调试日志目录",
+   "在 UNIX 或 Linux 客户端上，将 VERBOSE 选项添加到 /usr/openv/netbackup/bp.conf 文件中",
+   "在 PC 客户端上，按第三章中的调试日志主题所述提升调试或日志级别",
+   "重试备份操作，并检查所生成的日志来确定故障发生原因",
+   "检查 bpcd 调试日志，确定服务器的对等名称以及正在进行何种比较。 bpcd进程将NetBackup服务器列表条目与尝试建立连接的服务器的对等名称进行比较。如果这些名称不同，则拒绝该连接。如果有必要，请更改客户端上的服务器列表条目，使其与对等名称匹配",
+   "在 Windows 客户端上，检查下列内容",
+   "验证是否以 Windows 管理员帐户安装了 NetBackup for Windows 软件。如果NetBackup是以其他类型的帐户安装的，则请以管理员帐户重新进行安装。使用非管理员帐户可以成功完成安装，但存在以下例外：NetBackup客户端服务没有添加到 Windows 中，而且 NetBackup 服务器将无法访问该客户端",
+   "验证 Windows TCP/IP 服务是否指定了为包含 NetBackup 服务器的子网解析名称的域服务器。通常，UNIX、Linux 和 Windows 客户端不在同一子网中，并使用不同的域服务器。当存在此情形时，NetBackup 服务器和 Windows 客户端也许能够相互 ping 对方，但该服务器仍然无法访问 Windows 客户端",
+   "上述项可能无法解决此问题。请参见《NetBackup 故障排除指南》中的“解决网络通信问题”",
+   "如果 NetBackup 对介质服务器使用了多个网络接口，请确保这些接口的名称出现在客户端的 /usr/openv/netbackup/bp.conf 文件中",
+   "对于 Enterprise Vault Agent：请参见适用于 Enterprise Vault Agent 的 NetBackup 管理指南中的“故障排除”一节",
+   "请务必正确配置所有名称解析服务（主要、负载平衡和辅助），以便对NetBackup 主机进行一致的正向和反向名称解析。以下技术文章中提供了更多信息： https://www.veritas.com/support/en_US/article.100029136"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.132",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -219,12 +410,22 @@
   "title": "套接字读取失败",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "从套接字读取操作失败。",
-  "causes": "二进制文件损坏；Sun Solaris 未装 OS 补丁；Windows 未装推荐 SP；NetBackup 8.0 及更早版本主机禁用不安全通信时连接被拒。",
+  "meaning": "从套接字读取的操作失败。",
+  "causes": "",
   "steps": [
-   "检查\"问题\"报告/建调试日志；从安装介质加载全新 bptm；Solaris/Windows 验证补丁；启用不安全通信（`nbseccmd -setsecurityconfig -insecurecommunication on`）。"
+   "检查 NetBackup 的“问题”报告，查找有关故障发生位置及原因的提示。如果无法从“问题”报告中确定问题起因，请为可能返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志",
+   "二进制文件损坏可能是导致此错误的原因之一。从安装介质加载全新的 bptm 来尝试解决此问题",
+   "下列信息仅适用于 Sun Solaris 客户端：验证是否安装了所有的操作系统修补程序。请参见《NetBackup 版本说明》中的“操作说明”一节",
+   "下列信息仅适用于 Windows 客户端：验证是否安装了推荐的 Service Pack",
+   "NetBackup 介质服务器为 8.0 或更早版本，且已在 NetBackup 中禁用不安全通信。如果要继续进行主机连接，请执行以下操作之一",
+   "在主服务器主机上的“NetBackup管理控制台”中，选择“安全管理”>“全局安全”>“启用与 NetBackup 8.0 及更早版本主机的不安全通信”选项",
+   "指定 nbseccmd -setsecurityconfig -insecurecommunication on 命令"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.108",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -235,12 +436,21 @@
   "title": "套接字写入失败",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "写入套接字操作失败。",
-  "causes": "网络负荷太高；Solaris/Windows 补丁/SP 缺失。",
+  "meaning": "写入套接字的操作失败。",
+  "causes": "",
   "steps": [
-   "查\"问题\"报告/建调试日志；Solaris/Windows 验证补丁。"
+   "01/31/22 14:05:23 ruble crabtree.null.com from client",
+   "crabtree.null.com: ERR - Cannot write to STDOUT. Err no= 242: No route to host 01/31/22 14:05:48 ruble crabtree.null.com successfully wrote backup id crabtree.null.com_1643637900, copy 1, fragment 1, 440864 Kbytes at 628.538 Kbytes/sec 01/31/22 14:05:51 netbackup crabtree.null.com CLIENT crabtree.null.com POLICY Remote3SysFullW SCHED Sirius EXIT STATUS 24 (socket write failed)",
+   "检查 NetBackup 的“问题”报告，查找有关故障发生位置及原因的提示。如果无法从“问题”报告中确定问题起因，请为可能返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志",
+   "一个可能的原因是网络负荷太高。例如，当监视网络负荷的 Windows 系统检测到一个高负荷时，会出现此问题并显示 Cannot write to STDOUT。该系统随后会将一个 ICMP 数据包发送给其他系统，以通知这些系统它们所使用的路由已断开。日志消息与下列内容类似",
+   "下列信息仅适用于 Sun Solaris 客户端：验证是否安装了所有的操作系统修补程序。请参见《NetBackup 版本说明》中的“操作说明”一节",
+   "下列信息仅适用于 Windows 客户端：验证是否安装了推荐的 Service Pack"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.109",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -248,15 +458,22 @@
   "codes": [
    "21"
   ],
-  "title": "打开套接字相关错误",
+  "title": "套接字打开失败",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "打开套接字时出现的通信错误（与码 22 对应，属套接字开/关类）。",
-  "causes": "网络通信初始化失败。",
+  "meaning": "未打开套接字。",
+  "causes": "",
   "steps": [
-   "【待确认】官方状态码参考按套接字开/关归类，具体原因/解决见\"解决网络通信问题\"章节。"
+   "检查 NetBackup 的“问题”报告，查找有关故障发生位置及原因的提示。如果无法从“问题”报告中确定问题起因，请为返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志",
+   "下列信息仅适用于 Sun Solaris 客户端：验证是否安装了所有的操作系统修补程序。请参见《NetBackup 版本说明》中的“操作说明”一节",
+   "下列信息仅适用于 Windows 客户端：验证是否安装了推荐的 Service Pack",
+   "NetBackup 介质服务器可能未安装网络文件系统 (NFS) 服务。因此，介质服务器不能联系 Portmapper 服务。由于未安装网络文件系统，因此尝试手动启动 NFS 服务时会失败。在介质服务器上安装网络文件系统服务"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.107",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -264,15 +481,21 @@
   "codes": [
    "22"
   ],
-  "title": "关闭套接字相关错误",
+  "title": "套接字关闭失败",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "关闭套接字时出现的通信错误。",
-  "causes": "网络通信收尾失败。",
+  "meaning": "未关闭套接字。",
+  "causes": "",
   "steps": [
-   "【待确认】参见\"解决网络通信问题\"章节。"
+   "检查 NetBackup 的“问题”报告，查找有关故障发生位置及原因的提示。如果无法从“问题”报告中确定问题起因，请为可能返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志",
+   "下列信息仅适用于 Sun Solaris 客户端：验证是否安装了所有的操作系统修补程序。请参见《NetBackup 版本说明》中的“操作说明”一节",
+   "下列信息仅适用于 Windows 客户端：验证是否安装了推荐的 Service Pack"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.108",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -283,46 +506,104 @@
   "title": "客户端/服务器握手失败",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "与对端主机建立连接后的握手过程失败（通信握手类）。",
-  "causes": "版本/安全配置不匹配。",
+  "meaning": "服务器上的进程在与客户端通信时遇到错误。此错误指出客户端和服务器虽然能发起通信，但由于遇到了困难而没有完成通信。在备份或还原过程中可能发生此问题。\n如果公钥基础架构 (PKI) 项目无效，则在证书注册期间也可能发生此错误。例如：如果 NetBackup 8.2 或更高版本的主服务器无法识别主机证书的颁发者，便可能发生此错误。",
+  "causes": "",
   "steps": [
-   "【待确认】核对版本与安全通信配置（含增强身份验证）。"
+   "通过检查适当时间段的“所有日志条目”报告确定哪个活动遇到了握手故障。确定出现握手故障的客户端和服务器。",
+   "要获取详细的故障排除信息，请为返回此状态码的进程创建调试日志目录。然后重试该操作并查看生成的调试日志。",
+   "如果在证书注册过程中发生此错误，请验证以下内容：",
+   "运行以下命令来验证 PKI 项目",
+   "nbcertcmd -listAllCertificates [-jks] - 在主服务器上运行以显示来自 Java Keystore 的 Web 服务器证书信息",
+   "nbcertcmd -listCACertDetails -ECA - 在主机上运行以列出存储在其信任存储区的 CA 证书的详细信息",
+   "确保客户端和服务器证书的颁发者在彼此的信任存储区中均可用"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.113",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
-  "code": "27 / 63",
+  "code": "27",
   "codes": [
-   "27",
+   "27"
+  ],
+  "title": "子进程已被信号终止",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "报告此错误的进程的子进程已被终止。发生此错误的原因是备份作业已终止或者子进程因另一个错误而终止。如果NetBackup进程是通过任务管理器或其他实用程序终止的，也可能会发生此问题。",
+  "causes": "",
+  "steps": [
+   "检查 NetBackup 的“所有日志条目”报告，查找故障发生位置及原因的提示。要获取详细的故障排除信息，请为您认为可能已返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志。"
+  ],
+  "steps_intro": "",
+  "source_page": "P.113",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "63",
+  "codes": [
    "63"
   ],
-  "title": "子进程被信号终止",
+  "title": "进程已被信号终止",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "27/63 表示 NetBackup 子进程被信号异常终止。",
-  "causes": "系统资源不足、信号干扰。",
+  "meaning": "一个终止信号发送给客户端进程。",
+  "causes": "",
   "steps": [
-   "【待确认】查系统日志与核心文件，确认子进程退出信号。"
+   "此错误通常是由于人为终止备份所致。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.134",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
-  "code": "28 / 29",
+  "code": "28",
   "codes": [
-   "28",
-   "29"
+   "28"
   ],
-  "title": "派生命令失败",
+  "title": "尝试派生进程时失败",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "28/29 表示 NetBackup 派生命令（fork/exec）失败。",
-  "causes": "资源或权限问题。",
+  "meaning": "子进程的派生操作失败（在 UNIX 上）或 CreateProcess 失败（在 Windows 上）。\n此故障可能的原因是：",
+  "causes": "系统过载；交换空间或物理内存不足；系统上运行的进程太多",
   "steps": [
-   "【待确认】查系统资源与命令路径。"
+   "检查 NetBackup 的“所有日志条目”报告，查找故障发生位置及原因的提示。要获取详细的故障排除信息，请为您认为可能已返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.114",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "29",
+  "codes": [
+   "29"
+  ],
+  "title": "尝试执行命令时失败",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "未运行命令。发生此错误的原因是该命令的权限不允许运行此命令，或者系统资源（如内存和交换空间）不足。",
+  "causes": "",
+  "steps": [
+   "检查 NetBackup 的“所有日志条目”报告，查找故障发生位置及原因的提示",
+   "检查要运行的命令的权限",
+   "要获取详细的故障排除信息，请为返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志"
+  ],
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.114",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -330,15 +611,19 @@
   "codes": [
    "30"
   ],
-  "title": "密码信息错误",
+  "title": "无法获取密码信息",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "与密码/凭据信息相关的通信错误。",
-  "causes": "凭据配置错误。",
+  "meaning": "无法获取用户的 passwd 条目。",
+  "causes": "",
   "steps": [
-   "【待确认】核对相关凭据配置。"
+   "检查 NetBackup 的“所有日志条目”报告，查找故障发生位置及原因的提示。要获取详细的故障排除信息，请为您认为可能已返回此状态码的进程创建调试日志。然后重试该操作并检查所生成的调试日志。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.114",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -346,15 +631,19 @@
   "codes": [
    "33"
   ],
-  "title": "邮件发送失败",
+  "title": "尝试发送邮件时失败",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "NetBackup 发送邮件通知失败。",
-  "causes": "邮件配置或 SMTP 不可达。",
+  "meaning": "有关备份、存档或还原结果的电子邮件通知失败。该电子邮件未发送到由电子邮件全局属性指定的管理员地址。在 UNIX 或 Linux 客户端上，该电子邮件未发送到客户端的 bp.conf 文件中由 USEMAIL 指定的电子邮件地址。",
+  "causes": "",
   "steps": [
-   "【待确认】检查邮件服务器配置与可达性。"
+   "检查 NetBackup 的“所有日志条目”报告，查找故障发生位置及原因的提示。要获取详细的故障排除信息，请为您认为可能已返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.115",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -362,15 +651,19 @@
   "codes": [
    "34"
   ],
-  "title": "等待子进程失败",
+  "title": "等待子进程时失败",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "父进程等待子进程完成失败。",
-  "causes": "子进程挂起或资源问题。",
+  "meaning": "在等待子进程完成时，NetBackup 进程遇到故障。",
+  "causes": "",
   "steps": [
-   "【待确认】查进程与资源状态。"
+   "检查 NetBackup 的“所有日志条目”报告，查找故障发生位置及原因的提示。要获取详细的故障排除信息，请为您认为可能已返回此状态码的进程创建调试日志。然后重试该操作并检查所生成的调试日志。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.116",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -378,15 +671,21 @@
   "codes": [
    "35"
   ],
-  "title": "建立目录失败",
+  "title": "无法创建必需的目录",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "NetBackup 无法创建所需目录。",
-  "causes": "权限不足或文件系统满。",
+  "meaning": "无法创建必需的目录。\n可能的原因如下：",
+  "causes": "进程没有创建该目录的权限；该目录的路径无效；发生 IO 错误；包含该目录的设备上没有可用空间对于 Hyper-V，不支持使用 IPv6 地址的 Hyper-V 服务器或 SCVMM 服务器。对于 VMware，不支持使用 IPv6 地址引用 NetBackup 客户端",
   "steps": [
-   "【待确认】验证目录权限与空间。"
+   "检查 NetBackup 的“所有日志条目”报告，确定尚未创建哪个目录以及未创建它的原因。特别是要查找已满磁盘分区",
+   "检查父目录的权限。验证启动 NetBackup 服务所使用的“登录身份”帐户是否有创建该目录的权限",
+   "要获取详细的故障排除信息，请为返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.116",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -394,15 +693,19 @@
   "codes": [
    "36"
   ],
-  "title": "分配内存失败",
+  "title": "尝试分配内存时失败",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "系统内存分配失败。",
-  "causes": "内存/虚拟内存不足。",
+  "meaning": "分配系统内存失败。在可用系统内存不足时会发生此错误。系统可能因进程过多而过载，因而没有足够的物理内存和虚拟内存。",
+  "causes": "",
   "steps": [
-   "释放内存或增加交换空间。"
+   "终止占用大量内存的任何不需要的进程以释放内存。增加交换空间或物理内存。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.116",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -413,29 +716,64 @@
   "title": "无效服务器请求的操作",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "无效NetBackup 介质服务器或 Windows 远程管理控制台向 bprd/bpdbm 发出请求。",
-  "causes": "服务器未在NetBackup 主服务器服务器列表中；VMware 无代理还原时备份与还原 OS 不匹配。",
+  "meaning": "无效的介质服务器或 Windows NetBackup 远程管理控制台向 NetBackup 请求后台驻留程序 (bprd) 或 NetBackup 数据库管理器后台驻留程序 (bpdbm) 发出了请求。在 Windows 上，这些后台驻留程序是 NetBackup 请求管理器服务和 NetBackup 数据库管理器服务。",
+  "causes": "",
   "steps": [
-   "查\"所有日志条目\"；验证NetBackup 介质服务器存储单元已定义且其在NetBackup 主服务器有服务器列表条目；UNIX/Linux 在 bp.conf 加 `SERVER = media_server_name`，Windows 在\"NetBackup 主服务器属性 > 服务器\"添加；改列表后重启 bprd/bpdbm；VMware 选与备份 VM 相同 OS 的还原 VM。"
+   "检查 NetBackup 的“所有日志条目”报告，查看此错误发生的时间，以确定是哪个系统尝试连接到主服务器。",
+   "如果服务器是有效的介质服务器，请验证是否已定义介质服务器的存储单元。此外，验证该服务器或 Windows NetBackup 远程管理控制台在主服务器上是否具有服务器列表条目。",
+   "如有必要，请更新该服务器列表。",
+   "在 UNIX 或 Linux 主服务器上，将 SERVER = media_server_name 添加到 bp.conf 文件。media_server_name 是介质服务器的主机名。在 Windows 主服务器上，将该介质服务器添加到“主服务器属性”对话框中“服务器”选项卡上的列表。",
+   "请参见《NetBackup 故障排除指南》中的“使用‘主机属性’窗口访问配置设置”。",
+   "如果服务器或NetBackup远程管理控制台上有多个主机名（例如：多个网络接口），请验证主服务器是否为每个主机名提供了服务器列表条目。",
+   "如果更改 UNIX 或 Linux 主服务器上的服务器列表，请执行以下操作以使所做的更改生效：停止并重新启动 NetBackup 请求后台驻留程序 (bprd) 和 NetBackup 数据库管理器后台驻留程序(bpdbm)。在Windows上，必须停止然后重新启动NetBackup 请求管理器服务和 NetBackup 数据库管理器服务。",
+   "执行 VMware 无代理还原时，还原可能会导致出现以下问题之一：",
+   "备份文件的操作系统与 NetBackup 尝试还原文件的操作系统不匹配。选择与备份虚拟机具有相同操作系统的还原虚拟机。确认在目标 VM 属性中指定的操作系统类型匹配目标 VM 中安装的操作系统"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.117",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
-  "code": "38 / 39",
+  "code": "38",
   "codes": [
-   "38",
-   "39"
+   "38"
   ],
-  "title": "组/客户端名相关错误",
+  "title": "无法获取组信息",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "38/39 与客户端名或组名配置相关。",
-  "causes": "名称配置不一致。",
+  "meaning": "无法获取描述 UNIX 或 Linux 用户组的组条目。",
+  "causes": "",
   "steps": [
-   "【待确认】核对客户端名/组名配置。"
+   "检查 NetBackup 的“问题”报告，查找错误发生原因的提示。要获取详细的故障排除信息，请为返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.117",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "39",
+  "codes": [
+   "39"
+  ],
+  "title": "客户端名称不匹配",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "在请求 NetBackup 服务器时使用的客户端名称与在服务器策略中配置的客户端名称不匹配。",
+  "causes": "",
+  "steps": [
+   "更改客户端上的 NetBackup 客户端名称设置（请参见相应的 NetBackup 用户指南）或服务器上策略配置中的客户端名称设置，使两者匹配。"
+  ],
+  "steps_intro": "",
+  "source_page": "P.118",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -443,15 +781,24 @@
   "codes": [
    "43"
   ],
-  "title": "意外消息",
+  "title": "收到意外的消息",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "收到非预期的协议消息。",
-  "causes": "版本/通信不匹配。",
+  "meaning": "客户端和服务器握手不正确。",
+  "causes": "",
   "steps": [
-   "【待确认】核对 NetBackup 版本一致性。"
+   "验证在客户端和服务器上是否运行正确的软件版本",
+   "要启用详细的调试日志记录，请执行以下操作",
+   "在服务器上，创建 bpbrm 调试日志目录",
+   "在客户端上，创建 bpcd 调试日志目录",
+   "增大日志中包括的调试信息量。请参见《NetBackup 日志记录参考指南》中的“关于日志”",
+   "重试操作并检查日志。如果在 UNIX、Linux 或 Windows 客户端上使用 bpstart_notify 脚本，请确认没有将消息写入 stdout 或 stderr"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.122",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -462,12 +809,18 @@
   "title": "网络写入失败",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "网络写入对端失败。",
-  "causes": "网络负荷/连接问题。",
+  "meaning": "尝试将数据写入套接字失败。",
+  "causes": "",
   "steps": [
-   "【待确认】见\"解决网络通信问题\"。"
+   "检查“问题”报告，以获取关于该错误的信息",
+   "验证该客户端和服务器是否可操作，并验证它们是否连接到网络上",
+   "为报告该问题和操作的进程创建调试日志目录。检查所生成的调试日志文件以获取详细的故障排除信息。请参见《NetBackup 故障排除指南》中的“解决网络通信问题”"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.123",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -475,15 +828,22 @@
   "codes": [
    "45"
   ],
-  "title": "非预定端口",
+  "title": "在一个没有预定的端口尝试的请求",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "连接使用了非预定端口。",
-  "causes": "服务/端口配置错误。",
+  "meaning": "尝试从非保留端口访问客户端。",
+  "causes": "",
   "steps": [
-   "【待确认】核对 services 文件端口配置。"
+   "验证在客户端和服务器上是否安装了最新的软件。",
+   "在 UNIX NetBackup 服务器和客户端上，查看 /usr/openv/netbackup/bin/version 文件",
+   "在Windows NetBackup服务器上，查看install_path\\netbackup\\version.txt 文件，或查看“帮助”菜单上的“关于 NetBackup”项",
+   "在 Microsoft Windows 客户端上，查看“帮助”菜单上的“关于 NetBackup” 项"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.123",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -494,12 +854,22 @@
   "title": "客户端未启动",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "客户端 NetBackup 服务未运行。",
-  "causes": "客户端服务未启动或崩溃。",
+  "meaning": "客户端无法正确启动。",
+  "causes": "",
   "steps": [
-   "【待确认】确认客户端 NetBackup 服务运行（用 `sum` 校验二进制）。"
+   "确保已经在客户端上安装了正确版本的软件。如果有必要，请重新安装客户端软件",
+   "检查客户端上的整个文件系统",
+   "通过执行以下操作之一来启用客户端上的详细调试日志记录",
+   "创建 bpcd 和 bpbkar（仅限 UNIX、Linux 和 Windows）调试日志目录",
+   "在 UNIX 或 Linux 客户端上，将 VERBOSE 选项添加到 /usr/openv/netbackup/bp.conf 文件中",
+   "在 Windows 客户端上，提高调试或日志级别。请参见《NetBackup 日志记录参考指南》中的“更改 Windows 客户端上的日志记录级别”。重试该操作并检查所生成的日志",
+   "在 UNIX 或 Linux 系统上，使用 UNIX sum 命令检查损坏的二进制文件"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.126",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -507,15 +877,19 @@
   "codes": [
    "56"
   ],
-  "title": "无法访问客户端网络",
+  "title": "无法访问客户端的网络",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "服务器无法访问客户端网络。",
-  "causes": "路由/网络隔离。",
+  "meaning": "执行系统调用时，该客户端无法访问主机（在 Windows 系统上为 WSAENETUNREACH；在 UNIX 系统上为 ENETUNREACH）。",
+  "causes": "",
   "steps": [
-   "【待确认】检查网络路由与防火墙。"
+   "尝试从服务器对客户端进行 ping 处理。检查客户端的 IP 地址。如果仍然有问题，请通知网络管理员。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.130",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -523,15 +897,22 @@
   "codes": [
    "60"
   ],
-  "title": "读取装入表失败",
+  "title": "客户端无法读取装入表",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "读取装入/配置文件表失败。",
-  "causes": "配置文件损坏/缺失。",
+  "meaning": "客户端上的备份进程未读取已装入文件系统的列表。",
+  "causes": "",
   "steps": [
-   "【待确认】检查 NetBackup 配置文件。"
+   "bpbkar build_nfs_list: FTL - cannot statfs net Errno: 42406要在以后的备份中消除这些错误，请创建一个名称较短的装入点，并使用符号将长名称链接到简称。",
+   "运行 df 以查看系统是否可读取装入表",
+   "在 SCO 系统上，可能因为装入点路径名超过 31 个字符（这是 SCO 系统上所允许的最大字符数）而出现代码 60。客户端上的 bpbkar 调试日志将显示类似如下的消息",
+   "要获取详细的故障排除信息，请创建一个bpbkar调试日志目录。然后重试该操作并检查所生成的日志"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.133",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -539,66 +920,302 @@
   "codes": [
    "61"
   ],
-  "title": "vnetd 代理错误",
+  "title": "vnetd 代理遇到了错误",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "vnetd 通信代理相关错误。",
-  "causes": "vnetd 服务异常。",
+  "meaning": "命令或作业无法执行安全的通信操作。NetBackup可能会在76xx代码范围内的相关代码中报告其他信息。",
+  "causes": "",
   "steps": [
-   "【待确认】验证 vnetd 运行与 PBX。"
+   "该命令的详细或调试输出",
+   "“NetBackup 管理控制台”中“作业详细信息”的“详细状态”",
+   "报告状态 61 的命令或进程的日志文件。有关更多信息，请参见此技术文章： https://www.veritas.com/support/en_US/article.100039945"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "请检查位于状态码 61 之前的 76xx 代码的以下内容之一，然后查找该 76xx 代码的解释：",
+  "source_page": "P.134",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
-  "code": "64–68",
+  "code": "64",
   "codes": [
-   "64",
+   "64"
+  ],
+  "title": "等待客户端备份启动时超时",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "在分配的时间内，客户端没有向服务器发送准备就绪消息。",
+  "causes": "",
+  "steps": [
+   "在所有客户端上，按如下方式启用 bpcd 调试日志记录",
+   "在客户端上创建 bpcd 调试日志目录",
+   "在 UNIX 或 Linux 客户端上，将 VERBOSE 选项添加到 /usr/openv/netbackup/bp.conf 文件中",
+   "在 PC 客户端上，提高调试或日志级别。请参见《NetBackup 日志记录参考指南》中的“更改 Windows 客户端上的日志记录级别”",
+   "在 UNIX、Linux 或 Windows 客户端上创建 bpbkar 调试日志目录",
+   "在 Windows 客户端上，验证 NetBackup 客户端服务是否正在运行",
+   "在 UNIX 或 Linux 客户端上，使用 ps 命令来检查占用太多 CPU 时间的客户端进程",
+   "重试该备份并检查调试日志，以获取关于故障原因的提示"
+  ],
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.135",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "65",
+  "codes": [
+   "65"
+  ],
+  "title": "客户端等待来自介质管理器的继续消息时超时",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "磁带管理器 bptm 报告介质没有在分配的时间内进行加载和定位。",
+  "causes": "",
+  "steps": [
+   "验证请求的卷是否可用，并验证需要的设备是否处于“启动”状态。",
+   "在服务器上创建 bptm 调试日志目录",
+   "在 UNIX 或 Linux NetBackup 服务器上，向 bp.conf 文件添加 VERBOSE 选项。在 Windows NetBackup 服务器上，在“主服务器属性”对话框中的“日志记录”选项卡上设置“详细日志记录级别”选项。请参见《NetBackup故障排除指南》中的“使用‘主机属性’窗口访问配置设置”",
+   "重试该操作，并查看 bptm 调试日志文件，以获取有关导致该超时错误的驱动器、机械手和磁带的信息",
+   "在 Windows NetBackup 服务器（主服务器或介质服务器）上：检查事件查看器应用程序日志，以查找指明无法完成磁带装入的原因的错误消息"
+  ],
+  "steps_intro": "",
+  "source_page": "P.135",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "66",
+  "codes": [
+   "66"
+  ],
+  "title": "客户端备份未能收到“继续备份”消息",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "客户端的bpbkar进程没有收到来自服务器、指示该服务器已准备好继续的消息。",
+  "causes": "",
+  "steps": [
+   "确认服务器没有崩溃",
+   "在 UNIX、Linux 和 Windows 客户端上，启用 bpbkar 调试日志记录",
+   "创建 bpbkar 调试日志目录",
+   "在 UNIX 或 Linux 客户端上，向 bp.conf 文件添加 VERBOSE 选项。在 Windows 客户端上，在NetBackup 客户端属性对话框中的“故障排除”选项卡上设置“详细”。要显示此对话框，请在客户端上启动“备份、存档和还原”界面，然后从“文件”菜单中选择“NetBackup 客户端属性”",
+   "在其他 PC 客户端上，创建 bpcd 调试日志目录。增大日志中包括的信息量。请参见《NetBackup 日志记录参考指南》中的“更改 Windows 客户端上的日志记录级别”",
+   "按照以下主题中的说明，使用 vxlogcfg 命令：请参见《NetBackup 日志记录参考指南》中的“关于统一日志记录”",
+   "重试该操作，并检查所生成的调试日志"
+  ],
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.136",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "67",
+  "codes": [
+   "67"
+  ],
+  "title": "客户端备份未能读取文件列表",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "客户端未读取要备份的文件的列表。",
+  "causes": "",
+  "steps": [
+   "请参见《NetBackup 日志记录参考指南》中的“更改 Windows 客户端上的日志记录级别”。",
+   "确认服务器没有崩溃",
+   "设置调试日志记录",
+   "在服务器上，创建 bpbrm 调试日志目录",
+   "在 UNIX、Linux 和 Windows 客户端上，创建 bpbkar 调试日志目录",
+   "在其他 PC 客户端上，创建 bpcd 调试日志目录。增大日志中包括的信息量",
+   "重试该操作，并检查所生成的调试日志"
+  ],
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.136",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "68",
+  "codes": [
    "68"
   ],
-  "title": "各类等待/读取文件列表超时",
+  "title": "客户端等待文件列表时超时",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "64–68 为等待客户端发送文件列表或读取文件列表的各类超时。",
-  "causes": "网络慢、客户端忙、文件列表过大。",
+  "meaning": "在分配的时间内，客户端没有收到要备份的文件的列表。此列表来自服务器。",
+  "causes": "",
   "steps": [
-   "【待确认】增大超时或减小文件列表规模。"
+   "确认服务器没有崩溃",
+   "设置调试日志记录",
+   "在服务器上，创建 bpbrm 调试日志目录",
+   "在 UNIX、Linux 和 Windows 客户端上，创建 bpbkar 调试日志目录",
+   "在其他 PC 客户端上，创建 bpcd 调试日志目录。增大日志中包括的信息量。请参见《NetBackup 日志记录参考指南》中的“更改 Windows 客户端上的日志记录级别”",
+   "重试该操作，并检查所生成的调试日志"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.137",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
-  "code": "69–70",
+  "code": "69",
   "codes": [
-   "69",
+   "69"
+  ],
+  "title": "无效的文件列表指定",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "存在下列情况之一：",
+  "causes": "VMware 智能策略：具有同一 VM_name 的多个备份组件包含冲突信息；服务器的策略文件列表中包含无效条目；对于 Enterprise Vault Agent：某个策略包含某些无法在同一策略中一起指定的指令；NetBackup Snapshot Client：对于脱离主机备份（“NetBackup 介质服务器” 或“第三方复制设备”），文件列表中包含 ALL_LOCAL_DRIVES 条目。对于脱离主机备份，NetBackup 不支持 ALL_LOCAL_DRIVES 条目；在 Red Hat 虚拟化备份期间使用的备份主机不支持 Solaris、AIX 或 HP 操作系统",
+  "steps": [
+   "VMware 智能策略：检查是否复制策略中 VM 的 VM_name",
+   "策略文件列表问题：检查策略文件列表。如果使用通配符，请验证列表中是否有匹配的方括号字符（[ 和 ]）。如果文件列表包含 UNC（通用命名约定）名称，请确保它们的格式正确。当 nbjm 正在运行时，如果 SharePoint 作业的重新发现功能返回 0 或 1 并且策略文件列表为空，则会发生此错误。检查 nbjm 统一日志（创建者 ID 117）以获取有关错误原因的更多详细信息",
+   "Enterprise Vault Agent：有关更多信息，请参见 NetBackup for Enterprise Vault Agent 管理指南的“故障排除”一节",
+   "NetBackup Snapshot Client：请从文件列表中删除 ALL_LOCAL_DRIVES 条目",
+   "有关备份主机支持的操作系统的更多信息，请参考 NetBackup Web UI RHV 管理指南",
+   "有关与 Hypervisor 策略和 Nutanix AHV 相关的错误，请参考《Nutanix AHV 管理指南》"
+  ],
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.137",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "70",
+  "codes": [
    "70"
   ],
-  "title": "文件列表问题",
+  "title": "文件列表中的某个项扩展的字符长度太长",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "69–70 与文件列表生成/读取相关。",
-  "causes": "【待确认】。",
+  "meaning": "用在某个文件列表条目中的通配符所指定的文件过多。",
+  "causes": "",
   "steps": [
-   "【待确认】。"
+   "更改文件列表中的通配符，以指定较少的文件。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.138",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
-  "code": "73–77",
+  "code": "73",
   "codes": [
-   "73",
-   "77"
+   "73"
   ],
-  "title": "bpstart/bpend_notify 及系统命令",
+  "title": "bpstart_notify 失败",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "73–77 与 bpstart_notify / bpend_notify 脚本及其中调用的系统命令执行相关。",
-  "causes": "通知脚本返回非零或命令失败。",
+  "meaning": "bpstart_notify 脚本返回了一个非零的退出代码。",
+  "causes": "",
   "steps": [
-   "【待确认】检查通知脚本与其调用的命令。"
+   "检查客户端上的 bpstart_notify 脚本，看它是否按要求执行。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.139",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "74",
+  "codes": [
+   "74"
+  ],
+  "title": "客户端等待 bpstart_notify 完成时超时",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "客户端上的 bpstart_notify 脚本耗时过长。",
+  "causes": "",
+  "steps": [
+   "尝试加速 bpstart_notify 脚本的执行，或者将服务器上的 BPSTART_TIMEOUT 设置为大于默认值的值。在 UNIX 或 Linux NetBackup 服务器上的 bp.conf 文件中设置 BPSTART_TIMEOUT。在 Windows NetBackup 服务器上，使用“主机属性”来设置“备份开始通知超时”。",
+   "请参见《NetBackup 故障排除指南》中的“使用‘主机属性’窗口访问配置设置”。"
+  ],
+  "steps_intro": "",
+  "source_page": "P.139",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "75",
+  "codes": [
+   "75"
+  ],
+  "title": "客户端等待 bpend_notify 完成时超时",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "客户端上的 bpend_notify 脚本耗时过长。",
+  "causes": "",
+  "steps": [
+   "尝试加速 bpend_notify 脚本的执行，或者将服务器上的 BPEND_TIMEOUT 设置为大于默认值的值。在 UNIX 或 Linux NetBackup 服务器上的 bp.conf 文件中设置 BPEND_TIMEOUT。在 Windows NetBackup 服务器上，使用“主机属性”设置“备份结束通知超时”。"
+  ],
+  "steps_intro": "",
+  "source_page": "P.140",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "76",
+  "codes": [
+   "76"
+  ],
+  "title": "客户端读取文件时超时",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "在文件列表中指定了一个 FIFO，而在分配的时间内 FIFO 上没有产生数据。",
+  "causes": "",
+  "steps": [
+   "确保在指定的 FIFO 上产生数据的进程已正确启动。在服务器上的/usr/openv/netbackup/bp.conf 文件中添加一个条目，以将 CLIENT_READ_TIMEOUT 的值设置得比默认值大。"
+  ],
+  "steps_intro": "",
+  "source_page": "P.140",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "77",
+  "codes": [
+   "77"
+  ],
+  "title": "执行指定的系统命令时返回非零状态",
+  "group": "网络与进程通信类",
+  "risk": "normal",
+  "meaning": "一个即时命令返回了非零状态码。",
+  "causes": "",
+  "steps": [
+   "验证是否正确指定了命令",
+   "仅对于 NetBackup Snapshot Client，执行以下操作：策略文件列表可能包含未驻留在被指定为快照源的“文件系统中”的文件。若要应用快照方法来备份单个文件，则快照源必须是“文件系统”（而不是原始分区或卷管理器卷）。而且策略文件列表中的文件必须驻留在该文件系统中",
+   "手动运行命令，查看是否得到所需的结果",
+   "要获取详细的故障排除信息，请设置调试日志记录如下",
+   "在 UNIX、Linux 和 Windows 客户端上，为 bpbkar 创建调试日志目录",
+   "在其他 PC 客户端上，创建 bpcd 调试日志目录",
+   "增大日志中包括的信息量。请参见《NetBackup 日志记录参考指南》中的“更改 Windows 客户端上的日志记录级别”",
+   "重试该操作并检查所生成的调试日志"
+  ],
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.140",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -606,15 +1223,20 @@
   "codes": [
    "189"
   ],
-  "title": "服务器写客户端文件系统被拒",
+  "title": "不允许服务器写入客户端的文件系统",
   "group": "网络与进程通信类",
   "risk": "normal",
-  "meaning": "服务器向客户端文件系统写入被拒绝（权限/安全类）。",
-  "causes": "客户端安全/权限配置阻止写入。",
+  "meaning": "客户端不允许从服务器写入。",
+  "causes": "",
   "steps": [
-   "【待确认】核对客户端安全配置与权限。"
+   "在 UNIX 客户端上，从 /usr/openv/netbackup/bp.conf 文件中删除 DISALLOW_SERVER_FILE_WRITES",
+   "在 Microsoft Windows 客户端上，在“NetBackup 客户端属性”对话框的“常规”选项卡上选择“允许服务器控制的还原”。要显示此对话框，可启动客户端上的“备份、存档和还原”界面，然后从“文件”菜单中选择“NetBackup 客户端属性”"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "按照下列方法执行还原或者从服务器安装软件：",
+  "source_page": "P.190",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -622,15 +1244,75 @@
   "codes": [
    "1"
   ],
-  "title": "请求的操作部分成功",
+  "title": "请求的操作部分成功。",
   "group": "文件 I/O 类（客户端读写）",
   "risk": "normal",
-  "meaning": "执行过程中检测到可能需要更正操作的问题。",
-  "causes": "文件路径超 1023 字符（Snapshot Client 快照路径最长 1000）；文件无法打开/被锁；UNIX 下无法获取链接名/处理稀疏文件/lstat 失败/强制锁定文件无法锁；文件读取错误；文件类型未知或隐藏；合成备份终止（实际码 607/136/79）；BMR 保存配置出错；多脚本策略中部分脚本返回失败；WOFB 卷快照启用失败（bpfis 日志）；Exchange 部分数据库未备份；GRT 第二阶段失败；VMware 快照清理/合并失败；NDMP 加速器时钟差异等。",
+  "meaning": "在执行所请求的操作过程中，检测到一个可能需要执行更正操作的问题。",
+  "causes": "",
   "steps": [
-   "查看\"所有日志条目\"报告与进度日志；依上述各项针对性排查；Snapshot 失败参见状态码 156 的推荐操作。"
+   "查看“所有日志条目”报告以及进度日志（如果存在）。",
+   "下面是一些可能引发状态码 1 的问题：",
+   "无法为备份成功启用卷快照。如果无法成功启用卷快照，以下日志消息就会出现在 bpbkar32 日志中。如果启用了多数据流备份作业，则会显示类似如下的日志消息，这表明没有为多数据流备份作业启用卷快照：",
+   "11:05:44.601 AM: [1536.724] <4> tar_backup::V_AddToFI_XBSAObj: INF - Volume snapshots not enabled for: D:\\Directory1",
+   "如果未启用多数据流备份，则会显示类似如下的日志消息，这表明没有为非数据流备份作业启用卷快照：",
+   "1:59:41.229 PM: [2076.2088] <4> V_Snapshot::V_Snapshot_CreateSnapshot: INF -",
+   "=============================== 1:59:41.229 PM: [2076.2088] <4> V_Snapshot::V_Snapshot_CreateSnapshot: INF - Attempting to create snapshots for D:\\Directory1 1:59:41.229 PM: [2076.2088] <4> V_Snapshot::V_Snapshot_CreateSnapshot: INF - CREATE request: C:\\Program Files\\VERITAS\\NetBackup\\bin\\bpfis create -fim VSP \"D:\\ Directory1\" 1:59:41.799 PM: [2076.2088] <4> V_Snapshot::V_Snapshot_ParseBpfisOutput: INF - Snapshot creation, FIS_ID: 1058813981 1:59:41.799 PM: [2076.2088] <4> V_Snapshot::V_Snapshot_ParseBpfisOutput: INF - Snapshot creation EXIT STATUS 11: system call failed 1:59:41.799 PM: [2076.2088] <4> V_Snapshot::V_Snapshot_CreateSnapshot: INF - Snapshot creation was not successful 1:59:41.799 PM: [2076.2088] <4> V_Snapshot::V_Snapshot_CreateSnapshot: INF - ===============================在这种情况下，请检查 bpfis 日志以查找与快照创建失败相关的错误消息。提供了有关 bpfis 日志的更多详细信息。请参见《NetBackup Snapshot Client 管理指南》。当为 Windows Open File Backup 创建快照失败时，bpfis 日志中可能出现以下消息：第一则消息：",
+   "04:01:14.168 [376.2364] <32> onlfi_fi_split: VfMS error 11; see following messages: 04:01:14.168 [376.2364] <32> onlfi_fi_split: Fatal method error",
+   "was reported 04:01:14.168 [376.2364] <32> onlfi_fi_split: vfm_freeze_commit:",
+   "method: VSP, type: FIM, function: VSP_make 04:01:14.168 [376.2364] <32> onlfi_fi_split: VfMS method error 3; see following message: 04:01:14.168 [376.2364] <32> onlfi_fi_split: snapshot services:",
+   "snapshot creation failed: invalid argument(s).",
+   "原因：由于备份的 VSP 快照无法满足 VSP 的“繁忙文件等待”设置中指定的最短时间，因此无法启用 VSP。",
+   "增加 VSP 的“繁忙文件超时”设置（推荐的设置：300 秒或更长），或者在卷上的活动较少时提交备份作业。第二则消息：",
+   "04:17:55.571 [1636.3224] <2> onlfi_vfms_logf: snapshot services: (null): There was an unexpected error while preparing the VSP",
+   "snapshot transaction. Dumping the parameter array to provide more information: Error 112 from VSP_Prepare原因：由于客户端上没有足够的可用磁盘空间来存储 VSP 快照缓存文件，因此无法为备份启用 VSP。释放正在备份的卷上的磁盘空间。第三则消息：如果 Microsoft 卷影复制服务 (VSS) 用作 Windows Open File Backup 快照提供程序，而且快照创建失败，请参考以下内容：事件查看器内应用程序日志和系统日志中的错误信息。",
+   "8:51:14.569 AM: [1924.2304] <2> tar_base::V_vTarMsgW: ERR - Snapshot Error while reading test.file",
+   "请参见在状态码 156 下列出的推荐操作。",
+   "NetApp NDMP 加速器备份可能会终止，显示状态码 1 并针对卷显示以下时钟差异警告：",
+   "以下情况之一可能导致时钟差异问题：",
+   "注意：建议使用 NTP 服务器，以确保时间正确。",
+   "文件或目录路径的长度超过了 1023 个字符。对于 NetBackup Snapshot Client，快照备份的路径名最长为 1000 个字符，而不是1023个。创建快照时，文件路径的开头会添加一个新的装入点。如果这个新的装入点加上原始文件路径的长度超过了1023个字符，则备份将失败（状态码为 1）。进度日志中将包括条目ERR-Skipping long dir path.",
+   "无法打开文件。文件可能由于某种原因已被锁定",
+   "下列信息仅适用于 UNIX 系统： NetBackup 无法获取文件的链接名称",
+   "下列信息仅适用于 UNIX 系统： NetBackup 无法处理稀疏文件",
+   "在文件中遇到读取错误",
+   "文件的类型未知，或可能已被隐藏",
+   "下列信息仅适用于 UNIX 系统：对满足备份条件的文件进行的 lstat 系统调用失败。此错误可能是由权限问题引起的",
+   "下列信息仅适用于 UNIX 系统：无法锁定启用了强制性锁定的文件",
+   "在以下情况下，合成备份作业可能终止并显示状态码 1",
+   "未找到可以合成的映像（状态码 = 607）",
+   "已从组件映像中删去 TIR 信息（状态码 = 136）",
+   "不支持映像格式（状态码 = 79）。合成备份作业将实际状态码记录在 NetBackup 错误日志中。请参考文档中相应的 NetBackup 错误代码，以执行更正操作",
+   "如果在保存BMR配置时返回一个错误，BMR作业可能会终止并显示状态码1，即使子作业已经成功完成也是如此。有关信息，请查看“作业详细信息”对话框的“详细状态”选项卡，或者 nbjm 统一日志（创建者 ID 117）",
+   "包含多个备份脚本的策略启动UNIX数据库扩展客户端的预定备份。如果该策略失败，并且状态码为 1，则表示某些备份脚本返回了失败状态",
+   "在使用 Windows Open File Backup (WOFB) 来备份打开的或活动的文件的客户端上，可能会出现以下情况",
+   "可能已发生快照错误。此外，有些客户端可能使用 Windows Open File Backup 选件备份打开或活动的文件。如果发生这种情况，bpbkar32 调试日志中将会出现一则日志消息，指出已经发生了快照错误。下面是一个快照错误的示例",
+   "Microsoft Exchange Server 的备份包括了多个数据库，但不是所有数据库均成功备份。查看作业详细信息，了解有关未备份的数据库的说明。在完全备份或差异式备份中，对于成功备份的所有数据库，会截断事务日志。即使其他数据库备份失败，也可以从备份映像还原事务日志。警告：备份失败的所有数据库不受此备份保护",
+   "启用了粒度技术的 Microsoft Exchange Server 备份成功备份了数据库，但是捕获邮箱级信息的第二个 GRT 阶段失败。查看作业详细信息，了解失败原因。在完全备份或差异式备份中，对于成功备份的数据库，会截断事务日志，而不管GRT 阶段是否成功。即使 GRT 阶段失败，任何成功备份的数据库也可从备份映像还原",
+   "在 VMware 备份过程中，无法解锁虚拟机允许执行存储迁移。可以从此备份还原虚拟机。但是，您可能希望在下次备份之前纠正此问题",
+   "在 VMware 备份过程中，无法删除虚拟机快照，也无法合并虚拟机的磁盘。可以从此备份还原虚拟机。但是，您可能希望在下次备份之前纠正此问题",
+   "在 VMware 还原过程中，无法将虚拟机导入 vCloud。在活动监视器中，作业详细信息的“详细状态”选项卡包括了来自 vCloud Director 的消息，指出了发生错误的原因。还原的虚拟机位于目标 vCenter 上。但是，必须手动将其导入 vCloud",
+   "Clock discrepancy detected between NDMP filer and NetBackup Media Server.",
+   "If this is not expected, please perform a backup with Accelerator forced rescan enabled.",
+   "In order to stop seeing these messages, please address clock discrepancy.",
+   "如果 NetApp 文件服务器和 NetBackup NDMP 备份主机的时差超过一小时，则会显示时钟差异警告。将针对所有卷显示此警告。检查受影响的卷的时差并根据需要进行更新。或者使用位于同一时区的介质服务器作为文件服务器",
+   "如果任何 SnapMirror（数据保护）卷的延迟时间超过一小时，则会针对该卷显示警告。使用以下命令确定卷是否为数据保护卷以及延迟时间是否超过一小时",
+   "对于 NetApp Clustered Data ONTAP (cDOT)： snapmirror show -fields lag-time",
+   "对于 NetApp 7-mode： snapmirror status如果在文件服务器上发现数据保护卷，可执行以下任一操作",
+   "在 NetBackup 策略的“备份选择”中，浏览到要备份的卷并选择它",
+   "使用 VOLUME_EXCLUDE_LIST 与 ALL_FILESYSTEMS 指令排除镜像卷。执行 VMware 无代理还原时，还原可能会导致出现以下问题之一",
+   "在清理期间，无法分离 vmdk %s 或 %s vmdk 挂接到的 SCSI 控制器 (从目标 VM %s)。手动分离 vmdk 或控制器",
+   "删除临时 VM %s 失败，错误为 %d。手动删除指定的 VM",
+   "无法清理分段位置 %s (位于目标 VM %s)。手动删除分段位置",
+   "无法将临时 vmdk %s 挂接到目标 VM %s，错误为 %d。请确保目标 VM 至少具有一个包含可用 LUN 的半虚拟控制器",
+   "无法将进程重命名文件上载到目标 VM %s，错误为 %d。请确保目标 VM 中有足够的可用空间。有关此问题的其他信息，请查看目标 VM 上的 bpVMutil 日志文件",
+   "无法还原选定文件和文件夹。查看 tar 日志以解决此问题",
+   "无法识别目标 VM %s 上新连接的设备。一个可能的原因是，目标 VM 用户凭据的权限不足。建议目标 VM 用户凭据具有 root 或管理权限"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.85",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -641,12 +1323,32 @@
   "title": "系统调用失败",
   "group": "文件 I/O 类（客户端读写）",
   "risk": "normal",
-  "meaning": "普通系统调用故障（无独立状态码时）。",
-  "causes": "服务器文件系统已满（bpdbm 调试日志 `db_FLISTsend failed: system call failed (11)`）；虚拟内存耗尽；UNIX 信号资源不足（Solaris + ORACLE）；NetApp 快照目录未设为可见/自动删旧快照被禁用。",
+  "meaning": "系统调用失败。此状态码用于没有自己的状态码的普通系统调用故障。",
+  "causes": "",
   "steps": [
-   "查\"所有日志条目\"与\"问题\"报告；UNIX 对 `/usr/openv/netbackup/db/error/` 下文件 grep `system call failed`；UNIX 跑 `df`；Windows 验证安装分区空间与虚拟内存；Solaris 改 `/etc/system` 增大 seminfo 参数后 `boot -r`；查 nbjm 统一日志(117)/nbproxy 旧式日志；NetApp 启用\".snapshot 可见\"并禁用\"自动删除旧快照副本\"。"
+   "06/27/95 01:04:00 romb romb db_FLISTsend failed: system call failed (11) 06/27/95 01:04:01 romb romb media manager terminated by parent process 06/27/95 01:05:15 romb romb backup of client romb that exited with status 11 (system call failed)",
+   "在 UNIX 系统上，对 df 目录运行 df 命令。如果 df 命令没有揭示该问题的原因，请检查 bpdbm 调试日志或者对以下消息执行 grep 命令以查找以下消息：",
+   "system call failed（在 /usr/openv/netbackup/db/error/ 目录下的相关文件中）在 Windows 系统上，验证安装 NetBackup 的磁盘分区上是否有足够的空间。",
+   "要在 Windows 上增加虚拟内存，请按提供的顺序执行以下操作：",
+   "set semsys:seminfo_semmni=300 set semsys:seminfo_semmns=300 set semsys:seminfo_semmsl=300 set semsys:seminfo_semmnu=600将这些属性设置为足够大的值，以便为系统上的所有应用程序提供资源。",
+   "对于 NetApp 存储，请确保在 NetApp 系统管理器中完成以下配置：",
+   "检查“所有日志条目”和“问题”报告，确定哪个系统调用失败以及有关该错误的其他信息",
+   "在处理异常时（例如，当 nbproxy 获取策略或配置信息时），nbjm 和 nbproxy 将返回状态码 11。检查 nbjm 统一日志（创建者 ID 117）或 nbproxy 旧式日志，以获取有关错误原因的更多详细信息",
+   "一个常见的原因是服务器的文件系统已满。例如，可能在“问题”报告或bpdbm 调试日志中看到类似下面的消息",
+   "确保系统的虚拟内存没有用尽。如果是虚拟内存问题，请关闭不使用的应用程序或增加虚拟内存量",
+   "显示“控制面板”",
+   "双击“系统”",
+   "在“性能”选项卡上，将“虚拟内存”设置为一个较大的值",
+   "下列信息仅适用于 UNIX 客户端：检查是否存在信号问题。出现此错误的原因可能是没有为系统分配足够的信号。此错误在同时还运行了 RDBMS 的 Solaris 服务器上最为常见。该问题的表现形式多种多样。在某些情况下，NetBackup 日志中的错误消息会指出备份失败是由信号操作中的错误造成的。另一种表现是，NetBackup 设备管理器后台驻留程序 ltid 无法获取所需的信号。由于系统要求各异，因此无法给出确定的推荐操作。但是，在 Solaris 服务器上同时运行 NetBackup 和 ORACLE 的客户可以对 /etc/system 文件进行如下更改，然后重新启动系统 (boot -r)。这些更改足以解决问题",
+   "检查客户端上的其他调试日志、进度日志或状态。检查 nbjm 统一日志（创建者 ID 117）以获取有关错误原因的更多详细信息",
+   "启用“将快照 (.snapshot) 目录设为可见”选项",
+   "禁用“自动删除旧快照副本”"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.96",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -657,12 +1359,26 @@
   "title": "文件打开失败",
   "group": "文件 I/O 类（客户端读写）",
   "risk": "normal",
-  "meaning": "无法打开某个文件。",
-  "causes": "磁盘存储单元试图在根设备/根文件系统写入；文件权限问题；Snapshot Client 的 3pc.conf 缺失/错位；FlashBackup 的 CACHE 条目顺序错误。",
+  "meaning": "无法打开某个文件。\n磁盘存储单元尝试在NetBackup服务器或介质服务器的根设备上写入或创建目录。在这种情况下，活动监视器作业详细信息日志将包含消息“不允许对根设备执行该操作”。默认情况下，磁盘存储单元的绝对路径或指定目录不能在根文件系统（或系统磁盘）上。除非在创建存储单元时明确允许它们位于该位置。",
+  "causes": "",
   "steps": [
-   "若需在根文件系统，勾选存储单元\"该目录可存在于根文件系统或系统磁盘上\"；验证路径是否在已装入文件系统；为相关进程建调试日志目录并重试；FlashBackup 将 CACHE 条目置于源数据条目之前。"
+   "tpc_read_config failed: cannot open file /usr/openv/volmgr/database/3pc.conf此状态码可能表示策略是将 NetBackup 介质服务器或第三方复制设备作为脱离主机备份方法配置的，但是 3pc.conf 文件不存在或者处于错误的位置。",
+   "还提供了有关如何创建 3pc.conf 文件的说明。请参见 NetBackup Snapshot Client 管理指南。",
+   "09:55:33.941 [6092] <16> bpfsmap: ERR - open_snapdisk: NetBackup",
+   "snapshot enable failed error 3 09:55:33.942 [6092] <32> bpfsmap: FTL - bpfsmap: can't open snapshot disk /dev/rdsk/c4t1d0s3 errno 0 09:55:33.950 [6092] <16> bpbkar Exit: ERR - bpbkar FATAL exit status = 12: file open failed 09:55:33.956 [6092] <4> bpbkar Exit: INF - EXIT STATUS 12: file open failed 09:55:33.957 [6092] <2> bpbkar Exit: INF - Close of stdout complete更改“备份选择”列表的顺序，以使CACHE条目位于源数据条目的前面。（源数据条目指定包含要备份的文件系统的原始分区）。",
+   "如果希望磁盘存储单元的路径驻留在根文件系统中：打开“NetBackup 管理控制台”中的“更改存储单元”对话框，然后选中复选框“该目录可存在于根文件系统或系统磁盘上”",
+   "如果磁盘存储单元的指定路径“不”在根文件系统或系统设备中，请验证该路径是否在已装入的文件系统中",
+   "如果磁盘存储单元的指定路径“在”根文件系统或系统设备中，但实际上不需要位于该位置，请使用“更改存储单元”对话框在已装入的文件系统中指定其他（非根）路径",
+   "检查 NetBackup 的“问题”报告。尝试确定该文件以及错误发生的原因。一个可能的原因是该文件的权限问题。要获取详细的故障排除信息，请为返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志",
+   "对于 NetBackup Lotus Notes，时间点还原作业可能会失败并显示状态 12。这些作业是从主服务器，通过使用“NetBackup 管理控制台”或者“备份、存档和还原”界面启动的。这些作业的失败情况将在 NetBackup tar 日志文件中报告。（对于 Windows，此文件位于 install_path\\NetBackup\\logs\\tar 文件夹中。对于UNIX，此文件位于/usr/openv/netbackup/logs/tar文件夹中。）如果 NetBackup 主服务器的安装路径与 NetBackup 客户端的安装路径不同，则 Lotus 数据库恢复过程中 Lotus 事务日志扩展盘区的自动还原将失败。请注意，活动监视器将显示状态 0（成功操作状态）。但是，客户端上的 tar 日志将对还原显示成功，而对 Lotus 数据库恢复则显示失败（状态 12）。从 NetBackup 客户端上的“备份、存档和还原”界面执行还原作业",
+   "对于 NetBackup Snapshot Client，状态码 12 可能会显示在 /usr/openv/netbackup/logs/bptm 或 bpdm 日志中，并显示有以下文本",
+   "对于FlashBackup策略，如果源数据条目的后面带有CACHE=条目，则备份将失败，并显示状态码 12。客户端上的 /usr/openv/netbackup/logs/bpbkar 日志中将显示类似如下的消息"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要执行以下操作：",
+  "source_page": "P.97",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -673,12 +1389,38 @@
   "title": "文件读取失败",
   "group": "文件 I/O 类（客户端读写）",
   "risk": "normal",
-  "meaning": "无法读取某个文件或套接字。",
-  "causes": "主/NetBackup 介质服务器/客户端网络通信问题；文件系统读取 I/O 错误；文件不完整/损坏；套接字读取失败；Snapshot Client 问题；双引导 VM 不支持\"启用从 VM 备份恢复文件\"；VMware VDDK 锁定超时导致 hotadd 并发备份失败。",
+  "meaning": "无法读取某个文件或套接字。\n可能的原因如下：\n12/05/2014 06:43:53 - begin writing 12/05/2014 06:48:53 - Error bpbrm (pid=2605) socket read failed:\nerrno = 62 - Timer expired 12/05/2014 06:48:55 - Error bptm (pid=2654) media manager terminated by parent process /netbackup/logs/vxms 日志可能包含 VDDK 消息的重复实例，类似于以下内容：\n12/08/2014 05:11:35 : g_vixInterfaceLogger:libvix.cpp:1844 <DEBUG>\n: [VFM_ESINFO] 2014-12-08T05:11:35.146-06:00 [7F1B1163F700 info Libs'] FILE: FileLockWaitForPossession timeout on '/var/log/vmware/hotAddLock. dat.lck/M34709.lck' due to a local process '15882-26732358(bpbkarv)'",
+  "causes": "在主服务器、介质服务器或某个客户端上发生网络通信问题；从文件系统进行读取时出现 I/O 错误；读取的文件不完整或已损坏；由于网络问题或写入套接字的进程出现问题而导致套接字读取失败；特定于 NetBackup Snapshot Client 的问题（请参见“推荐的操作”）；在 NetBackup 安装失败后，首先进行 EV-SQL 备份。请参见 NetBackup for Enterprise Vault Agent 管理指南的“故障排除”一节；在 Windows 平台上，NetBackup 为快照副本操作生成的文件列表可能没有足够的信息，无法从 tar32 副本还原。例如，因为尚未创建 tar32 副本，所以块编号信息不正确；对于双引导VM，NetBackup不支持策略的“启用从VM备份恢复文件”选项；VMware VDDK 中的锁定超时可能会导致从同一 VMware 备份主机同时进行的 hotadd 备份失败。在 NetBackup 活动监视器中，详细状态日志可能包括如下类似消息",
   "steps": [
-   "检查\"问题\"报告；排查网络通信；FlashBackup 查 `/var/adm/messages` 缓存分区满；建调试日志目录；确保全双工 NIC、升级 NIC 驱动、增大 NIC 超时、停 NIC 合作；Snapshot Client 检查 IDE/SCSI 磁盘、文件系统已装入、增大客户端读取超时；防 VDDK 超时：减少并发 hotadd 或增大NetBackup 介质服务器客户端读取超时（≥15 分钟）。"
+   "Mar 24 01:35:58 bison unix: WARNING: sn_alloccache: cache /dev/rdsk/c0t2d0s3 full - all snaps using this cache are now unusable此错误指示缓存分区不够大。如果可能的话，请增大缓存分区的大小。或者，如果多个备份使用同一个缓存，请减少并行备份的数量。要减少并行备份的数量，请重排其中的一些备份，或者将整个备份重排到文件系统活动较少的时间进行。",
+   "get_disk_info: FTL - /var/tmp/caa026fEU disk_inquiry failed. Errno = 25: Inappropriate ioctl for device在 /usr/openv/netbackup/logs/bpbkar 日志中可能会出现下列内容：",
+   "bpbkar: INF - Processing /var bpbkar: ERR - get_disk_info() failed, status 13 bpbkar: ERR - tpc_get_disk_info() failed: err 13 bpbkar: ERR - bpbkar FATAL exit status = 13: file read failed bpbkar: INF - EXIT STATUS 13: file read failed",
+   "检查 NetBackup 的“问题”报告，查找问题发生位置及原因的提示",
+   "检查网络通信是否正常运行。请参见《NetBackup 故障排除指南》中的“解决网络通信问题”",
+   "对于FlashBackup客户端，检查/var/adm/messages日志，查找类似下面的错误",
+   "要获取详细的故障排除信息，请为返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志",
+   "确保已安装了所有产品和组件（SQL Server、Exchange、Notes 等）的最新 Service Pack",
+   "确保整个环境中的所有网络硬件（NIC、集线器、交换机、路由器等）均设置为全双工，而不是半双工",
+   "针对系统中的 NIC 检查以下各项",
+   "在整个系统中升级到最新的 NIC 驱动程序",
+   "确保所有 NIC 均设置为全双工，而不是半双工。请参见NetBackup故障排除指南中的“对网络接口卡性能进行故障排除”",
+   "增加 NIC 的超时设置",
+   "如果实施了 NIC 合作，请将其停用，以便进行测试",
+   "在受影响的客户端或服务器上替换 NIC 本身",
+   "对于 NetBackup Snapshot Client，状态码 13 可能会显示在 /usr/openv/netbackup/logs/bpbkar 日志中。该日志可能会指出下列情况",
+   "要备份的文件驻留在 IDE 驱动器上而不是 SCSI 驱动器上。脱离主机备份方法设置为“NetBackup介质服务器”或“第三方复制设备”。如果使用的是脱离主机备份，则包含客户端文件的磁盘必须是SCSI设备或光纤通道设备。如果磁盘是 IDE 驱动器，则在 /usr/openv/ netbackup/logs/ bpfis 日志中可能会看到下列内容",
+   "要备份的文件位于未装入的文件系统上。必须装入被指定为快照源的文件系统。如果没有装入快照源但存在装入点，则NetBackup可能会尝试针对指定为快照源的目录的上一级目录创建快照",
+   "对于NetBackup介质服务器方法，可能需要增大客户端读取超时值。在某些环境中，NetBackup需要的读取时间可能比默认值所允许的读取时间长。如果客户端读取超时不足，则备份可能会失败，并导致出现此错误。要增大所有客户端的客户端读取超时，请在“NetBackup管理控制台”中，转到“主机属性”>“主服务器”>，双击主服务器，然后转到“属性”>“超时”。然后增大客户端读取超时",
+   "在 Windows 平台上，刷新“备份、存档和还原”客户端控制台，然后重试还原。此操作会刷新客户端控制台上显示的文件列表，并传递有关选定文件的正确信息",
+   "要防止 VMware VDDK 超时导致从同一 VMware 备份主机同时进行的 hotadd 备份失败，请执行下列操作之一",
+   "减少同时运行的 hotadd 备份数",
+   "根据需要增大介质服务器上的客户端读取超时（15 分钟或更长时间）：在 NetBackup 管理控制台中，单击“NetBackup 管理”>“主机属性”> 双击介质服务器 >“超时”>“客户端读取超时”"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.99",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -689,12 +1431,26 @@
   "title": "文件写入失败",
   "group": "文件 I/O 类（客户端读写）",
   "risk": "normal",
-  "meaning": "无法写入某个文件或套接字。",
-  "causes": "写入文件系统 I/O 错误；写入套接字失败（网络/读端进程问题）；向已满磁盘分区写入。",
+  "meaning": "无法写入某个文件或套接字。\n可能的原因如下：",
+  "causes": "在写入文件系统时出现 I/O 错误；写入套接字时失败。导致此失败的原因：网络问题或从套接字进行读取的进程有问题；向已满的磁盘分区写入",
   "steps": [
-   "检查\"问题\"报告；建调试日志目录；确保路由器/网桥全双工；用嗅探器查重传包；Windows 客户端 bpbkar 日志 10054\"连接重置\"多由坏 NIC/路由器/网络障碍引起；Java 界面 bpjava 用尽 `user_ops` 所在文件系统空间时清空间。"
+   "检查 NetBackup 的“问题”报告，查找问题发生位置及原因的提示",
+   "要获取详细的故障排除信息，请为返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志",
+   "确保路由器、网桥和其他网络设备全部处于“全”双工状态。请参见《NetBackup故障排除指南》中的“对网络接口卡性能进行故障排除”",
+   "使用“嗅探器”程序确定被拒绝或重新请求的数据包的数目",
+   "在Windows系统上，客户端bpbkar日志可能包含10054“连接重置错误”（通常表示存在硬件错误）。在 NetBackup 客户端和服务器之间的某个位置，连接被重置。NetBackup 收到此错误后将无法继续进行备份。此错误由下列问题导致",
+   "网络中的障碍",
+   "NetBackup 客户端上的网络接口卡已坏",
+   "NetBackup 服务器上的网络接口卡已坏",
+   "路由器有故障",
+   "NetBackup 连接受到任何其他应用程序的干扰",
+   "该错误在使用 NetBackup Java 界面时发生：可能是 NetBackup Java 界面的应用程序服务器（bpjava 进程）用尽了包含/usr/openv/netbackup/logs/user_ops 的文件系统中的磁盘空间。应用程序服务器将临时文件写入 /user_ops 目录的目录中。尝试清除文件系统中的磁盘空间"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.102",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -706,11 +1462,15 @@
   "group": "文件 I/O 类（客户端读写）",
   "risk": "normal",
   "meaning": "无法关闭某个文件或套接字。",
-  "causes": "关闭文件/套接字时出错。",
+  "causes": "",
   "steps": [
-   "检查\"问题\"报告定位；为返回此码的进程建调试日志目录并重试。"
+   "检查 NetBackup 的“问题”报告，查找问题发生位置及原因的提示。要获取详细的故障排除信息，请为返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.103",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -721,48 +1481,147 @@
   "title": "文件列表中的文件都不存在",
   "group": "文件 I/O 类（客户端读写）",
   "risk": "high",
-  "meaning": "文件列表与客户端任何文件不匹配；或单文件因 I/O 错误无法备份。",
-  "causes": "文件列表错误；Windows 客户端服务帐户无读权限/系统帐户无法访问网络驱动器或 UNC；NDMP 策略未加 NDMP 主机凭据。",
+  "meaning": "文件列表中的文件与客户端上的任何文件都不匹配。当文件列表中仅有一个文件而该文件由于 I/O 错误而无法备份时，会出现此错误。",
+  "causes": "",
   "steps": [
-   "验证文件列表正确；Windows 确认客户端服务帐户有读权限，网络驱动器/UNC 须以有权用户登录；查\"所有日志条目\"；建 bpbkar/bpcd 调试日志并重试；NDMP 策略确认已加 NDMP 主机凭据。"
+   "要备份网络驱动器或 UNC 路径，请执行以下操作：将 NetBackup 客户端服务的启动更改为以有权访问网络驱动器的用户身份登录。",
+   "验证是否为此客户端指定了正确的文件列表",
+   "在 Windows 客户端上，验证用来启动 NetBackup 客户端服务的帐户是否有这些文件的读访问权限。如果要备份网络驱动器或 UNC（通用命名约定）路径，请执行以下操作：使用 Windows“控制面板”中的“服务”应用程序来确认 NetBackup 客户端服务不是使用系统帐户启动的。系统帐户无法访问网络驱动器",
+   "查看“所有日志条目”报告以获取提示",
+   "要设置调试日志记录，请执行下列操作之一",
+   "在 UNIX、Linux 和 Windows 客户端上，为 bpbkar 创建调试日志目录",
+   "在其他 PC 客户端上，创建 bpcd 调试日志目录",
+   "增大日志中包括的信息量。请参见《NetBackup 日志记录参考指南》中的“更改 Windows 客户端上的日志记录级别”",
+   "重试该操作，并检查所生成的调试日志",
+   "对于NDMP策略类型，请确认已添加NDMP主机的凭据。如果尚未添加，请进行添加"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.138",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
-  "code": "104 / 105 / 106",
+  "code": "104",
   "codes": [
-   "104",
-   "105",
+   "104"
+  ],
+  "title": "无效的文件路径名",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "normal",
+  "meaning": "无",
+  "causes": "",
+  "steps": [
+   "无"
+  ],
+  "steps_intro": "",
+  "source_page": "P.156",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "105",
+  "codes": [
+   "105"
+  ],
+  "title": "文件路径名超过允许的最大长度",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "normal",
+  "meaning": "使用当前工作目录生成的路径名超过了系统所允许的最大路径长度。",
+  "causes": "",
+  "steps": [
+   "缩短当前工作目录路径的长度。"
+  ],
+  "steps_intro": "",
+  "source_page": "P.156",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "106",
+  "codes": [
    "106"
   ],
-  "title": "文件路径名问题",
+  "title": "找到无效的文件路径名，无法处理请求",
   "group": "文件 I/O 类（客户端读写）",
   "risk": "normal",
-  "meaning": "104/105/106 与文件路径名过长或非法相关。",
-  "causes": "路径名超长或含非法字符。",
+  "meaning": "要备份或存档的文件路径之一无效。",
+  "causes": "",
   "steps": [
-   "【待确认】缩短路径或修正文件命名。"
+   "验证使用的是否为完整路径名，而且它们未超过系统的最大路径长度。（在UNIX 上，它们以正斜杠字符 [ / ] 开头）",
+   "验证文件是否存在，以及权限是否允许 NetBackup 访问这些文件",
+   "某些NDMP服务器不支持目录级别的扩展。某些NDMP文件服务器供应商没有用于支持低于卷级别的通配符的 API。例如，/fs1/dir* 在 EMC 文件服务器上是不受支持的备份选择规范"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "执行以下一项或多项操作：",
+  "source_page": "P.156",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
-  "code": "141 / 142 / 143",
+  "code": "141",
   "codes": [
-   "141",
-   "142",
-   "143"
+   "141"
   ],
-  "title": "路径/文件问题",
+  "title": "指定的文件路径不是绝对路径",
   "group": "文件 I/O 类（客户端读写）",
   "risk": "normal",
-  "meaning": "141/142/143 与路径或文件处理相关错误。",
-  "causes": "【待确认】。",
+  "meaning": "文件指定必须是绝对路径。",
+  "causes": "",
   "steps": [
-   "【待确认】。"
+   "更正文件指定，然后重试该命令。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.170",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "142",
+  "codes": [
+   "142"
+  ],
+  "title": "文件不存在",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "normal",
+  "meaning": "要使用 Snapshot Client 来备份 VxFS 文件系统，必须使用正确的动态链接库来修补客户端上的 VxFS 文件系统。如果未安装正确的 VxFS 库，则备份将失败并显示状态码 142。\n日志中出现以下内容：\n09:36:48.299 [527] <32> fs_dev_rt_check: FTL - snapshot method:\nnbu_snap abort - required VxFS dynamic linked libraries for NetBackup are not installed. Please visit the Veritas support website, and refer to Technote number 262225 for further information.\n10:09:56.566 [1146] <32> bpfsmap: FTL - bpfsmap: FlashBackup\nabort - required VxFS dynamic linked libraries for NetBackup are not installed. Please visit the Veritas 技术支持 website, and refer to Technote number 262225 for further information. 10:09:56.571 [1146] <16> bpbkar Exit: ERR - bpbkar FATAL exit status = 142: file does not exist 10:09:56.573 [1146] <4> bpbkar Exit: INF - EXIT STATUS 142: file does not exist",
+  "causes": "对于大多数快照备份，客户端的 /usr/openv/netbackup/logs/bpfis 日志中将出现如下所示的消息；对于通过 FlashBackup 策略运行的备份，客户端的 /usr/openv/netbackup/logs/bpbkar 日志中将出现如下所示的消息；如果无法收集磁盘池、磁盘卷、磁盘池卷、磁盘介质 ID 或服务器类型的信息，则 bpexpdate、bpimmedia、bpimport 和 bpverify 命令将返回此状态码；如果缺少检查点克隆，或者冻结的映像备份未返回快照信息，则bpbkar将返回此状态码",
+  "steps": [
+   "在 NetBackup 客户端上安装 VxFS 动态库，然后重试备份。"
+  ],
+  "steps_intro": "",
+  "source_page": "P.171",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "143",
+  "codes": [
+   "143"
+  ],
+  "title": "无效的命令协议",
+  "group": "文件 I/O 类（客户端读写）",
+  "risk": "normal",
+  "meaning": "对 NetBackup 请求后台驻留程序 (UNIX) 或请求管理器服务 (Windows) 所发出的请求的格式不正确。此错误可能的原因是：产品版本不匹配，网络通信损坏，或者非 NetBackup 进程通过后台驻留程序或服务的端口发送数据。",
+  "causes": "",
+  "steps": [
+   "检查 NetBackup 错误日志，以确定作为数据源的系统，并在该系统上确定发起该请求的进程。如果它是NetBackup进程，则请验证该进程或命令是否与服务器上的软件版本兼容。"
+  ],
+  "steps_intro": "",
+  "source_page": "P.171",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -770,15 +1629,23 @@
   "codes": [
    "80"
   ],
-  "title": "ltid 未活动",
+  "title": "介质管理器设备后台驻留程序 (ltid) 未处于活动状态",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "介质管理器设备NetBackup 后台驻留程序 ltid 未运行。",
-  "causes": "ltid 未启动。",
+  "meaning": "如果服务器是 UNIX 或 Linux，则 NetBackup 设备管理器后台驻留程序 ltid 未在运行。如果服务器是 Windows，则 NetBackup 设备管理器服务未在运行。",
+  "causes": "",
   "steps": [
-   "启动 ltid（UNIX `/usr/openv/volmgr/bin/ltid -v`；Windows 设备管理器服务）；用 `vmps` 检查。"
+   "/usr/openv/volmgr/bin/ltid -v或者，将 VERBOSE 条目添加到 /usr/openv/volmgr/vm.conf 文件中。如果有必要，创建 vm.conf 文件。",
+   "注意：只有当设备挂接在系统上时，才会使用 UNIX 系统上的 ltid 和 Windows 系统上的 NetBackup 设备管理器服务。",
+   "在 Windows 上，使用活动监视器或 Windows“控制面板”中的“服务”应用程序，查看 NetBackup 设备管理器服务是否正在运行。如果它未在运行，则启动它。要启用详细日志记录，请在启动该服务之前，将 VERBOSE 单独作为一行添加到 install_path\\Volmgr\\vm.conf 文件中",
+   "在 UNIX 上，使用 vmps 查看 ltid 是否正在运行。如有必要，请使用下面的命令以详细模式启动 ltid",
+   "在 UNIX 上，查看系统日志，验证 ltid 是否启动"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.141",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -786,15 +1653,21 @@
   "codes": [
    "81"
   ],
-  "title": "vmd 未活动",
+  "title": "介质管理器卷后台驻留程序 (vmd) 不是活动的",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "卷管理器服务 vmd 未运行。",
-  "causes": "vmd 未启动。",
+  "meaning": "磁带管理器 (bptm) 未与 NetBackup 卷管理器 (vmd) 通信。此通信是大多数操作所必需的。",
+  "causes": "",
   "steps": [
-   "启动 vmd（EMM NetBackup 后台驻留程序）；检查 EMM 服务状态。"
+   "注意：只有当设备挂接到系统上时，才会使用 ltid 或 NetBackup 设备管理器服务。",
+   "在 UNIX 上，验证介质管理器设备后台驻留程序 (ltid) 和 NetBackup 卷管理器 (vmd) 是否正在运行。如果有必要，请启动它们",
+   "在 Windows 上，验证 NetBackup 设备管理器服务和 NetBackup 卷管理器服务是否正在运行。如果有必要，请启动它们"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.142",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -805,12 +1678,19 @@
   "title": "介质管理器被信号终止",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "介质管理器进程被信号异常终止。",
-  "causes": "资源/信号问题。",
+  "meaning": "另一个进程或用户终止了磁带管理器 (bptm) 或磁盘管理器 (bpdm)。",
+  "causes": "",
   "steps": [
-   "【待确认】查系统日志与核心文件。"
+   "在正常操作下不应发生此错误。如果要终止一个活动的备份，请使用 NetBackup 活动监视器。",
+   "当备份 DomainOS 客户端时，如果服务器至少在 300 秒内没有收到有关套接字的任何内容，则会发生此错误，从而导致客户端读取超时并断开连接。bpbkar调试日志中具有类似如下的条目：",
+   "13:22:49 [1347] <16> bpbkar: ERR - Extra output - - ECONNRESET Connection reset by peer (UNIX/errno status)",
+   "要解决此问题，请增大CLIENT_READ_TIMEOUT值。在这种情况下，将值设置为 900。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.142",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -821,12 +1701,31 @@
   "title": "介质打开错误",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "high",
-  "meaning": "bptm/bpdm 未打开备份/还原所需设备或文件。",
-  "causes": "允许多进程同时开设备的驱动器配置问题（同一物理设备不同 /dev 主次号、允许访问驱动器的链接、改配置未重启 ltid）；Windows 改设备配置后未重启设备管理器服务；磁带写保护。",
+  "meaning": "磁带管理器 (bptm) 或磁盘管理器 (bpdm) 未打开备份或还原必须使用的设备或文件。",
+  "causes": "",
   "steps": [
-   "查\"问题\"报告/事件查看器/系统日志；为 bpdm(磁盘)或 bptm(磁带)建调试日志；UNIX `ltid -v` 详细重启或 vm.conf 加 `VERBOSE`；Windows vm.conf 加 `VERBOSE` 后重启设备管理器服务；查 errors 日志定位常错驱动器（UNIX `/usr/openv/netbackup/db/media/errors`，Windows `...\\db\\media\\errors`）。"
+   "在 Windows 上，出现该问题的原因可能是在修改了“介质和设备管理”设备配置后没有重新启动 NetBackup 设备管理器服务。验证该配置，然后重新启动 NetBackup 设备管理器服务。",
+   "/usr/openv/volmgr/bin/ltid -v或者，将 VERBOSE 条目添加到 /usr/openv/volmgr/vm.conf 文件中。如果有必要，创建 vm.conf 文件。",
+   "NetBackup 的“问题”报告",
+   "事件查看器应用程序日志 (Windows)",
+   "系统日志 (UNIX)",
+   "通常，此状态码指示允许多个进程同时打开设备的驱动器配置问题。在 UNIX 上，此问题可能由以下一种或多种情况引起",
+   "所配置的两个或更多设备是同一个物理设备（可能具有不同的密度）。确认用于这些设备的 /dev 文件的主要编号或次要编号均不同",
+   "在文件系统中存在允许用户访问驱动器的链接",
+   "驱动器的配置在管理员界面或vm.conf中已修改，但介质管理器设备后台驻留程序 ltid 没有重新启动。验证该配置，然后启动 ltid",
+   "在 Windows 上，确保磁带没有被写保护",
+   "要获取详细的故障排除信息",
+   "为bpdm（如果设备是磁盘）或bptm（如果设备是磁带）创建调试日志目录",
+   "在 UNIX 上，通过运行以下命令，以详细模式重新启动 ltid",
+   "在 Windows 上，要启用详细日志记录，请将 VERBOSE 单独作为一行添加到 install_path\\Volmgr\\vm.conf 文件中。然后，停止并重新启动 NetBackup 设备管理器服务",
+   "重试该操作并检查所生成的调试日志文件",
+   "在 Windows 系统上，在 install_path\\VERITAS\\NetBackup\\db\\media\\errors 日志中查找经常发生错误的驱动器。在 UNIX 系统上，在 /usr/openv/netbackup/db/media/errors 日志（该日志也包括在 /usr/openv/netbackup/bin/support/nbsu 脚本输出中）中查找经常出现错误的驱动器"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "有关附加信息，请查看以下各项：",
+  "source_page": "P.143",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -837,12 +1736,33 @@
   "title": "介质写入错误",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "high",
-  "meaning": "写入可移动介质/磁盘文件时设备驱动返回 I/O 错误。",
-  "causes": "驱动器脏/缺陷、介质类型错、有缺陷介质、驱动器配置错（如固定模式应为可变模式）、磁盘片段超 OS 最大文件大小、GLACIER/LIFECYCLE 区域不支持或策略冲突。",
+  "meaning": "当 NetBackup 写入可移动介质或磁盘文件时，系统的设备驱动程序返回一个 I/O 错误。",
+  "causes": "",
   "steps": [
-   "查\"问题\"报告/系统日志/事件查看器；磁盘片段不超 OS 最大文件大小；磁带场景：清洁驱动器（`tpclean`）、验证介质类型、用 `bpmedia` 将有缺陷卷置 FROZEN、验证驱动器配置（固定/可变模式）；GLACIER/LIFECYCLE 用受支持区域存储桶重建磁盘池、删 NetBackup 未用策略；校验受影响映像用 `bpverify`。"
+   "tape error occurred on extended copy command, key = 0x0, asc = 0x0, ascq = 0x0 NetBackup Snapshot Client 可能不支持您的主机总线适配器及其驱动程序。 NetBackup 版本说明中列出了此版本支持的主机总线适配器。",
+   "仅对于 NetBackup Snapshot Client：如果下面的消息出现在 /usr/openv/netbackup/bptm 日志中，而且 key、asc和 ascq 的值如该示例消息所示，都为“零”(0x0) 的话",
+   "有关附加信息，请查看以下各项",
+   "NetBackup 的“问题”报告，以确定引起该错误的设备或介质",
+   "系统的系统日志和错误日志 (UNIX)",
+   "事件查看器应用程序日志和系统日志 (Windows)",
+   "如果 NetBackup 将备份写入磁盘文件，请确认：为磁盘存储单元配置的片段大小不超过操作系统指定的最大文件大小",
+   "在 Windows 上，确保磁带没有被写保护",
+   "如果在 UNIX 或 Linux 系统上使用 bpbackupdb 将 NetBackup 目录库备份到磁盘路径，则尝试写入的映像可能会超过操作系统指定的最大文件大小。磁带文件没有此限制。可能必须将目录库备份到磁带",
+   "如果介质是磁带，请检查是否出现以下情况",
+   "驱动器脏或者有缺陷。修复或清洁它（请参考用于清洁机械手驱动器的 tpclean 命令）",
+   "错误的介质类型。请验证介质是否与所使用的驱动器类型相匹配",
+   "有缺陷的介质。如果有缺陷，请使用bpmedia命令将卷设置为FROZEN（冻结）状态，以便在将来备份时不使用它",
+   "驱动器配置有误。请验证该驱动器的“介质和设备管理”和系统配置。例如，在 UNIX 上，可能将驱动器配置为固定模式，但此时驱动器必须处于可变模式。有关更多信息，请参见NetBackup 设备配置指南。此配置通常会导致介质冻结并显示相关的消息too many data blocks written, check tape and drive block size configuration请参见《NetBackup故障排除指南》中的“冻结的介质故障排除注意事项”",
+   "如果在 GLACIER 或 LIFECYCLE 备份作业失败时收到此错误消息，则该错误与 Amazon 生命周期策略相关，并在以下情况下发生",
+   "无法应用 NetBackup 使用的 Amazon 生命周期策略。该存储桶所属的区域不支持 Amazon GLACIER 或 LIFECYCLE 存储类。使用受支持区域中的存储桶重新创建磁盘池",
+   "与 NetBackup 所用策略不同的 Amazon 生命周期策略已存在。删除 NetBackup 未使用的策略并重新运行作业",
+   "创建 NetBackup 用于将数据备份到 Amazon 的 Amazon 生命周期策略时发生错误。请查看 bptm 日志，以了解更多详细信息"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.144",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -853,12 +1773,23 @@
   "title": "介质读取错误",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "high",
-  "meaning": "从磁带/磁盘文件读取时设备驱动返回 I/O 错误。",
-  "causes": "驱动器脏/缺陷、配置错（固定/可变模式）、有缺陷介质（可能无法恢复介质上所有数据）、介质类型错。",
+  "meaning": "当 NetBackup 从磁带或磁盘文件中读取时，系统设备驱动程序返回一个 I/O 错误。",
+  "causes": "",
   "steps": [
-   "查\"问题\"报告/系统日志/事件查看器；清洁驱动器（`tpclean`）、验证驱动器配置、用 `bpmedia` 将缺陷卷置 FROZEN、验证介质类型匹配。"
+   "NetBackup 的“问题”报告，以确定引起该错误的设备或介质",
+   "系统的系统日志和错误日志 (UNIX)",
+   "事件查看器应用程序日志和系统日志 (Windows)",
+   "检查是否有下面的情况",
+   "驱动器脏或者有缺陷。修复或清洁它（请参见用于清洁的tpclean命令）",
+   "驱动器配置有误。请验证该驱动器的“介质和设备管理”和系统配置。例如，在 UNIX 上，可能将驱动器配置为固定模式，但此时驱动器必须处于可变模式。有更多信息可供查看。请参见《NetBackup 设备配置指南》",
+   "有缺陷的介质。在这种情况下，可能无法恢复介质上的所有数据。请使用 bpmedia 命令将卷设置为 FROZEN 状态，以便在将来备份时不使用它。请参见《NetBackup故障排除指南》中的“冻结的介质故障排除注意事项”",
+   "错误的介质类型。请验证介质是否与所使用的驱动器类型相匹配"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "有关附加信息，请查看以下各项：",
+  "source_page": "P.145",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -869,12 +1800,23 @@
   "title": "介质定位错误",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "high",
-  "meaning": "NetBackup 定位磁带时设备驱动返回 I/O 错误。",
-  "causes": "驱动器脏/缺陷、配置错、有缺陷介质（可能会丢失一些数据）、介质类型错。",
+  "meaning": "在 NetBackup 定位磁带介质时，系统的设备驱动程序返回一个 I/O 错误。",
+  "causes": "",
   "steps": [
-   "同 85 思路（查报告/日志、清洁 `tpclean`、验证配置、用 `bpmedia` 置 FROZEN、验证介质类型）。"
+   "NetBackup 的“问题”报告，以确定引起该错误的设备或介质",
+   "系统的系统日志和错误日志 (UNIX)",
+   "事件查看器应用程序日志和系统日志 (Windows)",
+   "检查是否有下面的情况",
+   "驱动器脏或者有缺陷。修复或清洁它（请参见用于清洁的tpclean命令）",
+   "驱动器配置有误。请验证该驱动器的“介质和设备管理”和系统配置。例如，在 UNIX 上，可能将驱动器配置为固定模式，但此时驱动器必须处于可变模式。有关更多信息，请参见《NetBackup 设备配置指南》",
+   "有缺陷的介质。在这种情况下，可能会丢失一些数据。请使用bpmedia命令将卷设置为 FROZEN 状态，以便在将来备份时不使用它。请参见《NetBackup故障排除指南》中的“冻结的介质故障排除注意事项”",
+   "错误的介质类型。请验证介质是否与所使用的驱动器类型相匹配"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "有关附加信息，请查看以下各项：",
+  "source_page": "P.146",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -885,12 +1827,23 @@
   "title": "介质关闭错误",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "high",
-  "meaning": "NetBackup 关闭磁带时设备驱动返回 I/O 错误。",
-  "causes": "驱动器脏/缺陷、有缺陷介质（可能丢失部分数据）。",
+  "meaning": "在 NetBackup 关闭磁带时，系统的设备驱动程序返回一个 I/O 错误。",
+  "causes": "",
   "steps": [
-   "查报告/日志；清洁 `tpclean`；用 `bpmedia` 置 FROZEN；用 Amazon AWS 云存储时验证启用 SSL 通信。"
+   "将 Amazon AWS 用作云存储时：",
+   "NetBackup 的“问题”报告，以确定引起该错误的设备或介质",
+   "系统的系统日志和错误日志 (UNIX)",
+   "事件查看器应用程序日志和系统日志 (Windows)",
+   "检查是否有下面的情况",
+   "驱动器脏或者有缺陷。修复或清洁它（请参见用于清洁的tpclean命令）",
+   "有缺陷的介质。在这种情况下，可能会丢失一些数据。请使用bpmedia命令将卷设置为 FROZEN 状态，以便在将来备份时不使用它。请参见《NetBackup故障排除指南》中的“冻结的介质故障排除注意事项”",
+   "验证是否已启用 SSL 进行通信"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "有关附加信息，请查看以下各项：",
+  "source_page": "P.147",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -898,15 +1851,19 @@
   "codes": [
    "88"
   ],
-  "title": "OpenStorage WORM 锁定",
+  "title": "OpenStorage WORM 锁定错误。",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "与 OpenStorage WORM 锁定相关的介质错误。",
-  "causes": "WORM 锁定约束。",
+  "meaning": "在 WORM 锁定操作过程中，OpenStorage 插件遇到错误。",
+  "causes": "",
   "steps": [
-   "【待确认】核对 WORM 存储锁定策略。"
+   "查看 OpenStorage 存储服务器，并确保存储设备的配置与 NetBackup一致。有关这些故障的更多信息，请查看 bptm 和 bpdm 日志，以查找更多详细的消息和 OST 错误代码。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.147",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -917,12 +1874,22 @@
   "title": "设置共享内存时遇到问题",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "初始化共享内存 API 出错（多路复用增大共享内存需求时常见）。",
-  "causes": "系统无法分配足够共享内存。",
+  "meaning": "NetBackup 进程使用共享内存执行某些操作。如果在通过操作系统的 API 初始化共享内存的过程中遇到错误，则会返回此状态。",
+  "causes": "",
   "steps": [
-   "查共享内存问题；按平台厂商文档增大 System V 共享内存（Solaris 9 在 `/etc/system` 增 `shminfo_shmmax`/`shminfo_shmmni` 后 `boot -r`；不适用于 Solaris 10）。"
+   "system cannot allocate enough shared memory如果看到这种类型的消息，请参考平台的供应商文档，查找有关如何增加系统上共享内存的说明。",
+   "对于早期版本的 Solaris，可能需要更改一个或多个默认的 System V 共享内存设置，以防作业失败并显示内存分配消息，如下所示：",
+   "set shmsys:shminfo_shmmax=33554432",
+   "set shmsys:shminfo_shmmni=220注意：如果在 /etc/system 文件中修改其中的任一值，则必须使用 boot -r 重新启动系统，才能使新设置生效。",
+   "有关如何修改这些值的详细说明，请参考供应商文档。请注意，这些shminfo参数不适用于 Solaris 10。",
+   "对于 Solaris 9，默认的 shminfo_shmmax 值为 8 兆字节。您可以在 /etc/system 文件中添加以下行以增大此设置。此示例中使用的值是 32 MB。在某些情况下（例如，当 NetBackup 多路复用参数的值较大时），系统可能需要一个更大的值。按照 Sun Microsystems 文档的说明将此参数设置为其可能的最大值无任何负面影响。（此参数不适用于 Solaris 10）",
+   "对于 Solaris 9，默认的 shminfo_shmmni 值为 100。您可以在 /etc/system 文件中添加以下行以增大此设置。对于 NetBackup 来说，默认值通常足矣。在某些情况下（例如，在将 NetBackup 介质服务器安装到大型数据库服务器时），可能需要增大此设置。此示例中使用的值是 220。（此参数不适用于 Solaris 10）"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "检查是否存在共享内存问题。如果系统无法分配足够的共享内存，则可能发生此错误。在使用多路复用时，通常会发生此错误，原因是多路复用会增大操作对共享内存的需求量。NetBackup 日志或报告中可能会出现一个类似如下的条目：",
+  "source_page": "P.147",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -933,12 +1900,26 @@
   "title": "介质管理器没有收到备份映像的数据",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "备份/存档/复制时 bptm/bpdm 未收到数据（增量式无更改文件时亦可能）。",
-  "causes": "驱动器未置可变模式、设备/策略存储单元配置不匹配、介质不正确、复制/保管库备用读取服务器无权访问源介质。",
+  "meaning": "当执行备份、存档或复制时，磁带管理器 (bptm) 或磁盘管理器 (bpdm) 没有收到数据。此错误可能出现在增量式备份中，在这种备份中，如果没有更改任何文件，则不会备份任何数据。",
+  "causes": "",
   "steps": [
-   "查\"所有日志条目\"；服务器建 bpdm/bptm 调试日志（Windows 客户端加 bpbkar）；查\"问题\"报告/系统日志/事件查看器；验证\"介质和设备管理\"与策略存储单元配置匹配、驱动器配置（可变模式）、介质正确；复制场景验证备用读取服务器可访问源介质。"
+   "检查“所有日志条目”报告",
+   "要获取详细的调试信息，请在服务器上创建 bpdm 或 bptm 调试日志目录。如果客户端是Windows，还要在客户端上创建bpbkar调试日志目录。重试该操作，并检查所生成的调试日志",
+   "有关附加信息，请查看以下各项",
+   "NetBackup 的“问题”报告，以确定引起该错误的设备或介质",
+   "系统的系统日志和错误日志 (UNIX)",
+   "事件查看器应用程序日志 (Windows)",
+   "请验证该驱动器的“介质和设备管理”和系统配置。例如，在 UNIX 上，当 NetBackup 需要驱动器处于可变模式时，驱动器可能没有设置为可变模式。有关驱动器配置信息，请查看《NetBackup 设备配置指南》",
+   "验证备份设备的“介质和设备管理”配置是否与 NetBackup 策略中为存储单元指定的配置相匹配",
+   "验证驱动器中使用的介质是否正确",
+   "要获取详细的调试信息，请在服务器上创建 bpdm 或 bptm 这两个调试日志目录中适用的一个。如果客户端是 Windows，还要在客户端上创建 bpbkar 调试日志目录。重试该操作，并检查所生成的调试日志",
+   "如果复制过程中发生错误，或借助于备用读取服务器来执行复制的保管库会话期间发生错误，请验证备用读取服务器是否有权访问源介质"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.148",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -946,15 +1927,24 @@
   "codes": [
    "91"
   ],
-  "title": "NB 介质 DB 致命错误",
+  "title": "致命的 NB 介质数据库错误",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "NetBackup 介质数据库致命错误。",
-  "causes": "介质数据库损坏/不可用。",
+  "meaning": "磁带管理器 (bptm) 在读取或更新其介质目录库时，收到一个错误。",
+  "causes": "",
   "steps": [
-   "【待确认】检查 EMM/NB 介质数据库状态。"
+   "查看“所有日志条目”报告，以获取更多信息",
+   "检查“NetBackup 介质列表”报告查看目录库是否完整。如果目录库不完整，您可能需要从最新的 NetBackup 目录库备份卷重新加载它",
+   "验证目录库驻留的磁盘分区是否有足够的空间",
+   "如果上述操作不能解释该问题，请查看 NetBackup 的“问题”报告",
+   "要获取详细的故障排除信息，请在服务器上创建 bptm 调试日志目录，然后重试该操作。检查所生成的调试日志文件",
+   "与客户支持部门联系，并发送相应的问题和调试日志部分"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.149",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -962,15 +1952,29 @@
   "codes": [
    "92"
   ],
-  "title": "非 tar 映像",
+  "title": "介质管理器检测到非 tar 格式的映像",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "尝试操作的对象不是 tar 映像。",
-  "causes": "映像格式不匹配。",
+  "meaning": "当执行还原时，磁带管理器 (bptm) 或磁盘管理器 (bpdm) 在预期的偏移位置未找到 tar 文件头。",
+  "causes": "",
   "steps": [
-   "【待确认】确认映像类型。"
+   "将发生以下事件序列：",
+   "00:58:54 [2304] <16> write_data: write of 32768 bytes indicated only 29696 bytes were written, errno = 0",
+   "在这种情况下，请将驱动器配置为使用可变模式块大小并暂停该设备上的介质写入。请参见《NetBackup 设备配置指南》。写入这些介质的映像也许能够还原（视平台而定），但单个文件的还原几乎肯定会失败。您可以使这些介质失效并重新生成备份。也可以尝试将这些介质上的映像复制到另一台设备上，然后使原始副本失效。",
+   "对受影响的映像执行 bpverify，确定它是否被正确写入",
+   "检查 NetBackup 的“问题”报告，查找有关该错误的附加信息",
+   "请验证该驱动器的“介质和设备管理”和系统配置。例如，在某些UNIX系统上，如果未针对可变模式块大小写入配置驱动器，则尝试还原写入介质的备份映像时会发生此错误",
+   "备份成功",
+   "验证成功",
+   "还原失败。 bptm 调试日志显示类似如下的错误",
+   "在重新标注和增值的 8 毫米磁带驱动器上，由于驱动器的微码错误地处理了 forward space recordSCSI 命令，因此出现此错误",
+   "如果问题原因不是上述所讨论的原因中的一种，请为 bpdm 或 bptm 创建调试日志目录，然后重试该操作。检查所生成的调试日志文件"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.150",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -978,15 +1982,20 @@
   "codes": [
    "93"
   ],
-  "title": "介质管理器/设备配置综合错误集合",
+  "title": "介质管理器发现驱动器中有坏磁带",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "介质管理器 / 设备配置 / NDMP / EMM / 机械手等子错误信息的集合（非单一消息，含 tpreq 访问模式等）。",
-  "causes": "综合配置/访问错误。",
+  "meaning": "当为备份或还原加载卷时，磁带管理器 (bptm) 发现加载的卷没有预期的磁带头。此错误可能表示机械手中的卷不在“介质和设备管理”卷配置中指示的插槽中。",
+  "causes": "",
   "steps": [
-   "【待确认】（建议作为\"综合错误码\"单独处理，定位其子错误信息）。"
+   "如果该卷位于一个机械手中并且该机械手支持条形码，请执行“比较内容与卷配置”机械手清点操作（在 Windows 上）或“比较机械手内容与卷配置”机械手清点操作（在 UNIX 上）。所生成的报告会显示发现的介质 ID，并根据卷配置中的内容验证其插槽号。然后，更改机械手中插槽的物理位置或更改卷配置以反映正确的插槽",
+   "如果卷被装入到非机械手驱动器中，请验证装入并分配的卷是否正确"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.150",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -994,15 +2003,24 @@
   "codes": [
    "94"
   ],
-  "title": "无法定位映像",
+  "title": "无法定位到正确的映像",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "无法在介质/目录库中定位映像。",
-  "causes": "映像记录缺失或介质不可用。",
+  "meaning": "磁带管理器 (bptm) 搜索要还原的备份映像，但是在卷上预期的位置没有找到正确的备份 ID。此错误可能表示存在驱动器硬件问题。",
+  "causes": "",
   "steps": [
-   "【待确认】用 `bpimagelist`/`bpimmedia` 确认映像与介质。"
+   "如果可能，尝试在其他驱动器上进行还原",
+   "有关附加信息，请查看以下各项",
+   "NetBackup 的“问题”报告，以确定导致该错误的设备或卷",
+   "系统的系统日志和错误日志 (UNIX)",
+   "事件查看器应用程序日志和系统日志 (Windows)",
+   "要获取详细的故障排除信息，请为 bptm 创建调试日志目录，然后重试该操作。检查所生成的调试日志文件"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.151",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1010,15 +2028,19 @@
   "codes": [
    "95"
   ],
-  "title": "介质 ID 未分配 EMM",
+  "title": "介质 ID 未分配给 EMM 数据库中的此主机",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "介质 ID 未在 EMM 中分配。",
-  "causes": "卷未初始化/分配。",
+  "meaning": "请求对某个介质 ID 进行操作，对于该介质 ID，NetBackup 中没有分配给请求服务器的记录。例如，使用 bpmedia 暂停或冻结不存在的介质 ID 或未分配给请求服务器的介质 ID。",
+  "causes": "",
   "steps": [
-   "【待确认】用 `vmquery`/`vmadd` 管理卷分配。"
+   "运行 NetBackup 的“介质列表”报告，以确定有效的介质 ID 以及为它们分配的主机。然后，使用有效的介质 ID 和所分配的主机重试该命令。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.151",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1026,15 +2048,44 @@
   "codes": [
    "96"
   ],
-  "title": "无法分配用于备份的新介质",
+  "title": "无法分配用于备份的新介质，存储单元中没有可用的介质",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "high",
-  "meaning": "nbrb 未分配新卷，存储单元卷池中没有其他指定用于此备份的可用卷。",
-  "causes": "卷池无可用卷；卷 FROZEN/SUSPENDED、失效或超最大装入数；EMM 数据库主机名不正确；多网络接口/反向寻址等网络配置导致进程无法确定请求主机名。",
+  "meaning": "NetBackup 资源代理 (nbrb) 没有分配用于备份的新卷。此错误表示存储单元在卷池中没有其他指定用于此备份的可用卷。请注意，NetBackup在备份期间不会更改存储单元。",
+  "causes": "",
   "steps": [
-   "查\"问题\"报告定位缺介质的存储单元；机械手有空插槽则加卷（指定正确卷池）；无空插槽则移部分介质到非机械手位置再加卷；用 `available_media` 脚本跟踪可用卷；设临时卷池保留未分配磁带；确认卷非 FROZEN/SUSPENDED（用 `bpmedia` 解冻/取消暂停）；验证 EMM 主机名并重启 ltid（UNIX）或设备管理器服务（Windows）；新存储单元首次使用在NetBackup 主服务器重启 NetBackup；mds 统一日志(OID 143)显示介质选择过程。"
+   "检查 NetBackup 的“问题”报告，以确定介质不足的存储单元。",
+   "/usr/openv/netbackup/bin/goodies/available_media在 Windows 上，此脚本位于：",
+   "install_path\\NetBackup\\bin\\goodies\\available_media.cm d此脚本列出卷配置中的所有卷，在此列表中还增加了有关当前分配给 NetBackup 的卷的信息。",
+   "主机应当是连有驱动器的服务器（主服务器或介质服务器）。",
+   "此错误可能是由于不正确的网络配置造成的，这些配置涉及：",
+   "/usr/openv/volmgr/debug/daemon/log.xxxxxx在 Windows 上，vmd 日志为：",
+   "install_path\\Volmgr\\debug\\daemon\\xxxxxx.log",
+   "注意：mds 统一日志记录文件 (OID 143) 通常显示 NetBackup 介质选择过程。",
+   "以向导格式提供了有关此状态码的更多故障排除信息。",
+   "如果存储单元是带有有空插槽的机械手，请添加其他卷（切记要指定正确的卷池）",
+   "如果没有空的插槽，可将一些介质移动到非机械手位置，然后添加新的卷",
+   "如果您在跟踪可用卷时遇到困难，请尝试使用 available_media 脚本：在 UNIX 上，此脚本位于",
+   "设置临时卷池来保留未分配的磁带。如果 NetBackup 需要新磁带而当前卷池中没有可用磁带，则会将磁带从临时池移到备份操作所使用的卷池中",
+   "如果存储单元和卷池中可能有介质，请确认下列各项",
+   "卷的状态不是 FROZEN 或 SUSPENDED。通过使用NetBackup的“介质列表”报告检查此条件。如果卷处于冻结的或暂停状态，请使用 bpmedia 命令将其解冻或取消暂停（如果需要这样做的话）。请参见《NetBackup故障排除指南》中的“冻结的介质故障排除注意事项”",
+   "卷没有失效或超过其最大装入数",
+   "设备的 EMM 数据库主机名正确。如果更改 EMM 数据库主机名，请停止然后重新启动：介质管理器设备后台驻留程序 ltid（如果服务器是 UNIX 或 Linux 系统）或 NetBackup 设备管理器服务（如果服务器是 Windows 系统）",
+   "在 NetBackup 配置中为存储单元指定正确的主机",
+   "“介质和设备管理”卷配置在正确的卷池中有介质，而且在所需的保留级别存在未分配的或活动的介质。可使用NetBackup的“介质列表”报告显示所有卷的保留级别、卷池和状态（活动状态等等）。使用NetBackup的“介质摘要”报告查看在恰当保留级别中的活动卷",
+   "当从 NetBackup bptm 进程 (UNIX) 或 vmd 卷管理器服务 (Windows) 请求介质时，将拒绝执行 NetBackup 进程。原因是该进程或服务无法确定发出请求的主机的名称",
+   "多个网络接口",
+   "/etc/resolv.conf（在使用它的 UNIX 或 Linux 系统上）",
+   "运行 DNS 但没有配置反向寻址",
+   "创建 bptm 和 vmd 调试日志目录并重试该操作",
+   "检查bptm调试日志，以确认bptm连接到了正确的系统。如果记录了一个错误，请检查 vmd 日志。在 UNIX 上，vmd 日志为",
+   "如果这是一个新存储单元，并且这是第一次尝试使用它，请在主服务器上停止并重新启动 NetBackup"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "",
+  "source_page": "P.152",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1042,15 +2093,19 @@
   "codes": [
    "97"
   ],
-  "title": "介质 ID 使用中",
+  "title": "请求的介质 ID 正在使用，无法处理请求",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "介质 ID 当前正被使用，无法执行所请求操作。",
-  "causes": "卷被占用/锁定。",
+  "meaning": "请求对某个正在使用的介质 ID 进行操作。此操作的一个示例是：在使用某卷进行备份或还原时，尝试暂停或冻结该卷。",
+  "causes": "",
   "steps": [
-   "【待确认】等作业完成或解除占用后重试。"
+   "当卷处于未使用状态时，重试该命令。可使用设备监视器确定卷是否正在使用中。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.153",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1061,12 +2116,17 @@
   "title": "请求介质时 (tpreq) 出错",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "high",
-  "meaning": "bptm 向设备管理器服务(ltid)请求装入介质时收到错误。",
-  "causes": "最常见为 Windows 设备管理器服务或 UNIX ltid 未运行；复制/保管库时备用读取服务器无源磁带访问权限。",
+  "meaning": "从 NetBackup 设备管理器服务（在 Windows 上）或介质管理器设备后台驻留程序 (ltid)（在 UNIX 上）请求介质装入时，磁带管理器 (bptm) 收到错误。",
+  "causes": "",
   "steps": [
-   "查\"问题\"报告（最常见原因：ltid/设备管理器服务未运行，必要时启动）；复制/保管库场景检查备用读取服务器对源磁带权限。"
+   "检查NetBackup的“问题”报告以确定故障的原因。最常见的原因是，Windows 上的 NetBackup 设备管理器服务或 UNIX 上的介质管理器设备后台驻留程序 (ltid) 没有运行。如果有必要，请启动它",
+   "如果正在复制备份或者正在使用保管库复制备份，则此错误可能指示：备用读取服务器没有原始备份所在磁带的访问权限"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.154",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1075,14 +2135,21 @@
    "99"
   ],
   "title": "NDMP 备份失败",
-  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "group": "NDMP 类",
   "risk": "high",
-  "meaning": "NDMP 策略文件列表路径未成功备份。",
-  "causes": "NDMP 主机上无该备份路径；NDMP 通配符指向文件而非路径。",
+  "meaning": "NDMP 策略文件列表中的路径未成功备份。发生了以下问题之一：",
+  "causes": "NDMP 主机上不存在任何备份路径；NDMP 备份使用的通配符指向文件，而不是文件路径",
   "steps": [
-   "查\"所有日志条目\"；从另一主/NetBackup 介质服务器跑 `# tpautoconf -verify ndmp_filer`、`# tpautoconf -probe ndmp_host`；在文件服务器验证 NDMP 服务运行（NetApp `ndmpd status`，否则 `ndmpd on`）；改 NDMP 通配符仅指定路径名（不可用同时匹配文件名的通配符）。"
+   "tpautoconf -verify ndmp_filer # tpautoconf -probe ndmp_host在文件服务器上，验证NDMP服务是否正在运行。验证过程取决于文件服务器。对于 NetApp，运行 ndmpd status，验证 NDMP 后台驻留程序是否正在运行。否则，执行 ndmpd on 并通过重新运行 ndmpd status 进行验证。",
+   "查看 NetBackup 的“所有日志条目”报告以获取更多信息",
+   "尝试从另一台主服务器或介质服务器运行以下命令",
+   "更改NDMP通配符以仅指定路径名。不能使用与文件名也匹配的通配符。例如， NDMP 备份选择为 /vol/vol_archive_01/autoit*。此指定与路径名/vol/vol_archive_01/autoit_01/ 匹配，但也与文件名 /vol/vol_archive_01/autoit-v1-setup.exe 匹配"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "执行下列操作：",
+  "source_page": "P.154",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1093,12 +2160,18 @@
   "title": "磁盘存储单元已满",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "磁盘存储单元无剩余空间。",
-  "causes": "磁盘卷空间耗尽。",
+  "meaning": "当 NetBackup 写入磁盘存储单元的文件系统时，空间不足。在该文件系统上腾出更多可用空间之前，将大小相似的映像或更大的映像写入此磁盘存储单元时，会由于该错误而失败。\n对于写入存储单元组（包含此磁盘存储单元）的预定备份作业，会发生以下情况：当重试该作业时，NetBackup 调度程序将请求具有最大可用容量的存储单元。\n当调度程序请求具有最大可用容量的存储单元以进行重试时，请注意以下几点：",
+  "causes": "如果存储单元组中有磁带存储单元，则磁带存储单元将优先于任何磁盘存储单元，原因是磁带存储单元的容量通常更大；如果未使用容量最大的存储单元处于忙碌状态，则 NetBackup 将跳过该存储单元，NetBackup 然后选择未使用容量次之的可用存储单元；当作业首次失败时，如果未使用容量最大的存储单元没有足够容量的存储单元，则调度程序将重试该作业。该存储单元现在可能比作业失败时具有更大的未使用容量",
   "steps": [
-   "【待确认】清理磁盘卷或扩展存储单元。"
+   "或者释放足够的空间，或者为此存储单元的文件系统增加更多空间",
+   "降低此磁盘存储单元的高容量标记，将策略配置为通过存储单元组访问该磁盘存储单元，该存储单元组可在此存储单元写满时提供备用的存储空间。在理想情况下，超过文件系统高容量标记的映像同样可以成功完成。此映像将使存储单元处于已满状态（即超过高容量标记）。这样，在存储单元的容量降到高容量标记以下之前，不会将其分配给其他作业",
+   "如果没有足够容量的磁盘存储单元中设置了“分段作业”属性，则它可能无法创建可用空间。无法创建空间的原因是分段存储在磁盘上的备份未被重定位（可从分段作业存储单元中删除）。确保分段作业的重定位（复制）作业成功复制了足够多的映像，以便为新备份提供足够的可用空间"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.166",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1106,15 +2179,20 @@
   "codes": [
    "164"
   ],
-  "title": "介质所在驱动器关闭",
+  "title": "无法装入介质，原因是它所在的驱动器已关闭或者由于其他原因而不可用",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "介质所在的驱动器处于关闭/不可用状态。",
-  "causes": "驱动器被操作员关闭。",
+  "meaning": "尝试进行还原，但该还原所需的卷位于机械手中已关闭的驱动器中。或者，应包含该卷的插槽是空的。",
+  "causes": "",
   "steps": [
-   "【待确认】用 `vmoprcmd -up` 启动驱动器。"
+   "如果卷位于已关闭的驱动器中，请删除它并将其放在指定的插槽中。然后，重试该还原",
+   "如果卷所在的插槽不对，请使用机械手清点选项，使机械手的内容与卷配置一致"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.179",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1122,15 +2200,19 @@
   "codes": [
    "165"
   ],
-  "title": "映像 DB 不含片段",
+  "title": "NB 映像数据库不包含请求的备份 ID/副本号的映像片段",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "映像目录库不含所需片段。",
-  "causes": "片段丢失/未导入。",
+  "meaning": "尝试进行还原，但 NetBackup 不包含与具有文件的备份的 ID 相关联的片段记录。",
+  "causes": "",
   "steps": [
-   "【待确认】确认片段完整性与导入状态。"
+   "检查 NetBackup 的“问题”报告，查找有关该错误的附加信息。要获得详细的故障排除信息，请为 bpdm 或 bptm 这两者中适用的一个创建调试日志目录，然后重试该操作。然后检查所生成的调试日志。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.179",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1138,15 +2220,19 @@
   "codes": [
    "168"
   ],
-  "title": "无法重写受保护介质",
+  "title": "无法重写介质，它上面的数据受保护",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "介质受保护，无法重写。",
-  "causes": "保留/保护策略阻止覆盖。",
+  "meaning": "尝试在无法重写的卷上进行备份，无法重写的原因是该卷包含 NetBackup 在默认情况下不重写的数据。（其中包括 tar、cpio、ANSI 等项目）。",
+  "causes": "",
   "steps": [
-   "【待确认】核对保留级别与保护设置。"
+   "将该卷替换为新卷，或者将 NetBackup ALLOW_MEDIA_OVERWRITE 选项设置为适当的值。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.180",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1154,15 +2240,19 @@
   "codes": [
    "169"
   ],
-  "title": "介质 ID 失效/超装入数",
+  "title": "介质 ID 已失效或者将超过最多装入次数",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "介质 ID 已失效或超出最大装入次数。",
-  "causes": "卷达装入上限或失效。",
+  "meaning": "尝试进行备份或目录库备份，但选用的卷已达其最多装入次数。该最多装入次数在“介质和设备管理”卷配置中指定。对于普通备份，该卷自动设置为 SUSPENDED 状态，不再用于进一步备份。对于 NetBackup 目录库备份，该操作会异常终止。",
+  "causes": "",
   "steps": [
-   "【待确认】更换介质或调整装入限制。"
+   "如果该卷已暂停，请等到该卷失效，然后更换它。对于 NetBackup 目录库备份，更换介质。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.180",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1173,29 +2263,128 @@
   "title": "第三方复制备份失败",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "通过第三方机制进行的复制备份失败。",
-  "causes": "第三方复制链路/凭据问题。",
+  "meaning": "通常表示 3pc.conf 文件或 mover.conf 文件中存在问题。（有关详细原因，请参见建议的操作。）\n有关这些文件的更多信息，请参见 NetBackup Snapshot Client 配置指南。\n有关访问此文档的帮助，请参见《NetBackup Snapshot Client 管理指南》中的 “Snapshot Client 帮助”。",
+  "causes": "",
   "steps": [
-   "【待确认】检查第三方复制配置。"
+   "09:51:04 [22281] <2> setup_mover_tpc: no",
+   "mover.conf.vertex_std_tpc or mover.conf file exists, cannot perform TPC backup 09:51:04 [22281] <16> bptm: unable to find or communicate with Third-Party-Copy mover for policy vertex_std_tpc确保介质服务器上的 /usr/openv/netbackup 下存在适当的 mover.conf 文件。此文件可以是下列任意文件之一：",
+   "09:50:12 [22159] <16> setup_mover_tpc: open of passthru path /dev/sg/cXtXlX failed, No such file or directory 09:50:12 [22159] <16> bptm: unable to find or communicate with Third-Party-Copy mover for policy vertex_std_tpc",
+   "更正在 mover.conf 文件中输入的第三方复制设备的 SCSI 直通路径。",
+   "cannot process extended copy error due to truncated sense data, may be HBA problem disk error occurred on extended copy command, key = 0x0, asc = 0x0, ascq = 0x0（其中 key、asc 和 ascq 全都为零）您的主机总线适配器 (HBA) 及其驱动程序可能需要更新，或者可能不受 NetBackup Snapshot Client 支持。列出支持的主机总线适配器。请参见《NetBackup 版本说明》。",
+   "如果在3pc.conf文件中列出了非第三方复制设备，请更正它或删除该非第三方复制设备条目",
+   "如果在 3pc.conf 文件中指定了不正确的 LUN，或者指定的设备不存在，请相应地更正 3pc.conf 文件",
+   "如果无法找到相应的 mover.conf 文件（带或不带文件扩展名），则 /usr/openv/netbackup/logs/bptm 日志中可能显示以下内容",
+   "mover.conf.policy_name 文件，其中 policy_name 与策略名称完全匹配",
+   "mover.conf.storage_unit_name，其中 storage_unit_name 与“备份策略管理策略属性”对话框中的存储名称完全匹配",
+   "mover.conf 文件（无扩展名），用于仅包含一个第三方复制设备的配置。请注意，NetBackup 按上述顺序查找相应的 mover.conf 文件",
+   "如果在 mover.conf 文件中输入的第三方复制设备的 SCSI 直通路径不存在，则 bptm 日志中可能显示以下内容",
+   "如果第三方复制设备返回错误，您可能会在/usr/openv/netbackup/logs/bptm 日志中看到以下任一消息"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.181",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
-  "code": "171–174",
+  "code": "171",
   "codes": [
-   "171",
-   "174"
+   "171"
   ],
-  "title": "介质 ID/头/备份头问题",
+  "title": "介质 ID 必须是 6 个或更少的字符",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "171–174 与介质 ID、介质头、备份头等信息不一致或错误相关。",
-  "causes": "介质标签/头信息损坏。",
+  "meaning": "尝试了暂停或冻结介质 ID 的操作（例如，bpmedia）。介质 ID 超出了六个字母数字字符。",
+  "causes": "",
   "steps": [
-   "【待确认】用 `bplabel`/`vmquery` 校验介质标签。"
+   "使用有效的介质 ID 重试该命令。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.182",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "172",
+  "codes": [
+   "172"
+  ],
+  "title": "无法读取介质头，可能不是 NetBackup 介质或者介质已损坏",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "当加载用于备份或还原的卷时，磁带管理器 (bptm) 没有找到所需的磁带头。此错误可能意味着机械手设备中的卷不在“介质和设备管理”卷配置中的插槽号内。也可能意味着发生了读取错误（I/O 错误）。",
+  "causes": "",
+  "steps": [
+   "如果该卷位于支持条形码的机械手中，请使用机械手清点选项确认机械手的内容",
+   "如果卷被装入到非机械手驱动器中，请验证装入并分配的卷是否正确",
+   "检查 NetBackup 的“问题”报告。如果显示出致命的读取错误，请使用其他驱动器重试该操作（如果可能的话）",
+   "如果配置中包含有权访问磁带服务的多个服务器或 HBA，请确保正确配置了 SCSI 保留/释放功能。（磁带服务配置最有可能是 SSO 配置）。有关存储服务器的更多信息，请参见 NetBackup 管理指南，第 II 卷"
+  ],
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.182",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "173",
+  "codes": [
+   "173"
+  ],
+  "title": "无法读取备份头，介质可能已损坏",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "当磁带管理器 (bptm) 搜索要还原的备份映像时，出现以下情况：它在介质上 NetBackup所预期的位置找不到正确的备份ID。此状态码可能表示存在驱动器硬件问题。",
+  "causes": "",
+  "steps": [
+   "检查 NetBackup 的“问题”报告，查找该错误发生原因的提示",
+   "如果可能，尝试在其他驱动器上进行还原",
+   "要获取详细的故障排除信息，请为 bptm 创建调试日志目录，然后重试该操作。然后检查所生成的调试日志"
+  ],
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.183",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "174",
+  "codes": [
+   "174"
+  ],
+  "title": "介质管理器 - 发生系统错误",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "出现异常情况，导致磁带管理器 (bptm) 或磁盘管理器 (bpdm) 出现故障。\n在 UNIX 上，NetBackup 为快照副本生成的文件列表可能没有足够的信息，无法从 NetBackup tar 副本还原。例如，因为尚未创建 NetBackup tar 副本，所以块编号信息不正确。",
+  "causes": "",
+  "steps": [
+   "attempted to write 32767 bytes, not a multiple of 512",
+   "00:58:54 [2304] <16> write_data: write of 32768 bytes indicated only 29696 bytes were written, errno = 0",
+   "写入映像时遇到了介质结尾。",
+   "检查 NetBackup 的“问题”报告，看它是否揭示了问题的原因。如果您看到类似如下的“问题”报告消息，请保存所有日志并与 Veritas 技术支持联系",
+   "在 UNIX 上，如果在还原过程中发生此错误，则可能是磁带驱动器的配置不正确。在应该以可变长度模式写入时，它却配置为以固定长度模式写入。通过将其与《NetBackup 设备配置指南》中推荐的配置进行比较来验证驱动器的配置。如果在配置中错误地指定了固定长度模式，请将其更改为可变长度模式，并暂停该设备上写入的介质。写入这些介质的映像也许能够还原（视平台而定），但单个文件的还原可能会失败",
+   "如果只在某一台客户端上出现此问题，请验证该客户端的二进制文件是否正确，尤其是 bpcd",
+   "如果可以在此介质上读取或写入任何其他映像，请检查下列报告来查找提示",
+   "“介质上的映像”报告",
+   "“介质内容”报告",
+   "验证下列各项",
+   "使用 NetBackup 映像验证选项来检查该介质",
+   "验证为设备使用的介质类型是否正确",
+   "检查系统或控制台日志（在UNIX上）或事件查看器应用程序日志（在Windows 上）中的错误",
+   "要获取详细的调试信息，请为 bptm 或 bpdm 这两者中适用的一个创建调试日志目录，然后重试该操作。然后检查所生成的调试日志。在 UNIX 上，如果 bptm 调试日志显示类似于如下的错误，则说明磁带驱动器已配置为以固定长度模式（而非可变长度模式）写入",
+   "如果将备份配置为使用 OpenStorage 磁盘存储单元，则可能存在未在存储单元介质服务器列表中的所有介质服务器上都安装了 OpenStorage 供应商的插件的情况。要么在所有介质服务器上安装该供应商的插件，要么从该列表中删除未安装该插件的服务器",
+   "在UNIX上，如果在还原过程中出现此错误，请刷新“备份、存档和还原”客户端控制台，然后重试还原。此操作会刷新客户端控制台上显示的文件列表，并传递有关选定文件的正确信息"
+  ],
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.183",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1203,15 +2392,20 @@
   "codes": [
    "175"
   ],
-  "title": "并非所有文件还原",
+  "title": "并非所有请求的文件都被还原",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "还原操作未能还原全部文件。",
-  "causes": "部分文件不可用时延。",
+  "meaning": "当 bptm 或 bpdm 进程从映像还原文件时，它检测到致命错误情况并在还原完成前终止了该还原。在正常情况下不应发生此错误。",
+  "causes": "",
   "steps": [
-   "【待确认】查还原日志，重试失败文件。"
+   "检查 NetBackup 的“问题”报告和客户端上的状态日志或进度日志，从中查找有关该错误的更多信息",
+   "要获得详细的故障排除信息，请为 bptm 或 bpdm 这两者中适用的一个创建调试日志目录，然后重试该操作。然后检查所生成的调试日志"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.184",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1219,15 +2413,23 @@
   "codes": [
    "176"
   ],
-  "title": "介质导入失败",
+  "title": "无法执行指定的介质导入操作",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "介质导入操作失败。",
-  "causes": "介质/头信息不匹配。",
+  "meaning": "磁带管理器 (bptm) 在尝试导入特定的备份映像时，检测到错误情况。\n此错误的可能原因有：",
+  "causes": "此服务器上 NetBackup 介质目录库中的介质 ID 已处于活动状态；介质 ID 不在卷配置中；发生致命的磁带管理器 (bptm) 错误；未从导入的阶段 1 获得整个映像；在卷数据库中条形码和介质 ID 不匹配。造成不匹配的一种可能原因是，在使用以前由其他条形码写入的磁带时，使用了新的条形码标签将标签放入 ACSLS 库。另一种可能的原因是管理员尝试更改介质 ID 字段（使用 vmchange）以便与 RVSN 匹配。更新库存时，条形码和介质 ID 进行了同步",
   "steps": [
-   "【待确认】用 `bpimport` 重试并查日志。"
+   "如果介质 ID 已处于活动状态，请将原始介质 ID 上的所有映像复制到其他卷。然后，手动使原始介质失效，然后重新导入",
+   "如果卷配置中不存在该介质 ID，请添加该 ID",
+   "如果您收到了致命的bptm错误，请验证以下对象是否处于活动状态：NetBackup 卷管理器 (vmd)（在 Unix 上）或 NetBackup 卷管理器（在 Windows 上）",
+   "如果不存在整个映像，请对具有剩余映像的介质 ID 执行导入的阶段 1",
+   "如果条形码和介质 ID 不匹配，请使用与已记录的介质 ID 匹配的条形码标签。然后将磁带装入到运行 AVRD 的驱动器，这样就会显示已记录的介质 ID。然后，需要将带有该标签的条形码置于该磁带上"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "检查 NetBackup 的“问题”报告，以查找该故障的确切原因并尝试执行以下操作：",
+  "source_page": "P.185",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1235,51 +2437,151 @@
   "codes": [
    "177"
   ],
-  "title": "取消分配失败",
+  "title": "由于介质管理器错误，无法取消分配介质",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "取消分配介质操作失败。",
-  "causes": "卷仍被引用。",
+  "meaning": "磁带管理器 (bptm) 无法成功取消对介质 ID 的分配。",
+  "causes": "",
   "steps": [
-   "【待确认】用 `vmchange -deassignbyid` 谨慎处理。"
+   "检查 NetBackup 的“问题”报告，查找该问题的原因",
+   "验证 NetBackup 卷管理器 (vmd) 在 UNIX 上是否处于活动状态，或 NetBackup 卷管理器服务在 Windows 上是否处于活动状态",
+   "要获取详细的故障排除信息，请为 bptm 创建调试日志目录，然后重试该操作。然后检查所生成的调试日志"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.185",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
-  "code": "178 / 179 / 180",
+  "code": "178",
   "codes": [
-   "178",
-   "179",
+   "178"
+  ],
+  "title": "介质 ID 不在 NetBackup 卷池中",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "NetBackup尝试备份其目录库，但为目录库备份指定的介质ID不在NetBackup 卷池中。用于目录库备份的卷必须在 NetBackup 卷池中。",
+  "causes": "",
+  "steps": [
+   "检查“介质和设备管理”卷配置，以验证这些介质 ID 是否存在以及是否在 NetBackup 卷池中。"
+  ],
+  "steps_intro": "",
+  "source_page": "P.186",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "179",
+  "codes": [
+   "179"
+  ],
+  "title": "密度对于该介质 ID 而言不正确",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "尝试对无效的介质 ID（如清洗磁带）执行“列出内容”之类的操作。另一种可能的情况：NetBackup 目录库备份配置中的介质 ID 与在卷配置中输入的介质类型不匹配。",
+  "causes": "",
+  "steps": [
+   "检查卷配置和 NetBackup 目录库备份配置，并更正所发现的任何问题。"
+  ],
+  "steps_intro": "",
+  "source_page": "P.186",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "180",
+  "codes": [
    "180"
   ],
-  "title": "卷池/密度/tar 相关",
+  "title": "tar 已成功",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "178/179/180 与卷池、介质密度、tar 处理相关错误。",
-  "causes": "【待确认】。",
+  "meaning": "tar 返回了成功的退出状态。",
+  "causes": "",
   "steps": [
-   "【待确认】。"
+   "无"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.186",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
-  "code": "190 / 191 / 192",
+  "code": "190",
   "codes": [
-   "190",
-   "191",
-   "192"
+   "190"
   ],
-  "title": "无匹配映像/未处理映像/VxSS",
+  "title": "没有找到与选择条件匹配的映像或介质",
   "group": "介质 / 设备 / 磁带类（含介质管理器）",
   "risk": "normal",
-  "meaning": "190 无匹配映像或介质；191 未成功处理映像；192 要求 VxSS 但不可用。",
-  "causes": "映像/介质不匹配、VxSS 未配置。",
+  "meaning": "尝试进行验证、复制或导入，但在 NetBackup 目录库中未找到与搜索条件匹配的映像。",
+  "causes": "",
   "steps": [
-   "【待确认】确认映像与 VxSS 配置。"
+   "更改搜索条件，然后重试。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.190",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "191",
+  "codes": [
+   "191"
+  ],
+  "title": "未成功处理任何映像",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "发生了以下问题之一：",
+  "causes": "对所有选定的映像尝试进行了验证、复制、自动映像同步复制、自动导入或导入操作，但均告失败；如果 BasicDisk 或 AdvancedDisk 出现 STS_EFILESYSTEM 错误代码（错误 2060063），则不会正确配置文件系统。NTFS文件系统的分配单元大小太小，不足以进行 BasicDisk 或 AdvancedDisk 数据写入。或者，NetBackup 配置的最大片段大小太大；如果备份或复制作业的保留级别配置为大于 25，且在策略中指定的存储单元由运行 NetBackup 8.0 之前的 NetBackup 版本的介质服务器管理，则与该策略关联的备份作业将失败",
+  "steps": [
+   "UNIX: /usr/openv/netbackup/vault/sessions/vault_name/sidxxx Windows: install_path\\NetBackup\\vault\\sessions\\vault_name\\sidxxx（其中 xxx 是会话 ID）",
+   "检查 NetBackup 的“问题”报告，查找错误的原因。要获取详细的故障排除信息，请创建admin调试日志目录，并重试该操作。然后检查所生成的调试日志",
+   "如果备份或复制作业对于配置的保留级别大于 25 的策略失败，可将介质服务器升级到 NetBackup 8.0 或更高版本，或者将保留级别设置在 0 到 25 之间。请注意，级别 25 的保留期限始终设置为立即失效，而且无法更改此值",
+   "如果在复制备份的过程中遇到错误，请检查复制进度日志，以帮助确定产生该问题的根本原因",
+   "自动映像同步复制作业可能会导致此错误。如果存储生命周期策略名称或数据分类与源域和目标域不匹配，则导入作业将失败。当在目标主服务器上运行导入作业时，失败的导入操作将显示在“问题”报告中。该映像将过期并在目录库清理期间被删除。请注意，源域不跟踪失败的导入操作。我们提供了用于解决此问题的更多信息：有关解决此问题的更多信息，请参见 NetBackup 故障排除指南的“关于自动映像同步复制故障排除”主题",
+   "自动导入作业可能会导致此错误。此作业是显示存储生命周期策略名称的导入作业。我们提供了用于解决此问题的更多信息：有关解决此问题的更多信息，请参见 NetBackup 故障排除指南的“关于自动映像同步复制故障排除”主题",
+   "如果负责执行复制的保管库作业遇到了错误，请检查 sidxxx 目录中的 duplicate.log 文件，以帮助确定根本原因",
+   "缩小写入此文件系统的存储单元的最大片段大小。此值通常小于 20 GB。但是您可能要根据需要调整最大片段大小，直到不再出现 STS_EFILESYSTEM 错误。该值取决于存储单元将多少数据写入映像。要更改此值，请在 NetBackup 管理控制台的左窗格中，展开“NetBackup 管理”>“存储”。然后，在右窗格中，双击此文件系统的存储单元。在“更改存储单元”对话框中，通过选中“将片段大小减小为”复选框并输入新值，将“最大片段大小”的值更改为 20480 MB (20 GB)",
+   "通过重新配置文件系统来增加分配单元大小。这通常要求您格式化文件系统，因此，对现有文件系统执行此操作可能不可行。当您为 BasicDisk 映像或AdvancedDisk映像创建新文件系统时，可考虑执行此操作。由于此值在每个操作系统文件系统均设置不同，因此请参考相应的操作系统或文件系统文档以查找相关说明",
+   "请确保逻辑存储单元 (LSU) 名称或域卷名少于 50 个 ASCII 字符，其中包括连字符 (-) 和下划线 (_)，并且该名称没有空格"
+  ],
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.190",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
+  "risk_note": ""
+ },
+ {
+  "code": "192",
+  "codes": [
+   "192"
+  ],
+  "title": "要求 VxSS 身份验证但它不可用",
+  "group": "介质 / 设备 / 磁带类（含介质管理器）",
+  "risk": "normal",
+  "meaning": "NetBackup 网络连接一端的系统要求 VxSS 身份验证。而连接另一端的系统未配置为使用 VxSS。VxSS 身份验证与 NetBackup Access Control (NBAC) 功能一起使用。由于无法完成 VxSS 身份验证，连接已经终止。",
+  "causes": "",
+  "steps": [
+   "确保这两个系统都配置为相互间使用 NetBackup Access Control VxSS 身份验证。或者，确保两个系统都未配置为相互间使用 VxSS。首先检查每个系统上的“使用 VxSS 主机”属性值。如果一个系统被配置为 REQUIRED，则另一个系统必须被配置为 REQUIRED 或 AUTOMATIC。如果一个系统被配置为 PROHIBITED，则另一个系统必须被配置为 PROHIBITED 或 AUTOMATIC。",
+   "有关如何设置 Access Control 相关主机属性，以及如何将系统配置为使用 Access Control 的信息，请参见《NetBackup 管理指南，第 I 卷》。"
+  ],
+  "steps_intro": "",
+  "source_page": "P.192",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1287,15 +2589,21 @@
   "codes": [
    "120"
   ],
-  "title": "找不到 NB DB 备份配置记录",
+  "title": "无法为请求的 NB 数据库备份找到配置数据库记录",
   "group": "Catalog / NetBackup 目录库类",
   "risk": "normal",
-  "meaning": "未找到 NetBackup 目录库备份配置记录。",
-  "causes": "目录库备份未配置。",
+  "meaning": "备份 NetBackup 内部目录库的程序未找到指示要使用的介质 ID 或要备份的路径的属性。在正常情况下不应发生此错误。",
+  "causes": "",
   "steps": [
-   "【待确认】配置目录库备份策略。"
+   "检查 NetBackup 的“问题”报告，查找有关该错误的附加信息",
+   "要获取详细的故障排除信息，请创建 admin 和 bpdbm 调试日志目录，然后重试该操作。然后检查所生成的调试日志",
+   "与客户支持部门联系，并发送相应的问题以及详述该错误的调试日志部分"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.163",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1303,15 +2611,19 @@
   "codes": [
    "121"
   ],
-  "title": "未定义介质",
+  "title": "没有为请求的 NB 数据库备份定义介质",
   "group": "Catalog / NetBackup 目录库类",
   "risk": "normal",
-  "meaning": "未定义所需介质。",
-  "causes": "介质未配置。",
+  "meaning": "NetBackup 尝试备份其内部目录库时，尚未在目录库备份配置中定义介质 ID。",
+  "causes": "",
   "steps": [
-   "【待确认】检查存储单元/介质配置。"
+   "向目录库备份配置中添加介质 ID。验证这些介质 ID 是否在 NetBackup 卷池中。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.163",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1319,15 +2631,19 @@
   "codes": [
    "122"
   ],
-  "title": "设备路径不存在",
+  "title": "指定的设备路径不存在",
   "group": "Catalog / NetBackup 目录库类",
   "risk": "normal",
-  "meaning": "指定的设备路径不存在。",
-  "causes": "路径配置错误。",
+  "meaning": "NetBackup 内部目录库是使用 bpbackupdb 命令行备份的，但备份时指定的设备路径（在 Windows 上）或原始设备文件（在 UNIX 上）不存在。",
+  "causes": "",
   "steps": [
-   "【待确认】验证设备路径。"
+   "使用有效的设备文件名重试该命令。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.164",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1335,15 +2651,19 @@
   "codes": [
    "123"
   ],
-  "title": "磁盘路径非目录",
+  "title": "指定的磁盘路径不是目录",
   "group": "Catalog / NetBackup 目录库类",
   "risk": "normal",
-  "meaning": "指定的磁盘路径不是目录。",
-  "causes": "路径指向文件而非目录。",
+  "meaning": "NetBackup尝试备份其内部目录库时，备份属性设置为转储到磁盘上。但是，该磁盘文件路径已经存在而且不是目录。",
+  "causes": "",
   "steps": [
-   "【待确认】修正磁盘路径。"
+   "为该目录库备份指定其他磁盘路径，或者删除已存在的文件。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.164",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1351,15 +2671,22 @@
   "codes": [
    "124"
   ],
-  "title": "NB DB 备份失败",
+  "title": "NB 数据库备份失败，未找到路径或无法访问路径",
   "group": "Catalog / NetBackup 目录库类",
   "risk": "normal",
-  "meaning": "NetBackup 目录库备份失败。",
-  "causes": "目录库备份作业错误。",
+  "meaning": "未备份在目录库备份配置中指定的一个或多个路径。",
+  "causes": "",
   "steps": [
-   "【待确认】查目录库备份作业日志。"
+   "检查 NetBackup 的“问题”报告，查找有关该错误的附加信息。以下是一些可能的原因",
+   "该路径不存在",
+   "在 UNIX 系统上，其中一个路径包含符号链接",
+   "确定无法访问的路径后，在目录库备份配置中更正这些路径的名称"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.164",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1367,15 +2694,19 @@
   "codes": [
    "125"
   ],
-  "title": "目录库备份进行中",
+  "title": "正在进行 NetBackup 目录库备份",
   "group": "Catalog / NetBackup 目录库类",
   "risk": "normal",
-  "meaning": "目录库备份当前正在进行，无法执行冲突操作。",
-  "causes": "目录库备份作业占用。",
+  "meaning": "在任意给定的时间，只能有一个 NetBackup 目录库备份处于活动状态。在联机备份编目期间不允许执行某些操作。（这些操作包括目录库存档、目录库压缩和使映像的最后一个副本失效）。",
+  "causes": "",
   "steps": [
-   "【待确认】等待或错峰执行。"
+   "在目录库备份完成后重试该操作。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.164",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1383,15 +2714,19 @@
   "codes": [
    "126"
   ],
-  "title": "头太大",
+  "title": "NB 数据库备份头太大，指定了太多的路径",
   "group": "Catalog / NetBackup 目录库类",
   "risk": "normal",
-  "meaning": "目录库头信息过大。",
-  "causes": "头数据超限。",
+  "meaning": "在 NetBackup 目录库备份配置中指定的路径太多，不适合固定大小的介质头。在正常情况下不应发生此错误。",
+  "causes": "",
   "steps": [
-   "【待确认】。"
+   "从目录库备份配置中删除一些路径。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.165",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1399,15 +2734,19 @@
   "codes": [
    "127"
   ],
-  "title": "无有效 NB DB 备份头",
+  "title": "指定的介质或路径未包含有效的 NB 数据库备份头",
   "group": "Catalog / NetBackup 目录库类",
   "risk": "normal",
-  "meaning": "未找到有效的目录库备份头。",
-  "causes": "目录库备份头缺失/损坏。",
+  "meaning": "发出 bprecover 命令，但指定的介质 ID 未包含有效的目录库备份数据。",
+  "causes": "",
   "steps": [
-   "【待确认】确认目录库备份有效性。"
+   "验证使用的介质 ID 是否正确。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.165",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1415,15 +2754,23 @@
   "codes": [
    "128"
   ],
-  "title": "NB DB 恢复失败",
+  "title": "NB 数据库恢复失败，进程遇到异常情况",
   "group": "Catalog / NetBackup 目录库类",
   "risk": "normal",
-  "meaning": "NetBackup 目录库恢复失败。",
-  "causes": "恢复作业错误/介质不可用。",
+  "meaning": "无法还原指定要恢复的目录库中的一个或多个。有关更多详细信息，请参考bprecover 命令输出中位于此状态码前面的错误消息。",
+  "causes": "",
   "steps": [
-   "【待确认】查 `bprecover` 日志。"
+   "修复 bprecover 输出中的错误消息所报告的问题",
+   "标识哪些 NetBackup 服务将在尝试进行 NetBackup 数据库恢复之前关闭：请参见《NetBackup 故障排除指南》中的“关于恢复 NetBackup 目录库”。除 NetBackup 客户端服务外的其他 NetBackup 服务都应该关闭，客户端服务必须处于运行状态，数据库恢复才能成功",
+   "检查 NetBackup 的“问题”报告，查找有关该错误的附加信息。以下是一些可能的原因",
+   "磁盘可能已满",
+   "NetBackup 目录库磁带可能已损坏"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.165",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1431,15 +2778,19 @@
   "codes": [
    "147"
   ],
-  "title": "未找到必需副本",
+  "title": "未找到必需或指定的副本",
   "group": "Catalog / NetBackup 目录库类",
   "risk": "normal",
-  "meaning": "未找到目录库操作所需的必需副本。",
-  "causes": "副本缺失。",
+  "meaning": "无法找到所请求的备份或存档映像的副本号。",
+  "causes": "",
   "steps": [
-   "【待确认】确认副本存在。"
+   "更正请求，指定确实存在的副本号。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.173",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1450,12 +2801,16 @@
   "title": "备份不允许跨介质",
   "group": "Catalog / NetBackup 目录库类",
   "risk": "normal",
-  "meaning": "备份被配置为不允许跨介质。",
-  "causes": "策略/存储单元限制。",
+  "meaning": "正在写入备份映像时遇到了介质尾(EOM)。备份已终止，原因是bp.conf（在 UNIX 上）或注册表（在 Windows 上）中包含 NetBackup DISALLOW_BACKUPS_SPANNING_MEDIA 选项。如果 NetBackup 全局属性配置中的备份尝试次数属性允许进行自动重试，系统将使用其他卷自动重试该备份。",
+  "causes": "",
   "steps": [
-   "【待确认】调整跨介质设置。"
+   "无"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.180",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1463,15 +2818,25 @@
   "codes": [
    "112"
   ],
-  "title": "服务器列表无条目",
+  "title": "未定义的错误，或在策略备份选择中未指定任何文件。",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "服务器列表为空/无匹配条目。",
-  "causes": "服务器列表配置错误。",
+  "meaning": "显示此代码的原因如下：",
+  "causes": "已请求还原，但在文件列表中没有任何文件；未在策略中指定正确的备份选择；没有要使用提供的备份选择进行备份的 VM",
   "steps": [
-   "【待确认】核对服务器列表。"
+   "至少指定一个要还原的文件",
+   "如果 nbjm 正在运行，而且数据流发现功能未能找到所有的数据流文件，就可能出现此状态码。检查 nbjm 统一日志（创建者 ID 117）以获取有关错误原因的更多详细信息",
+   "确保在策略中指定了正确的备份选择，并且这些备份选择的格式正确。支持的备份选择为",
+   "对于订购：/Subscription ID，如果订购 ID 为 1950a258-227b-4e31-a9cf-717495945fc2，则将备份选择指定为 / 1950a258-227b-4e31-a9cf-717495945fc2",
+   "对于资源组：/Subscription ID/Resource Group，如果订购 ID 为 1950a258-227b-4e31-a9cf-717495945fc2，资源组名称为 TestRG，则将备份选择指定为 / 1950a258-227b-4e31-a9cf-717495945fc2/TestRG",
+   "对于 VM 名称：/Subscription ID/Resoutrce Group/VM Name，如果订购 ID 为 1950a258-227b-4e31-a9cf-717495945fc2，资源组名称为 TestRG，VM 名称为 MyVM，则将备份选择指定为 / 1950a258-227b-4e31-a9cf-717495945fc2/TestRG/MyVM执行 Cassandra 数据库的备份或还原时，请根据需要执行以下操作",
+   "验证在 Cassandra 节点上是否从 sudoers 列表中注释掉以下设置： #Defaults:!requiretty"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.159",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1479,15 +2844,19 @@
   "codes": [
    "114"
   ],
-  "title": "未实现错误码",
+  "title": "未实现的错误代码",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "该错误码未实现（预留）。",
-  "causes": "保留码。",
+  "meaning": "不应发生此错误。如果 nbjm 收到负的错误号，则会发出状态码 114。",
+  "causes": "",
   "steps": [
-   "【待确认】。"
+   "检查 nbjm 统一日志（创建者 ID 117）以获取有关错误原因的详细信息。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.159",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1495,15 +2864,20 @@
   "codes": [
    "134"
   ],
-  "title": "服务器资源繁忙",
+  "title": "由于服务器资源繁忙，无法处理请求",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "服务器资源繁忙，无法处理请求。",
-  "causes": "并发过高/资源紧张。",
+  "meaning": "状态码 134 为提示性消息，指示存储单元中的所有驱动器当前都在使用中。如果所有驱动器都在使用中，则NetBackup将自动尝试使用另一个存储单元。如果没有可用的存储单元，则NetBackup会将作业重新排队，同时显示状态码134，并稍后重试。",
+  "causes": "",
   "steps": [
-   "【待确认】降低负载或扩容。"
+   "无代码134只是一条提示性消息，不会被视为错误。在正常操作过程中，可能会因为很多原因出现此消息。状态码 134 在 SSO 环境中出现的频率可能较高。不需要执行任何操作。",
+   "状态134不会记录在错误日志中。状态134导致在活动监视器中显示一个新尝试，但不会增加与允许的重试次数关联的重试计数。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.169",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1511,15 +2885,19 @@
   "codes": [
    "149"
   ],
-  "title": "NetBackup 主服务器请求失败",
+  "title": "主服务器请求失败",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "向NetBackup 主服务器发出的请求失败。",
-  "causes": "NetBackup 主服务器不可达/繁忙。",
+  "meaning": "无",
+  "causes": "",
   "steps": [
-   "【待确认】检查NetBackup 主服务器状态。"
+   "无"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.173",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1527,15 +2905,19 @@
   "codes": [
    "150"
   ],
-  "title": "管理员终止",
+  "title": "管理员请求了终止",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "作业被管理员终止。",
-  "causes": "人工取消。",
+  "meaning": "通过使用 GUI，管理员将终止活动进程。作业状态将更改为失败。",
+  "causes": "",
   "steps": [
-   "无需处理（提示性）。"
+   "无"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.173",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1543,15 +2925,20 @@
   "codes": [
    "152"
   ],
-  "title": "未设置必需值",
+  "title": "未设置必需的值",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "所需配置值未设置。",
-  "causes": "配置不完整。",
+  "meaning": "对 bpdbm 进程（在 UNIX 上）或 NetBackup 数据库管理器服务（在 Windows 上）所发出的请求不完整。发生此错误通常是由于将不同版本的软件一起使用所致。",
+  "causes": "",
   "steps": [
-   "【待确认】补全必需配置。"
+   "验证所有软件是否为同一版本级别",
+   "要获取详细的故障排除信息，请创建 bpdbm 和 admin 调试日志目录，然后重试该操作。然后检查所生成的调试日志"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.174",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1559,15 +2946,19 @@
   "codes": [
    "153"
   ],
-  "title": "服务器不是NetBackup 主服务器",
+  "title": "服务器不是主服务器",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "请求的目标服务器不是NetBackup 主服务器。",
-  "causes": "误将NetBackup 介质服务器当作NetBackup 主服务器。",
+  "meaning": "此状态码保留供以后使用。",
+  "causes": "",
   "steps": [
-   "【待确认】核对NetBackup 主服务器身份。"
+   "无"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.174",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1575,15 +2966,25 @@
   "codes": [
    "154"
   ],
-  "title": "存储单元特性不匹配",
+  "title": "存储单元的特性与请求不匹配",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "所选存储单元特性与请求不匹配。",
-  "causes": "存储单元类型/配置不符。",
+  "meaning": "尝试进行备份，但所选的存储单元的特性与该备份类型不兼容。",
+  "causes": "",
   "steps": [
-   "【待确认】调整存储单元或策略。"
+   "验证所选存储单元的特征是否适合于尝试进行的备份。",
+   "对于 NetBackup Snapshot Client，策略存储单元设置为 Any_available，脱离主机备份方法设置为“第三方复制设备”或“NetBackup 介质服务器”。不要选择 Any_available。当将“第三方复制设备”或“NetBackup 介质服务器” 指定为脱离主机备份方法时，必须指定特定的存储单元",
+   "对于 NDMP 策略类型，请验证以下各项",
+   "您已定义 NDMP 类型的存储单元",
+   "NDMP主机值与客户端的主机名匹配。例如，如果NDMP策略指定toaster 作为客户端，则在存储单元的配置中必须指定 toaster 作为 NDMP 主机",
+   "存储单元的介质服务器运行正确的 NetBackup 版本",
+   "对于 NDMP 以外的策略类型，请验证该策略是否指定了介质管理器类型或磁盘类型的存储单元"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.174",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1594,12 +2995,16 @@
   "title": "磁盘已满",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "目标磁盘分区已满。",
-  "causes": "磁盘空间耗尽。",
+  "meaning": "写入目录库文件的操作失败，原因是包含目录库数据库的磁盘已满，或跟踪日志文件夹已满。",
+  "causes": "",
   "steps": [
-   "【待确认】清理或扩容磁盘。"
+   "请在 NetBackup 目录库或跟踪日志文件夹所在的磁盘上释放空间，然后重试该操作。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.175",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1607,15 +3012,19 @@
   "codes": [
    "157"
   ],
-  "title": "管理员暂停",
+  "title": "管理员请求暂停",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "作业被管理员暂停。",
-  "causes": "人工暂停。",
+  "meaning": "状态码 157 为提示性消息，指明管理员从活动监视器中暂停了作业。作业在活动监视器中将处于暂停状态，并且可由管理员从上一个检查点继续执行。",
+  "causes": "",
   "steps": [
-   "无需处理（提示性）。"
+   "管理员可以在活动监视器中从上一个检查点继续执行作业。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.176",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1623,15 +3032,21 @@
   "codes": [
    "158"
   ],
-  "title": "锁定文件失败",
+  "title": "访问后台驻留程序锁定文件时失败",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "无法锁定所需文件。",
-  "causes": "文件被占用/权限不足。",
+  "meaning": "进程因接收到一个来自系统调用的错误，而无法将其锁定文件锁定。此锁定文件会对进程活动进行同步（例如，防止同时运行多个后台驻留程序）。",
+  "causes": "",
   "steps": [
-   "【待确认】检查文件锁与权限。"
+   "请参见 NetBackup 日志记录参考指南中的“关于统一日志记录”。重试该操作并检查所生成的调试日志。",
+   "检查 NetBackup 错误日志以确定系统调用失败的原因，然后更正该问题。它可能是一个权限问题",
+   "如果错误日志不显示该错误，请为 bprd 或 bpdbm（根据遇到错误的进程）创建一个调试日志目录。如果 nbpem、nbjm 或 nbrb 遇到错误，请提高统一日志记录级别。按照以下主题中的说明使用 vxlogcfg 命令"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.176",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1642,12 +3057,18 @@
   "title": "超出特许使用权",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "超出配置限制。",
-  "causes": "SAN NetBackup 介质服务器存储单元指定了非 SAN 介质的客户端（SAN NetBackup 介质服务器只能备自身）；未选中\"只根据要求\"导致 SAN NetBackup 介质服务器存储单元创建失败。",
+  "meaning": "超出了配置限制。\n例如，如果设置了指定如下内容的策略，则作业会失败并显示此错误代码：\n当由于未选中“只根据要求”而导致在 SAN 介质服务器上创建存储单元失败时，显示此状态码。对于 SAN 介质服务器上的存储单元必须选中“只根据要求”。",
+  "causes": "SAN 介质服务器上的存储单元；本身不是 SAN 介质服务器的客户端SAN 介质服务器只能备份自身",
   "steps": [
-   "查\"所有日志条目\"与活动监视器详情；SAN NetBackup 介质服务器作业失败则策略仅指定本地客户端，或移除远程客户端改其他存储单元；要用 SAN NetBackup 介质服务器备远程客户端需购普通NetBackup 介质服务器许可证。"
+   "要确定错误的原因，请检查 NetBackup 的“所有日志条目”报告以查看运行过的命令。有关的提示性消息，另请参见活动监视器详细信息。",
+   "如果 SAN 介质服务器存储单元上的作业失败，请确保在策略中仅指定了本地客户端。如果在策略中指定了远程客户端，请执行以下操作之一：将其移除并放置在指定其他存储单元的策略中，或更改该策略的存储单元。",
+   "如果希望使用 SAN 介质服务器备份远程客户端，则可以购买普通的 NetBackup 介质服务器许可证。"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "",
+  "source_page": "P.177",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1655,15 +3076,21 @@
   "codes": [
    "195"
   ],
-  "title": "未尝试客户端备份",
+  "title": "没有尝试进行客户端备份",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "未对客户端的备份进行尝试。",
-  "causes": "策略/客户端未配置激活。",
+  "meaning": "一个备份作业已在 NetBackup 调度程序中，但没有尝试运行。",
+  "causes": "",
   "steps": [
-   "【待确认】确认策略与客户端激活状态。"
+   "请参见 NetBackup 日志记录参考指南中的“关于统一日志记录”。尝试再执行一次备份后，检查该日志。",
+   "立即通过手动备份重试该备份操作，或者允许执行正常的调度程序重试",
+   "有关附加信息，请检查“所有日志条目”报告。要获得详细的故障排除信息，请提高 nbpem、nbjm 和 nbrb 的诊断和调试日志的日志记录级别。按照以下主题中的说明使用 vxlogcfg 命令"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.193",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1674,12 +3101,17 @@
   "title": "因为备份时段已过，所以没有尝试进行客户端备份",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "排队的备份/存档因备份时段不再打开而未尝试。",
-  "causes": "备份时段已过。",
+  "meaning": "备份调度程序对其进行排队的备份或存档操作没有尝试执行，原因是备份时段不再打开。",
+  "causes": "",
   "steps": [
-   "延长该策略/日程表组合的备份时段；必要时用\"备份策略管理 > 策略 > 手动备份\"执行（手动备份忽略时段）。"
+   "如有可能，请更改日程表以延长这个策略与日程表组合的备份时段，以便不再出现此错误",
+   "如果必须运行该备份，请使用“备份策略管理”窗口中的“策略”菜单上的“手动备份”命令来执行该备份。手动备份将忽略备份时段"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.193",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1690,12 +3122,17 @@
   "title": "指定的策略中不存在指定的日程表",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "用户备份/存档指定的策略存在但不含该日程表。",
-  "causes": "策略/日程表指定错误。",
+  "meaning": "用户备份或存档请求已指定在执行备份时所使用的确切策略和日程表。策略存在但不包含日程表。",
+  "causes": "在 Microsoft Windows 客户端上，可在“NetBackup 客户端属性”对话框的“备份”选项卡上指定策略或日程表。要显示此对话框，请启动客户端上的“备份、存档和还原”界面，然后从“文件”菜单中选择“NetBackup 客户端属性”；在 UNIX 客户端上，可使用 bp.conf 选项 BPBACKUP_POLICY 或 BPBACKUP_SCHED 指定策略或日程表",
   "steps": [
-   "查客户端进度日志确认策略/日程表；查NetBackup 主服务器配置确认日程表对该策略有效，必要时添加日程表或在客户端指定有效日程表。"
+   "检查客户端进度日志（如果可用的话），确定所指定的策略和日程表",
+   "检查主服务器上的配置，确定日程表对于该策略是否有效。如果日程表无效，请在策略配置中添加日程表或者在客户端上指定有效的日程表"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.194",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1706,12 +3143,20 @@
   "title": "对于此客户端，没有任何活动策略包含请求类型的日程表",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "请求用户备份/存档，但客户端不在含用户备份/存档日程表的策略中。",
-  "causes": "客户端缺相应类型日程表或策略未活动。",
+  "meaning": "请求了用户备份或存档，但此客户端不在具有用户备份日程表或存档日程表的策略中。",
+  "causes": "",
   "steps": [
-   "确认客户端在含适当类型日程表的策略中且策略设为活动；否则向现有策略加日程表或建新策略。"
+   "确定客户端是否位于具有适当类型（用户备份或存档）日程表的任何策略中。",
+   "如果客户端位于这样的策略中，请检查常规策略属性，确认该策略被设置为活动策略",
+   "如果客户端不在这样的策略中，请执行下列任一操作",
+   "向具有此客户端的现有策略中添加适当类型的日程表",
+   "创建具有此客户端和适当类型日程表的新策略"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "",
+  "source_page": "P.194",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1722,12 +3167,18 @@
   "title": "此时间段内不允许进行操作",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "请求用户备份/存档，但客户端策略中相应日程表未处于备份时段。",
-  "causes": "时段未打开。",
+  "meaning": "请求进行用户备份或存档，但在此客户端的策略中：用户备份日程表或存档日程表未处于备份时段。此错误暗指对于此客户端，存在合适的策略与日程表组合。",
+  "causes": "",
   "steps": [
-   "备份时段打开时重试，或调整策略中日程表的备份时段。"
+   "确定此客户端所属的策略是否也具有合适类型的日程表（用户备份或存档）。",
+   "如果可能，在备份时段打开时重试该操作",
+   "如果备份时段在相应的时间段内未打开，请在其中一个策略中调整日程表的备份时段"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "",
+  "source_page": "P.194",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1735,15 +3186,22 @@
   "codes": [
    "200"
   ],
-  "title": "调度程序没有找到预定要运行的备份",
+  "title": "调度程序没有找到预定要运行的备份。或者，目标主机不需要升级。",
   "group": "调度 / 作业 / 策略类",
   "risk": "normal",
-  "meaning": "nbpem 检查策略/日程表时未找到要备份的客户端。",
-  "causes": "备份时段未打开；策略不活动；客户端刚备份未到频率；策略无任何客户端。",
+  "meaning": "在检查策略和日程表配置时，NetBackup 调度程序进程 (nbpem) 没有找到要备份的任何客户端。\n此错误可能的原因是：",
+  "causes": "备份时段未打开（仅适用于完全日程表和增量式日程表）；策略设置为不活动；客户端最近刚备份过，尚未到执行另一次备份的时间（根据日程表的“频率” 设置）；策略没有任何客户端",
   "steps": [
-   "通常属提示性消息；疑为问题时查\"所有日志条目\"、查策略配置\"解释\"、用 `vxlogcfg` 提升 nbpem/nbjm/nbrb 统一日志级别并重试。"
+   "请参见 NetBackup 日志记录参考指南中的“关于统一日志记录”。重试该操作，并检查所生成的日志。",
+   "检查 NetBackup 的“所有日志条目”报告，看除指示调度程序未找到要执行的操作这一消息外，是否还有任何其他消息",
+   "检查所有策略或相关特定策略的策略配置，确定“解释”部分中的原因中是否有适用的",
+   "要获得详细的故障排除信息，请提升诊断和调试日志的统一日志记录级别。按照以下过程中的说明使用 vxlogcfg 命令"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "通常，此消息可视为提示性消息，不表示存在问题。但是，如果怀疑这是一个问题，请执行以下操作：",
+  "source_page": "P.195",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1754,12 +3212,25 @@
   "title": "VxSS 身份验证失败",
   "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
   "risk": "normal",
-  "meaning": "VxSS（身份验证服务）身份验证失败。",
-  "causes": "凭据过期/不匹配。",
+  "meaning": "套接字连接两端的双方未能相互进行身份验证。",
+  "causes": "",
   "steps": [
-   "【待确认】用 `vssat`/`bpnbat -WhoAmI` 查凭据，`vssat setexpiryintervals` 续期。"
+   "bpnbat -WhoAmI Name: JDOG Domain: MYCOMPANY Issued by: /CN=broker/OU=root@machine1.mycompany.com/O=vx Expiry Date: Sep 19 12:51:55 2009 GMT Authentication method: Microsoft Windows操作已成功完成。显示截止日期为 2009 年 9 月 19 日。12:51:55 GMT 后此凭据不再有效，需要新的凭据。",
+   "确保已安装并配置了 Veritas Product Authentication Service。有关完整的安装说明，请参见 NetBackup 安全和加密指南",
+   "检查双方是否都具有有效的证书。检查 bpnbat -WhoAmI 所列出的失效日期。例如",
+   "如果是从 NetBackup 管理控制台运行，请关闭然后重新打开控制台。控制台将尽可能自动获取当前登录的标识的凭据。默认情况下，这些证书的有效期为 24 小时。下面是如何将凭据有效期从 24 小时延长到 30 天（2592000 秒）的示例： Windows：<install path>\\veritas\\netbackup\\sec\\at\\bin\\vssat setexpiryintervals -p <plugin_name> -t <user> -e 2592000 UNIX：usr/openv/netbackup/sec/at/bin/vssat setexpiryintervals -p <plugin_name> -t <user> -e 2592000",
+   "确保双方的证书使用同一代理或属于同一根代理的子级，而且两者之间已建立了信任关系。有关代理分层结构以及如何在代理之间建立信任关系的更多信息，请参见《NetBackup 安全和加密指南》",
+   "确保在相关物理系统之间可以建立连接。如果普通的套接字无法在计算机之间建立连接（例如 ping 和 telnet），则可能是网络中与 NetBackup 无关的故障导致了此问题",
+   "请确保系统具有足够的交换空间，并且以下目录未满",
+   "/home/username",
+   "/usr/openv/netbackup/logs",
+   "/tmp"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.160",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1770,12 +3241,24 @@
   "title": "VxSS 访问被拒绝",
   "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
   "risk": "normal",
-  "meaning": "VxSS 授权访问被拒绝。",
-  "causes": "授权不足。",
+  "meaning": "尝试某个操作所使用的用户身份没有执行该操作所需的权限。",
+  "causes": "",
   "steps": [
-   "【待确认】检查 VxSS 授权配置。"
+   "17:19:27.653 [904.872] <2> GetAzinfo: Peer Cred Info. Name: JMIZZLE Domain: MYCOMPANY Expiry: Sep 24 21:45:32 2003 GMT Issued by: /CN=broker/OU=root@machine1.mycompany.com/O=vx AuthType: 1 17:19:37.077 [904.872] <2> VssAzAuthorize: vss_az.cpp.5082: Function: VssAzAuthorize. Object NBU_RES_Drives 17:19:37.077 [904.872] <2> VssAzAuthorize: vss_az.cpp.5083: Function: VssAzAuthorize. Permissions Up 17:19:40.171 [904.872] <2> VssAzAuthorize: vss_az.cpp.5166: Function: VssAzAuthorize. 20 Permission denied.",
+   "在上面的示例，用户 JMIZZLE 尝试执行的操作需要驱动器对象的“启动”权限。要诊断问题，请检查该用户所属的组，确保相应的组包括“启动”权限。（“启动”权限属于驱动器的“操作”权限集）。",
+   "如果使用默认组，请确保用户尝试执行的操作适合该组。例如，NBU_Operators 的成员无法修改策略信息，只有管理员才具有此权限",
+   "请确保系统具有足够的交换空间，并且以下目录未满",
+   "/home/username",
+   "/usr/openv/netbackup/logs",
+   "/tmp",
+   "如果使用自己定义的组和权限，请首先确定与操作关联的对象，然后添加该操作的相关权限。例如，如果用户需要启动和关闭驱动器，但是当前无执行此操作的权限，请验证该用户是否属于正确的授权组。如果需要，请查看“组权限”选项卡，验证该组是否对此驱动器对象具有“启动”和“关闭”权限。还可以增加 NetBackup 的详细级别，以查找失败的请求所需的对象和权限。调试日志中的相关行与以下内容类似",
+   "如果已执行灾难恢复且正在使用“远程管理控制台”运行目录库恢复，则需要重新启动主服务器服务。重新启动后，如果未从“远程管理控制台”中注销且尝试访问“安全管理”选项卡，则会收到此错误消息，必须再次登录"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.161",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1786,12 +3269,30 @@
   "title": "VxSS 授权失败",
   "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
   "risk": "normal",
-  "meaning": "VxSS 授权失败。",
-  "causes": "授权策略不匹配。",
+  "meaning": "NetBackup 无法完成对授权服务的授权检查。",
+  "causes": "",
   "steps": [
-   "【待确认】检查授权策略。"
+   "bpnbat -WhoAmI -cf /usr/openv/var/vxss/credentials/machine3.mycompany.com对于 Windows：",
+   "Bpnbat WhoAmI -cf \"c:\\Program Files\\VERITAS\\NetBackup\\var\\vxss\\credentials\\machine3.my company.com\"",
+   "它们都将返回以下内容：",
+   "Name: machine3.mycompany.com Domain: NBU_Machines@machine2.mycompany.com Issued by: /CN=broker/OU=root@machine2.mycompany.com/O=vx Expiry Date: Sep 2 19:25:29 2004 GMT Authentication method: Veritas Private Security Operation completed successfully.",
+   "如果已经超过失效日期，则需要使用 bpnbat -LoginMachine 获取计算机的新凭据。有关 bpnbat 的更多信息，请参见《NetBackup 命令参考指南》。",
+   "尝试进行检查的服务器无权检查授权数据库。确保 bpnbaz -ShowAuthorizers 返回了计算机标识。确保计算机在以下目录下具有计算机凭据：",
+   "Program Files\\VERITAS\\var\\vxss\\credentials (Windows)，或 /usr/openv/var/vxss/credentials (UNIX)。此凭据应该具有计算机的全名，如下面的示例中所示：machine1.company.com。",
+   "确保 Veritas Product Authorization Service 或后台驻留程序正在运行。有关身份验证和授权后台驻留程序的更多信息，请参见《NetBackup 安全和加密指南》",
+   "确保正在与正确的主服务器通信。在本地服务器上的 bp.conf 文件中，验证 AUTHORIZATION_SERVICES条目是否为授权服务指定了正确的完全限定主机名。例如，AUTHORIZATION_SERVICE = machine2.mycompany.com 0 指定服务器与machine2联系以执行授权检查。还要确保此条目与主服务器的相应条目匹配",
+   "请确保系统具有足够的交换空间，并且以下目录未满",
+   "/home/userName",
+   "/usr/openv/netbackup/logs",
+   "/tmp",
+   "确保与主服务器联系的服务器具有有效证书。可按以下方法检查计算机证书：对于 UNIX",
+   "检查是否已经达到授权数据库的最大打开套接字数。使用 netstat 来确定在授权服务器上的端口 4032 打开并参考以下配置的套接字数： Windows: HKLM\\SOFTWARE\\VERITAS\\Security\\Authorization\\Communication\\ClientMaxConnections 对于 UNIX：/etc/vx/vss/VRTSaz.conf 条目 ClientMaxConnections 如果已经达到最大的打开连接数，则可能需要增加最大打开连接数。增加打开连接数会使授权服务或后台驻留程序的内存覆盖区增大。请注意，过多增加最大连接数可能会导致性能下降"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.162",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1799,15 +3300,26 @@
   "codes": [
    "131"
   ],
-  "title": "未验证客户端可否用服务器",
+  "title": "未验证客户端是否可以使用服务器",
   "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
   "risk": "normal",
-  "meaning": "未验证客户端是否被允许使用服务器。",
-  "causes": "安全/证书校验失败。",
+  "meaning": "根据到服务器的连接所确定的客户端名称与 NetBackup 配置中的任何客户端名称都不匹配。而且主服务器上也没有此客户端的 altnames 配置。客户端和服务器具有多个网络连接时，如果配置该客户端所使用的名称不是其路由表将连接指向服务器所使用的名称，则可能遇到此问题。",
+  "causes": "",
   "steps": [
-   "【待确认】核对证书与主机映射。"
+   "根据请求类型（还原、备份等等），您可能需要或希望执行以下操作：",
+   "检查 NetBackup 的“问题”报告",
+   "为 bprd 创建调试日志目录，然后重试该操作。检查所生成的调试日志，以确定该连接和客户端名称",
+   "更改客户端的配置名称",
+   "修改客户端上的路由表",
+   "在主服务器上，为此客户端设置 altnames 目录和文件。请参见《NetBackup 管理指南，第 I 卷》。或者",
+   "在 UNIX 主服务器上，在 NetBackup 映像目录库中创建软链接",
+   "请参见《NetBackup 故障排除指南》中的“验证主机名和服务条目”"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.167",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1815,15 +3327,19 @@
   "codes": [
    "132"
   ],
-  "title": "未验证用户",
+  "title": "未验证用户是否可以从该客户端上使用服务器",
   "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
   "risk": "normal",
-  "meaning": "用户身份验证未完成/失败。",
-  "causes": "用户凭据问题。",
+  "meaning": "无",
+  "causes": "",
   "steps": [
-   "【待确认】重新验证用户凭据。"
+   "无"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "",
+  "source_page": "P.168",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1834,12 +3350,16 @@
   "title": "客户端未通过验证，无法执行所请求的操作",
   "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
   "risk": "normal",
-  "meaning": "尝试的备用客户端还原非来自 UNIX root 或 Windows 管理员。",
-  "causes": "权限不足（非 root/管理员）。",
+  "meaning": "尝试执行的备用客户端还原并非来自 root 用户（在 UNIX 上）或管理员（在 Windows 上）。",
+  "causes": "",
   "steps": [
-   "在NetBackup 主服务器以 root(UNIX)/管理员(Windows) 重试；参见状态码 131。"
+   "在主服务器上以 root 用户（在 UNIX 上）或管理员（在 Windows 上）身份重试该操作。另请参见状态码 131。"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "",
+  "source_page": "P.169",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1850,12 +3370,27 @@
   "title": "身份验证失败",
   "group": "权限 / 证书 / 安全类（VxSS / EMM / 证书）",
   "risk": "normal",
-  "meaning": "常规身份验证失败（增强身份验证/证书）。",
-  "causes": "证书/令牌失效或主机 ID 不匹配。",
+  "meaning": "发生以下情况之一：",
+  "causes": "两个系统尝试相互进行身份验证；身份验证库初始化失败；与身份验证后台驻留程序 (nbatd) 的通信失败；保存的凭据身份验证失败；如果使用 Snapshot Manager：Snapshot Manager 身份验证失败；如果配置 Snapshot Manager，Snapshot Manager 身份验证失败；如果配置存储提供程序，则存储凭据验证失败",
   "steps": [
-   "【待确认】用 `nbcertcmd` 检查/重新注册证书。"
+   "以下操作与 Snapshot Manager 相关：",
+   "重新添加删除的名称，然后重试该操作",
+   "为 NetBackup 系统间身份验证所涉及的进程创建以下调试日志目录",
+   "服务器：bprd、bpdbm 和 bpcd",
+   "客户端：bpbackup、bprestore 和 bpbkar。重试该操作并查看调试日志",
+   "确保 Snapshot Manager 凭据正确无误",
+   "请确认注册时输入的凭据有效",
+   "如果凭据和 Snapshot Manager 端口号已更新，请确保在 NetBackup 中进行更新",
+   "确保 Snapshot Manager 凭据正确无误",
+   "请验证注册 Snapshot Manager 时输入的凭据是否有效",
+   "请验证配置存储提供程序时输入的凭据是否有效",
+   "如果凭据和 Snapshot Manager 端口号已更新，请确保在 NetBackup 中进行更新"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.177",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1863,15 +3398,31 @@
   "codes": [
    "5"
   ],
-  "title": "还原完全失败",
+  "title": "还原完全失败。",
   "group": "快照 / Snapshot Manager / 云插件类",
   "risk": "normal",
-  "meaning": "还原完全失败。",
-  "causes": "Azure vCPU 超阈值；EC2 副本还原到备用位置时源/目标密钥对名称须一致；云中删除源快照；粒度还原失败（LVM/LDM/存储池/FAT/无盘符卷不支持、目标空间不足、只读、路径无效、旧版 Snapshot Manager 不支持 vxms 索引）。",
+  "meaning": "以下问题可能会导致出现此问题：",
+  "causes": "适用于 Azure 的 vCPU 消耗超出阈值限制；将 EC2 实例的复制副本还原到备用位置时，源区域和目标区域上的密钥对名称必须相同；从云提供商中删除源快照；以下是粒度还原失败的可能原因；在 LVM、LDM、存储池、FAT 的所有变体以及没有驱动器盘符的卷上创建的文件系统和目标主机不支持粒度还原；目标可用磁盘空间；目标文件系统为只读；目标路径无效；在 NetBackup Snapshot Manager 版本 10.0 之前，不支持 vxms 索引编制。从旧版 NetBackup Snapshot Manager 尝试 GRT 且源磁盘配置了 lvm 时，粒度还原 (GRT) 失败",
   "steps": [
-   "Azure 联系云厂商提高阈值；EC2 在目标区域建同名密钥对；保护计划中保留源快照至映像截止期限；粒度还原升级 Snapshot Manager 到 10.0、确保目标路径权限与空间；源主机提供每文件还原错误/警告报告（Windows `C:\\ProgramData\\Veritas\\CloudPoint\\restore\\<job-id>\\`、Linux `/root/veritas/<job-id>/`）。"
+   "粒度还原失败时，执行以下操作：",
+   "D#.log -> Existing log file which shows higher level failure D#-Error.log ->This file is generated only when an error (at least one) is displayed during the copy process.",
+   "This file logs the Actual Exception / OS exception. D#-Warning.log -> This file is generated only when a warning message (at least one) is displayed during the restore task.",
+   "如果使用 Azure，请联系您的云提供商以增加阈值限制",
+   "如果尝试还原 EC2 的复制副本，请在目标区域中创建新的密钥对。新的密钥对必须与源区域中的密钥对一致",
+   "在保护计划中选择映像截止期限之前，源快照必须保留在云提供商上。执行 VMware 无代理还原时，还原可能会导致出现以下问题之一",
+   "无法将恢复工具上载到目标 VM %s，错误为 %d。请确保在分段位置具有足够的空间或权限",
+   "无法在目标 VM 上提取恢复工具。确认目标 VM 中的分段位置 %s 具有足够的可用空间",
+   "对于 lvm 和 ldm 磁盘粒度还原，请将 Snapshot Manager 升级到版本 10.0",
+   "确保可使用足够的权限和磁盘空间访问还原目标路径",
+   "源主机（Windows或Linux）上提供了每个文件的还原错误和警告报告，如下所示",
+   "Windows 主机路径： C:\\ProgramData\\Veritas\\CloudPoint\\restore\\<job-id>/",
+   "Linux 主机路径：/root/veritas/<job-id>/ 这些位置提供了每个磁盘的已还原文件的状态详细信息。例如"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "要解决此问题，请根据需要尝试以下解决方案：",
+  "source_page": "P.91",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1882,12 +3433,36 @@
   "title": "用户备份失败",
   "group": "快照 / Snapshot Manager / 云插件类",
   "risk": "normal",
-  "meaning": "用户备份失败。",
-  "causes": "云提供商凭据未更新；磁盘快照还原到仍连接磁盘的实例导致失败；Snapshot Manager 与 Azure/Azure Stack 间 SSL 证书/CRL 问题（吊销、过期、CRL 无法加载、时钟不同步、缺少根/中间证书等）。",
+  "meaning": "此错误的可能原因如下：",
+  "causes": "未更新云提供商凭据；导致还原操作失败的情况；例如，如果将磁盘快照还原到某一实例而现有磁盘仍连接到该实例，则还原操作将失败",
   "steps": [
-   "在 Web UI 用相应凭据配置插件并在更改后更新凭据；将磁盘从目标实例分离；按表处理 CRL/证书问题（复制最新 CRL 到 ECA_CRL_PATH、用 `docker exec -i flexsnap-certauth ... nbcertcmdtool -updateCRLCache` 更新 CRL 缓存、校正 ECA_TRUST_STORE_PATH、同步时钟等）。"
+   "表 1-1 由于 SSL 证书问题或 Snapshot Manager 与 Azure 或 Azure Stack 之间的连接问题，还原失败消息推荐的操作将最新 CRL 复制到 ECA_CRL_PATH 路径，或确保可从 Snapshot Manager 访问相应主机证书中的 CRL 分发点 URL。无法检索证书 CRL。如果已配置 ECA_CRL_PATH，请确保该位置存在有效 CRL。检查是否可从 Snapshot Manager 访问 CRL URL。",
+   "请与安全管理员联系，确保服务器提供有效证书。",
+   "消息推荐的操作确保最新 CRL 已上传到 ECA_CRL_PATH 路径中。",
+   "可通过使用以下命令，在Snapshot Manager 上手动更新 NetBackup CRL 缓存：",
+   "docker exec -i flexsnap-certauth bash -c '/usr/openv/pdde/pdopensource /nbcertcmdtool/nbcertcmdtool -atLibPath /usr/openv/pdde/pdopensource/nbcertcmdtool -updateCRLCache' 证书吊销列表 (CRL) 已过期。确保已使用最新 CRL 更新 ECA_CRL_PATH。",
+   "查看 Snapshot Manager 的系统时间或提供有效 CRL。证书吊销列表 (CRL) 尚未生效。",
+   "使用 openssl 命令检查 CRL 或与安全管理员联系。证书吊销列表 (CRL) 上次更新日期未采用有效格式。",
+   "使用 openssl 命令检查 CRL 或与安全管理员联系。证书吊销列表 (CRL) 下次更新日期未采用有效格式。",
+   "查看证书，并检查证书以确保结束日期有效，从而确保证书有效。",
+   "检查 Snapshot Manager 的时钟是否与指定服务器同步。如有必要，纠正主机上的时间，然后重新运行该操作。如果问题仍然存在，请保存所有错误日志信息，并与 Veritas 技术支持联系。 Azure 或 Azure Stack 服务器证书已过期。确保服务器具有有效证书。",
+   "检查 Snapshot Manager 的时钟是否与指定服务器同步。如有必要，纠正主机上的时间，然后重新运行该操作。如果问题仍然存在，请保存所有错误日志信息，并与 Veritas 技术支持联系。 Azure 或 Azure Stack 服务器证书尚未生效。",
+   "确保在 Snapshot Manager 上 bp.conf 文件中的 ECA_TRUST_STORE_PATH 正确配置了证书文件。",
+   "重新运行该操作。如果问题仍然存在，请保存所有错误日志信息，并联系 Veritas 技术支持。找不到 Azure Stack 服务器的公用根证书和中间证书。",
+   "消息推荐的操作确保在 Snapshot Manager 上的ECA_CRL_PATH 中为 Azure 或 Azure Stack 配置了有效的 CRL 文件。无法从 CRL 缓存加载证书吊销列表 (CRL)。确保在 Snapshot Manager 上的ECA_CRL_PATH 中为 Azure 或 Azure Stack 配置了有效的 CRL 文件。",
+   "确保 Snapshot Manager 与 Azure 或 Azure Stack 服务器之间存在网络连接。无法连接到 Azure 或 Azure Stack 服务器。确保 Snapshot Manager 与 Azure 或 Azure Stack 服务器之间存在网络连接。",
+   "无法为 Azure 或 Azure Stack 服务器使用指联系 Veritas 技术支持。定的 SSL 密码。",
+   "重新运行该操作。如果问题仍然存在，请保存所有错误日志信息并与 Veritas 技术支持联系。操作失败，并出现 cURL 错误：",
+   "确保已使用相应的凭据在 Web UI 中相应配置插件。如果更改凭据，请确保从 Web UI 更新凭据",
+   "将磁盘从目标实例中分离",
+   "如果是错误地吊销证书，则为主机重新颁发证书",
+   "如果证书是故意吊销的，则可能是出现过试图违反安全的行为。 Azure 或 Azure Stack 服务器的证书已吊销。确保证书未被证书颁发机构吊销"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.93",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1898,12 +3473,28 @@
   "title": "发生系统错误",
   "group": "快照 / Snapshot Manager / 云插件类",
   "risk": "normal",
-  "meaning": "错误使产品无法一贯运行，常与系统调用有关；NetBackup API 意外内部错误可能报告此码。",
-  "causes": "系统调用/内部错误；Snapshot Manager 策略验证失败（客户端证书不匹配、Snapshot Manager 不可访问）；VMware 无代理还原资产/工具暂存问题。",
+  "meaning": "出现错误，该错误使产品不能以一贯的方式运行。此错误通常与系统调用有关。如果在处理请求时发生意外内部错误，NetBackup API 可能会报告此错误。",
+  "causes": "",
   "steps": [
-   "查\"问题\"报告与系统日志；NetBackup 主服务器建 bpdbm/bptm/bprd 调试日志并用 `vxlogcfg` 增大统一日志级别；策略验证失败则删 `install_location/var/global/cloudpoint/certificates` 下 Snapshot Manager CA 证书再验证；API 报错查 nbwebservice 统一日志；VMware 无代理还原确保分段位置存在、VM 凭据有 root/管理员权限、有 TMP/TEMP、装并运行最新 VMware Tools。"
+   "请参见 NetBackup 日志记录参考指南中的“关于统一日志记录”。",
+   "install_location/var/global/cloudpoint/certificates",
+   "执行 VMware 无代理还原时，还原可能会导致出现以下问题之一：",
+   "检查 NetBackup 的“问题”报告，查找有关该错误的附加信息",
+   "检查系统日志以查看报告的问题",
+   "要获取详细的故障排除信息，请在主服务器上创建 bpdbm、bptm 和 bprd 调试日志目录。使用 vxlogcfg 命令，增大统一日志记录级别",
+   "重试该操作，并检查所生成的调试日志。如果策略验证失败，则可能是由于以下原因之一",
+   "客户端上的证书不匹配。从以下位置删除 Snapshot Manager CA 证书，然后再次验证策略",
+   "此 Snapshot Manager 不可访问",
+   "如果 NetBackup API 生成此错误，请检查主服务器上有关 nbwebservice 的统一日志。有关 Web 服务日志的详细信息，请参见《NetBackup 日志记录参考指南》中的“NetBackup Web 服务日志记录”部分",
+   "无法在路径 %s (位于目标 VM %s) 暂存恢复工具，错误代码为 %d。请确保使用的分段位置路径存在，并且提供的目标 VM 凭据具有 root 权限或管理员权限",
+   "无法获取目标 VM %s 的分段位置，错误为 %d。请确保目标 VM 中具有 TMP 或 TEMP 环境路径，或者提供的目标 VM 凭据具有 root 权限或管理员权限",
+   "无法检索访客 VM %s 操作系统 (OS) 详细信息，错误代码为 %d。请确保在目标 VM 中安装并运行最新的 VMware Tools"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.166",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1914,12 +3505,31 @@
   "title": "遇到快照错误",
   "group": "快照 / Snapshot Manager / 云插件类",
   "risk": "high",
-  "meaning": "快照操作失败。",
-  "causes": "云提供商凭据未更新；超出云快照限制；无法访问 Snapshot Manager；WORM 存储上通用共享不支持带即时访问的 Oracle Copilot；新磁盘挂接未完成资产发现；卷影副本存储不在相应驱动程序；`asset hierarchy is incomplete`（ebsnvme-id 返回 /dev/sda 而非 sda）；资产已删除/正在更新；Snapshot Manager API 失败返回值 9126。",
+  "meaning": "以下是出现此状态码的可能原因：",
+  "causes": "未更新云提供商凭据；已超出云提供程序快照限制；无法访问 Snapshot Manager 服务器；通用共享位于启用了WORM的存储上，并且此存储选项不支持具有即时访问功能的 Oracle Copilot 备份；新磁盘挂接到主机，并且未完成所需资产的发现；快照操作失败，因为卷影副本存储不在相应的驱动程序中；快照可能会失败并显示错误 asset hierarchy is incomplete，出现该错误可能是由于，ebsnvme-id 本应针对引导磁盘返回 sda，却返回了 /dev/sda；资产已删除；资产处于正在更新状态。（示例：VM 正在启动或停止）；快照失败并显示错误消息：NetBackup Snapshot Manager API 失败，返回值为 9126",
   "steps": [
-   "Web UI 用相应凭据配置插件并变更后更新；确保云快照限制足够；查 ncfnbcs 日志；为带即时访问的 Oracle Copilot 选其他存储；下一次发现周期或手动启动发现；重启卷影复制服务并配置其存储位置；保护计划取消订阅资产；见 9126 相关说明。"
+   "确保已使用相应的凭据在 Web UI 中相应配置插件。如果更改凭据，请确保从 Web UI 更新凭据",
+   "确保云提供商的快照限制已足够",
+   "检查 ncfnbcs 日志",
+   "为具有即时访问功能的 Oracle Copilot 备份选择其他存储选项。有关更多信息，请查看 NetBackup for Oracle 管理指南中的“具有即时访问和通用共享的 Oracle Copilot”一章",
+   "在下一个发现周期中发现资产时，快照将成功。或者，添加新资产时，用户可以手动启动发现",
+   "重新启动卷影复制服务",
+   "右键单击 C 驱动器，然后选择“配置卷影副本…”",
+   "选择 C 驱动器，然后单击“设置”",
+   "单击“计划”，然后单击“确定”",
+   "选择另一个驱动器，然后重复这些步骤。如果没有其他驱动器，则单击“确定”",
+   "请参考《NetBackup Snapshot Manager 安装和升级指南》中的“将 VSS 配置为在原始驱动器上存储卷影副本”",
+   "为保护计划取消订购资产",
+   "要发现资产，请启动手动发现，否则将在下一次自动发现中发现",
+   "如果快照失败并显示错误 asset hierarchy is incomplete，请参考以下技术文章",
+   "CloudPoint 快照失败并显示 \"The host level snapshot of cannot be performed as asset hierarchy is incomplete\"，因为 ebsnvme-id 本应针对引导磁盘返回 sda，却返回了 /dev/sda",
+   "请参见第 896 页的“NetBackup 状态码：9126”"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "根据情况执行以下操作：",
+  "source_page": "P.175",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1930,12 +3540,17 @@
   "title": "没有找到实体",
   "group": "快照 / Snapshot Manager / 云插件类",
   "risk": "normal",
-  "meaning": "NetBackup 数据库中找不到为保护配置的资源。",
-  "causes": "对应资产未配置/未发现。",
+  "meaning": "在 NetBackup 数据库中找不到为保护配置的资产。",
+  "causes": "",
   "steps": [
-   "确保 Web UI 已配置相应插件；确保发现资产已完成且资产可在 Web UI 显示。"
+   "确保已使用 Web UI 配置相应插件",
+   "确保发现资产已完成且相应资产可在 Web UI 内显示"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.208",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1946,26 +3561,18 @@
   "title": "文件列表不完整",
   "group": "快照 / Snapshot Manager / 云插件类",
   "risk": "normal",
-  "meaning": "服务器等待客户端发完文件列表时超时，或出现序列问题。",
-  "causes": "超时/序列问题。",
-  "steps": [
-   "先建调试日志再尝试重现——服务器建 bptm/bpbrm/bpdbm 调试日志；UNIX/Linux/Windows 客户端建 bpbkar，其他客户端建 bpcd。"
-  ],
-  "source_page": "P.151-300",
-  "risk_note": ""
- },
- {
-  "code": "99",
-  "codes": [
-   "99"
-  ],
-  "title": "NDMP 备份失败（详见第三节介质类）",
-  "group": "NDMP 类",
-  "risk": "high",
-  "meaning": "",
+  "meaning": "服务器在等待客户端完成文件列表的发送时超时，或者出现了序列问题。",
   "causes": "",
-  "steps": [],
-  "source_page": "P.151-300",
+  "steps": [
+   "在服务器上，为 bptm、bpbrm 和 bpdbm",
+   "在 UNIX、Linux 和 Windows 客户端上，为 bpbkar",
+   "在其他客户端上，为 bpcd"
+  ],
+  "steps_intro": "首先创建调试日志来获取附加信息，然后尝试重现该错误。要创建的调试日志如下所示：",
+  "source_page": "P.213",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1976,12 +3583,16 @@
   "title": "分配失败",
   "group": "资源 / 系统类",
   "risk": "normal",
-  "meaning": "系统内存不足导致分配失败。",
-  "causes": "进程过多、物理/虚拟内存不足。",
+  "meaning": "因可用系统内存不足而导致系统内存分配失败。可能原因是：因进程太多而导致系统过载，而且没有足够的物理内存或虚拟内存。",
+  "causes": "",
   "steps": [
-   "终止不必要进程释放内存；增加交换空间或物理内存。"
+   "终止占用内存的任何不需要的进程以释放内存。增加交换空间或物理内存。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.96",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -1989,15 +3600,20 @@
   "codes": [
    "148"
   ],
-  "title": "NetBackup 后台驻留程序派生失败",
+  "title": "后台驻留程序派生失败",
   "group": "资源 / 系统类",
   "risk": "normal",
-  "meaning": "NetBackup 服务因系统错误无法创建子进程（间歇性，取决于资源可用性）。",
-  "causes": "系统资源受限。",
+  "meaning": "由于从系统收到一个错误，NetBackup 服务无法创建子进程。这可能是一个间歇性错误，是否出现取决于系统上资源的可用性。",
+  "causes": "",
   "steps": [
-   "稍后重启服务，调查限制进程数的系统问题；Windows 查事件查看器应用/系统日志。"
+   "稍后重新启动该服务，并调查限制进程数的系统问题",
+   "在 Windows 系统上，检查事件查看器应用程序日志和系统日志"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.173",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -2008,12 +3624,18 @@
   "title": "资源请求失败",
   "group": "资源 / 系统类",
   "risk": "normal",
-  "meaning": "nbjm 无法获取作业所需资源，附 EMM 原因字符串（出现在活动监视器作业详情与 nbjm 调试日志）。",
-  "causes": "EMM 原因字符串确定失败的资源请求原因（如 `Disk volume is down`）。",
+  "meaning": "nbjm 进程无法获取作业所需的资源。此状态码附带有 EMM 原因字符串，该字符串出现在活动监视器的作业详细信息屏幕中以及 nbjm 调试日志中。EMM 原因字符串确定失败的资源请求的原因。",
+  "causes": "",
   "steps": [
-   "找到 EMM 原因字符串，更正后重跑作业；通用字符串可用 `bperror` 或\"报告 > 磁盘报告 > 磁盘日志\"等生成报告定位。"
+   "找到 EMM 原因字符串，更正问题，然后重新运行该作业。",
+   "对于某些通用的 EMM 原因字符串（如Disk volume is down），可能需要生成某些报告来确定失败原因。可以通过在“NetBackup 管理控制台”中使用 bperror 或者各种日志条目报告（如“报告”>“磁盘报告”>“磁盘日志”）来生成此类报告。",
+   "https://www.veritas.com/content/support/en_US/dpp.NetBackup?q=\"Status Code 800\""
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "",
+  "source_page": "P.280",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -2024,12 +3646,21 @@
   "title": "请求的文件都未备份",
   "group": "存档类",
   "risk": "normal",
-  "meaning": "备份/存档未备份文件列表中任何文件。",
-  "causes": "主要出现在 Lotus Notes / SQL Server 自动备份全部失败、或 Enterprise Vault 备份失败时；标准文件系统备份不会出现（若出现应开支持案例）。",
+  "meaning": "备份或存档操作未备份文件列表中的任何文件。\n此状态码主要在以下情况下出现：在使用 Lotus Notes 或 SQL Server 数据库代理进行自动备份时，所有与该作业相关的备份均已失败。或者，Enterprise Vault 备份已失败。在进行标准文件系统备份时不会出现该状态码。\n如果在进行 UNIX、Linux 或 Windows 文件系统备份时遇到此错误，或者在 SQL Server 或 Lotus Notes 以外的数据库代理中发生此错误，请打开 NetBackup 支持案例。",
+  "causes": "",
   "steps": [
-   "Lotus Notes 需在 UNIX 启用存档式日志记录、且勿并行事务日志备份；参考《SQL Server》《Lotus Notes》《Enterprise Vault Agent》管理指南的故障排除章节。"
+   "在 UNIX 上，如果没有为 Lotus Domino Server 启用存档式日志记录，则会发生此错误。如果正在对事务日志进行另一个备份操作，也会发生此错误。",
+   "下列信息仅适用于 Lotus Notes",
+   "有关故障排除工具的描述，请参见以下相应指南中的故障排除主题",
+   "《适用于 Microsoft SQL Server 的 NetBackup 管理指南》",
+   "《适用于 Lotus Notes 的 NetBackup 管理指南》",
+   "《适用于 Enterprise Vault Agent 的 NetBackup 管理指南》"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "根据需要，执行以下操作：",
+  "source_page": "P.90",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -2037,15 +3668,20 @@
   "codes": [
    "3"
   ],
-  "title": "生成有效存档映像但未删文件",
+  "title": "生成了有效的存档映像，但由于非致命问题而未删除文件",
   "group": "存档类",
   "risk": "normal",
-  "meaning": "存档的备份部分成功但删除部分未执行。",
-  "causes": "无删除权限（需文件属主/UNIX 超级用户/Windows 管理员）。",
+  "meaning": "因为存档命令的备份部分报告出现问题，所以未删除文件。",
+  "causes": "",
   "steps": [
-   "查客户端存档进度日志；若文件已备份，可手动删除；用客户端 UI 还原模式浏览验证已备份文件。"
+   "检查客户端上存档的进度日志或状态，确定在更正此问题后是否需要重试存档操作。如果该问题不严重，而且文件已备份，则可手动删除这些文件。要验证备份了哪些文件，请在还原模式下使用NetBackup客户端用户界面来浏览存档中的文件。",
+   "没有删除文件的一个可能原因是您没有所需的权限。除非您是拥有这些文件的用户、UNIX 上的超级用户或者 Windows 上的管理员，否则 NetBackup 无法删除这些文件。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.91",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -2056,12 +3692,16 @@
   "title": "存档文件删除失败",
   "group": "存档类",
   "risk": "normal",
-  "meaning": "存档备份成功但删除失败。",
-  "causes": "无删除权限；文件置只读标志；UNIX 无目录写权限。",
+  "meaning": "存档的备份部分成功完成，但删除部分失败。",
+  "causes": "",
   "steps": [
-   "验证删除权限与只读标志；备份已成功后由管理员手动删。"
+   "验证您是否有删除这些文件的权限，以及这些文件是否设置了只读标志。在 UNIX 客户端上，验证您是否对包含这些文件的目录具有写入权限。由于备份已成功，因此您可以删除已备份的文件（如果您没有所需的权限，可以请系统管理员删除这些文件）。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.91",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -2069,15 +3709,20 @@
   "codes": [
    "7"
   ],
-  "title": "存档未备份请求文件",
+  "title": "存档操作未能备份请求的文件",
   "group": "存档类",
   "risk": "normal",
-  "meaning": "用户存档因错误失败，未能备份请求的文件。",
-  "causes": "无文件读权限。",
+  "meaning": "所出现的错误导致用户存档失败。",
+  "causes": "",
   "steps": [
-   "验证文件读访问权限（Windows 确认启动 NetBackup 服务的账户有读权限）；查进度日志；更正后重试。"
+   "验证是否有这些文件的读访问权限。检查客户端上的进度日志或状态，查找有关存档失败原因的消息。更正这些问题，然后重试存档操作。",
+   "在 Windows 客户端上，验证用来启动 NetBackup 服务的帐户是否有这些文件的读访问权限。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.95",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -2085,15 +3730,19 @@
   "codes": [
    "161"
   ],
-  "title": "软件试用期已过",
+  "title": "软件试用期已过。",
   "group": "许可证 / 试用期类",
   "risk": "normal",
-  "meaning": "NetBackup 软件试用期已过。",
-  "causes": "未安装有效许可证。",
+  "meaning": "NetBackup 试用软件允许使用的时间已经结束。",
+  "causes": "",
   "steps": [
-   "【待确认】安装有效许可证密钥。"
+   "获取NetBackup的许可副本。有关授权许可的信息，请与您的NetBackup 销售或合作伙伴代表联系。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.178",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -2101,15 +3750,19 @@
   "codes": [
    "162"
   ],
-  "title": "服务器平台对许可证不正确",
+  "title": "服务器平台对于许可证而言不正确",
   "group": "许可证 / 试用期类",
   "risk": "normal",
-  "meaning": "服务器平台与许可证不匹配。",
-  "causes": "许可证平台类型错误。",
+  "meaning": "许可证密钥中的平台标识符与已安装该密钥的平台类型不匹配。",
+  "causes": "",
   "steps": [
-   "【待确认】更换正确平台的许可证。"
+   "确保使用的许可证密钥适用于打算安装该软件的平台。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.179",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -2117,15 +3770,19 @@
   "codes": [
    "0"
   ],
-  "title": "请求的操作已成功完成",
+  "title": "请求的操作已成功完成。",
   "group": "其他重点码（综合/保管库）",
   "risk": "normal",
-  "meaning": "所请求的操作未检测到任何问题。",
-  "causes": "无。",
+  "meaning": "对于所请求的操作，没有检测到任何问题。",
+  "causes": "",
   "steps": [
-   "无需操作；但数据库扩展产品（如 NetBackup for Oracle / SQL Server）的数据库备份，代码 0 仅表示备份脚本运行正常，须按相应手册检查其他状态确认数据库是否真正备份成功。"
+   "不需要进行任何操作，除非是通过数据库扩展产品（例如 NetBackup for Oracle 或 NetBackup for SQL Server）执行的数据库备份操作。在这些实例中，代码 0 表示启动备份的备份脚本运行正常，没有错误。但是，您必须按照相关 NetBackup 手册中的说明检查其他状态，以查看数据库是否成功进行了备份。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.85",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -2136,12 +3793,16 @@
   "title": "无法为进程设置用户 ID",
   "group": "其他重点码（综合/保管库）",
   "risk": "normal",
-  "meaning": "无法将进程用户 ID 设为请求用户。",
-  "causes": "NetBackup 以请求用户身份运行客户端进程失败。",
+  "meaning": "无法将进程的用户 ID 设置为请求用户的用户 ID。NetBackup 以请求用户的身份运行客户端进程。",
+  "causes": "",
   "steps": [
-   "查\"所有日志条目\"报告定位；为疑是进程建调试日志目录并重试。"
+   "检查 NetBackup 的“所有日志条目”报告，查找故障发生位置及原因的提示。要获取详细的故障排除信息，请为您认为可能已返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.115",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -2152,12 +3813,16 @@
   "title": "无法为进程设置组 ID",
   "group": "其他重点码（综合/保管库）",
   "risk": "normal",
-  "meaning": "无法将进程组 ID 设为请求用户组。",
-  "causes": "同上（组 ID）。",
+  "meaning": "无法将进程的组 ID 设置为请求用户的组 ID。NetBackup 使用请求用户的组 ID 运行客户端进程。",
+  "causes": "",
   "steps": [
-   "查\"所有日志条目\"报告；建调试日志目录并重试。"
+   "检查 NetBackup 的“所有日志条目”报告，查找故障发生位置及原因的提示。要获取详细的故障排除信息，请为您认为可能已返回此状态码的进程创建调试日志目录。然后重试该操作并检查所生成的调试日志。"
   ],
-  "source_page": "P.1-150",
+  "steps_intro": "",
+  "source_page": "P.115",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  },
  {
@@ -2168,12 +3833,16 @@
   "title": "保管库核心错误",
   "group": "其他重点码（综合/保管库）",
   "risk": "normal",
-  "meaning": "发生内部保管库错误。",
-  "causes": "内部 Vault 错误。",
+  "meaning": "发生了内部保管库错误。",
+  "causes": "",
   "steps": [
-   "联系客户支持并发送相应日志。"
+   "与客户支持部门联系并发送相应的日志。"
   ],
-  "source_page": "P.151-300",
+  "steps_intro": "",
+  "source_page": "P.221",
+  "source_kind": "manual",
+  "chapter": "netbackup",
+  "chapter_name": "NetBackup 状态码",
   "risk_note": ""
  }
 ]
